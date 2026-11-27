@@ -1,0 +1,3252 @@
+[
+  {
+    "id": "breath",
+    "name": "太虚引气诀",
+    "slot": "主功法",
+    "element": "玄",
+    "icon": "◉",
+    "effects": [
+      {
+        "op": "p",
+        "value": 28,
+        "upgrade": 5
+      },
+      {
+        "op": "m",
+        "value": 100,
+        "upgrade": 8
+      }
+    ],
+    "tags": [
+      "五行"
+    ]
+  },
+  {
+    "id": "palm",
+    "name": "破云掌",
+    "slot": "外功",
+    "element": "风",
+    "icon": "✦",
+    "effects": [
+      {
+        "op": "p",
+        "value": 12,
+        "upgrade": 5
+      },
+      {
+        "op": "p",
+        "value": 12,
+        "when": {
+          "kind": "selected",
+          "value": 1
+        },
+        "upgrade": 5
+      }
+    ],
+    "tags": [
+      "单牌"
+    ]
+  },
+  {
+    "id": "sword",
+    "name": "玄铁剑",
+    "slot": "武器",
+    "element": "金",
+    "icon": "⚔",
+    "effects": [
+      {
+        "op": "p",
+        "value": 17,
+        "upgrade": 5
+      }
+    ],
+    "tags": [
+      "剑修"
+    ],
+    "weapon": "剑"
+  },
+  {
+    "id": "heart",
+    "name": "静心诀",
+    "slot": "心法",
+    "element": "水",
+    "icon": "◈",
+    "effects": [
+      {
+        "op": "m",
+        "value": 30,
+        "when": {
+          "kind": "minSelected",
+          "value": 2
+        },
+        "upgrade": 8
+      }
+    ],
+    "tags": [
+      "共鸣"
+    ]
+  },
+  {
+    "id": "seal",
+    "name": "镇山印",
+    "slot": "法宝",
+    "element": "土",
+    "icon": "▣",
+    "effects": [
+      {
+        "op": "p",
+        "value": 8,
+        "upgrade": 5
+      }
+    ],
+    "tags": [
+      "五行"
+    ]
+  },
+  {
+    "id": "lamp",
+    "name": "长明灯",
+    "slot": "法宝",
+    "element": "火",
+    "icon": "♨",
+    "effects": [
+      {
+        "op": "m",
+        "value": 25,
+        "when": {
+          "kind": "element",
+          "value": "火"
+        },
+        "upgrade": 8
+      }
+    ],
+    "tags": [
+      "五行"
+    ]
+  },
+  {
+    "id": "tide",
+    "name": "沧浪真经",
+    "slot": "主功法",
+    "element": "水",
+    "icon": "≋",
+    "effects": [
+      {
+        "op": "p",
+        "value": 25,
+        "upgrade": 5
+      },
+      {
+        "op": "m",
+        "value": 115,
+        "upgrade": 8
+      },
+      {
+        "op": "p",
+        "value": 15,
+        "when": {
+          "kind": "element",
+          "value": "水"
+        },
+        "upgrade": 5
+      }
+    ],
+    "tags": [
+      "五行",
+      "共鸣"
+    ]
+  },
+  {
+    "id": "step",
+    "name": "逐风步",
+    "slot": "外功",
+    "element": "风",
+    "icon": "✧",
+    "effects": [
+      {
+        "op": "m",
+        "value": 33,
+        "when": {
+          "kind": "discarded",
+          "value": 1
+        },
+        "upgrade": 8
+      },
+      {
+        "op": "p",
+        "value": 9,
+        "upgrade": 5
+      }
+    ],
+    "tags": [
+      "弃牌"
+    ]
+  },
+  {
+    "id": "mirror",
+    "name": "照影镜",
+    "slot": "法宝",
+    "element": "玄",
+    "icon": "◎",
+    "effects": [
+      {
+        "op": "x",
+        "value": 145,
+        "when": {
+          "kind": "diverse",
+          "value": 3
+        },
+        "upgrade": 6
+      }
+    ],
+    "tags": [
+      "共鸣"
+    ]
+  },
+  {
+    "id": "chime",
+    "name": "惊雷钺",
+    "slot": "武器",
+    "element": "雷",
+    "icon": "ϟ",
+    "effects": [
+      {
+        "op": "p",
+        "value": 14,
+        "upgrade": 5
+      },
+      {
+        "op": "m",
+        "value": 35,
+        "when": {
+          "kind": "element",
+          "value": "雷"
+        },
+        "upgrade": 8
+      }
+    ],
+    "tags": [
+      "雷修"
+    ],
+    "weapon": "钺"
+  },
+  {
+    "id": "flame",
+    "name": "流火符",
+    "slot": "辅助",
+    "element": "火",
+    "icon": "♨",
+    "effects": [
+      {
+        "op": "p",
+        "value": 24,
+        "upgrade": 7
+      }
+    ],
+    "tags": [
+      "五行"
+    ]
+  },
+  {
+    "id": "rain",
+    "name": "甘霖诀",
+    "slot": "辅助",
+    "element": "水",
+    "icon": "≋",
+    "effects": [
+      {
+        "op": "m",
+        "value": 35,
+        "upgrade": 10
+      }
+    ],
+    "tags": [
+      "五行"
+    ]
+  },
+  {
+    "id": "blade",
+    "name": "金芒刃",
+    "slot": "辅助",
+    "element": "金",
+    "icon": "✦",
+    "effects": [
+      {
+        "op": "p",
+        "value": 20,
+        "upgrade": 7
+      },
+      {
+        "op": "p",
+        "value": 10,
+        "when": {
+          "kind": "element",
+          "value": "土"
+        },
+        "upgrade": 7
+      },
+      {
+        "op": "m",
+        "value": 12,
+        "when": {
+          "kind": "all",
+          "value": [
+            {
+              "kind": "weapon",
+              "value": "剑"
+            },
+            {
+              "kind": "auxTag",
+              "value": "剑修"
+            }
+          ]
+        }
+      }
+    ],
+    "tags": [
+      "剑修",
+      "五行"
+    ]
+  },
+  {
+    "id": "stone",
+    "name": "厚土障",
+    "slot": "辅助",
+    "element": "土",
+    "icon": "▣",
+    "effects": [
+      {
+        "op": "p",
+        "value": 16,
+        "upgrade": 7
+      },
+      {
+        "op": "p",
+        "value": 19,
+        "when": {
+          "kind": "attack",
+          "value": 4
+        },
+        "upgrade": 7
+      }
+    ],
+    "tags": [
+      "五行"
+    ]
+  },
+  {
+    "id": "bolt",
+    "name": "惊雷符",
+    "slot": "辅助",
+    "element": "雷",
+    "icon": "ϟ",
+    "effects": [
+      {
+        "op": "x",
+        "value": 125,
+        "when": {
+          "kind": "element",
+          "value": "风"
+        },
+        "upgrade": 10
+      },
+      {
+        "op": "p",
+        "value": 12,
+        "upgrade": 7
+      }
+    ],
+    "tags": [
+      "雷修",
+      "共鸣"
+    ]
+  },
+  {
+    "id": "wind",
+    "name": "御风诀",
+    "slot": "辅助",
+    "element": "风",
+    "icon": "❋",
+    "effects": [
+      {
+        "op": "m",
+        "value": 25,
+        "upgrade": 10
+      },
+      {
+        "op": "p",
+        "value": 12,
+        "when": {
+          "kind": "attack",
+          "value": 1
+        },
+        "upgrade": 7
+      }
+    ],
+    "tags": [
+      "雷修"
+    ]
+  },
+  {
+    "id": "wood",
+    "name": "回春枝",
+    "slot": "辅助",
+    "element": "木",
+    "icon": "✤",
+    "effects": [
+      {
+        "op": "p",
+        "value": 13,
+        "upgrade": 7
+      },
+      {
+        "op": "m",
+        "value": 25,
+        "when": {
+          "kind": "element",
+          "value": "水"
+        },
+        "upgrade": 10
+      }
+    ],
+    "tags": [
+      "五行",
+      "共鸣"
+    ]
+  },
+  {
+    "id": "ember",
+    "name": "赤阳丹",
+    "slot": "辅助",
+    "element": "火",
+    "icon": "☀",
+    "effects": [
+      {
+        "op": "m",
+        "value": 60,
+        "when": {
+          "kind": "selected",
+          "value": 3
+        },
+        "upgrade": 10
+      },
+      {
+        "op": "m",
+        "value": 15,
+        "upgrade": 10
+      }
+    ],
+    "tags": [
+      "五行",
+      "共鸣"
+    ]
+  },
+  {
+    "id": "ice",
+    "name": "凝霜针",
+    "slot": "辅助",
+    "element": "水",
+    "icon": "❄",
+    "effects": [
+      {
+        "op": "pierce",
+        "value": 18,
+        "upgrade": 7
+      },
+      {
+        "op": "p",
+        "value": 12,
+        "upgrade": 7
+      }
+    ],
+    "tags": [
+      "单牌",
+      "五行"
+    ]
+  },
+  {
+    "id": "dust",
+    "name": "流沙令",
+    "slot": "辅助",
+    "element": "土",
+    "icon": "◇",
+    "effects": [
+      {
+        "op": "p",
+        "value": 28,
+        "when": {
+          "kind": "discarded",
+          "value": 1
+        },
+        "upgrade": 7
+      },
+      {
+        "op": "p",
+        "value": 11,
+        "upgrade": 7
+      }
+    ],
+    "tags": [
+      "弃牌",
+      "五行"
+    ]
+  },
+  {
+    "id": "spark",
+    "name": "掣电珠",
+    "slot": "辅助",
+    "element": "雷",
+    "icon": "✴",
+    "effects": [
+      {
+        "op": "p",
+        "value": 18,
+        "upgrade": 7
+      },
+      {
+        "op": "m",
+        "value": 32,
+        "when": {
+          "kind": "selected",
+          "value": 1
+        },
+        "upgrade": 10
+      }
+    ],
+    "tags": [
+      "雷修",
+      "单牌"
+    ]
+  },
+  {
+    "id": "leaf",
+    "name": "青藤索",
+    "slot": "辅助",
+    "element": "木",
+    "icon": "❧",
+    "effects": [
+      {
+        "op": "p",
+        "value": 7,
+        "upgrade": 7
+      },
+      {
+        "op": "x",
+        "value": 135,
+        "when": {
+          "kind": "diverse",
+          "value": 3
+        },
+        "upgrade": 10
+      }
+    ],
+    "tags": [
+      "五行",
+      "共鸣"
+    ]
+  },
+  {
+    "id": "void",
+    "name": "无相符",
+    "slot": "辅助",
+    "element": "玄",
+    "icon": "◎",
+    "effects": [
+      {
+        "op": "x",
+        "value": 135,
+        "when": {
+          "kind": "minSelected",
+          "value": 2
+        },
+        "upgrade": 10
+      },
+      {
+        "op": "m",
+        "value": 12,
+        "upgrade": 10
+      }
+    ],
+    "tags": [
+      "共鸣"
+    ]
+  },
+  {
+    "id": "edge",
+    "name": "斩妄剑意",
+    "slot": "辅助",
+    "element": "金",
+    "icon": "⚔",
+    "effects": [
+      {
+        "op": "pierce",
+        "value": 35,
+        "upgrade": 7
+      },
+      {
+        "op": "p",
+        "value": 35,
+        "when": {
+          "kind": "attack",
+          "value": 4
+        },
+        "upgrade": 7
+      }
+    ],
+    "tags": [
+      "剑修",
+      "单牌"
+    ]
+  },
+  {
+    "id": "sword-manual",
+    "name": "藏锋剑谱",
+    "slot": "主功法",
+    "element": "金",
+    "tags": [
+      "剑修",
+      "单牌"
+    ],
+    "icon": "⚔",
+    "effects": [
+      {
+        "op": "p",
+        "value": 28,
+        "upgrade": 5
+      },
+      {
+        "op": "m",
+        "value": 100,
+        "upgrade": 8
+      },
+      {
+        "op": "x",
+        "value": 132,
+        "when": {
+          "kind": "all",
+          "value": [
+            {
+              "kind": "weapon",
+              "value": "剑"
+            },
+            {
+              "kind": "selected",
+              "value": 1
+            }
+          ]
+        },
+        "upgrade": 6
+      }
+    ]
+  },
+  {
+    "id": "thunder-manual",
+    "name": "九霄炼雷经",
+    "slot": "主功法",
+    "element": "雷",
+    "tags": [
+      "雷修"
+    ],
+    "icon": "ϟ",
+    "effects": [
+      {
+        "op": "p",
+        "value": 26,
+        "upgrade": 5
+      },
+      {
+        "op": "m",
+        "value": 90,
+        "upgrade": 8
+      },
+      {
+        "op": "echo",
+        "value": 24,
+        "when": {
+          "kind": "auxTag",
+          "value": "雷修"
+        },
+        "upgrade": 5
+      }
+    ]
+  },
+  {
+    "id": "cycle-manual",
+    "name": "五行回环书",
+    "slot": "主功法",
+    "element": "土",
+    "tags": [
+      "五行",
+      "共鸣"
+    ],
+    "icon": "◈",
+    "effects": [
+      {
+        "op": "p",
+        "value": 28,
+        "upgrade": 5
+      },
+      {
+        "op": "m",
+        "value": 88,
+        "upgrade": 8
+      },
+      {
+        "op": "draw",
+        "value": 1,
+        "when": {
+          "kind": "diverse",
+          "value": 3
+        },
+        "upgrade": 0
+      }
+    ]
+  },
+  {
+    "id": "ash-manual",
+    "name": "炉灰息法",
+    "slot": "主功法",
+    "element": "火",
+    "tags": [
+      "弃牌"
+    ],
+    "icon": "♨",
+    "effects": [
+      {
+        "op": "p",
+        "value": 28,
+        "upgrade": 5
+      },
+      {
+        "op": "m",
+        "value": 90,
+        "upgrade": 8
+      },
+      {
+        "op": "grow",
+        "value": 3,
+        "when": {
+          "kind": "afterRedraw",
+          "value": 1
+        },
+        "upgrade": 2
+      }
+    ]
+  },
+  {
+    "id": "needle-form",
+    "name": "一线穿云",
+    "slot": "外功",
+    "element": "金",
+    "tags": [
+      "剑修",
+      "单牌"
+    ],
+    "icon": "✦",
+    "effects": [
+      {
+        "op": "pierce",
+        "value": 20,
+        "when": {
+          "kind": "weapon",
+          "value": "剑"
+        },
+        "upgrade": 5
+      },
+      {
+        "op": "m",
+        "value": 135,
+        "when": {
+          "kind": "selected",
+          "value": 1
+        },
+        "upgrade": 8
+      }
+    ]
+  },
+  {
+    "id": "arc-form",
+    "name": "引雷指",
+    "slot": "外功",
+    "element": "雷",
+    "tags": [
+      "雷修",
+      "共鸣"
+    ],
+    "icon": "ϟ",
+    "effects": [
+      {
+        "op": "p",
+        "value": 11,
+        "upgrade": 5
+      },
+      {
+        "op": "repeat",
+        "value": 1,
+        "when": {
+          "kind": "element",
+          "value": "雷"
+        },
+        "upgrade": 0
+      }
+    ]
+  },
+  {
+    "id": "five-form",
+    "name": "地脉翻身",
+    "slot": "外功",
+    "element": "土",
+    "tags": [
+      "五行"
+    ],
+    "icon": "▣",
+    "effects": [
+      {
+        "op": "p",
+        "value": 9,
+        "upgrade": 5
+      },
+      {
+        "op": "m",
+        "value": 35,
+        "when": {
+          "kind": "diverse",
+          "value": 3
+        },
+        "upgrade": 8
+      },
+      {
+        "op": "pierce",
+        "value": 10,
+        "when": {
+          "kind": "element",
+          "value": "木"
+        },
+        "upgrade": 5
+      }
+    ]
+  },
+  {
+    "id": "river-sword",
+    "name": "听潮剑",
+    "slot": "武器",
+    "element": "水",
+    "tags": [
+      "剑修",
+      "五行"
+    ],
+    "icon": "⚔",
+    "effects": [
+      {
+        "op": "p",
+        "value": 16,
+        "upgrade": 5
+      },
+      {
+        "op": "x",
+        "value": 124,
+        "when": {
+          "kind": "element",
+          "value": "水"
+        },
+        "upgrade": 6
+      }
+    ],
+    "weapon": "剑"
+  },
+  {
+    "id": "thunder-staff",
+    "name": "鸣峡雷杖",
+    "slot": "武器",
+    "element": "雷",
+    "tags": [
+      "雷修"
+    ],
+    "icon": "ϟ",
+    "effects": [
+      {
+        "op": "p",
+        "value": 12,
+        "upgrade": 5
+      },
+      {
+        "op": "draw",
+        "value": 1,
+        "when": {
+          "kind": "element",
+          "value": "雷"
+        },
+        "upgrade": 0
+      }
+    ],
+    "weapon": "杖"
+  },
+  {
+    "id": "empty-saber",
+    "name": "断念刀",
+    "slot": "武器",
+    "element": "金",
+    "tags": [
+      "单牌"
+    ],
+    "icon": "✦",
+    "effects": [
+      {
+        "op": "p",
+        "value": 15,
+        "upgrade": 5
+      },
+      {
+        "op": "echo",
+        "value": 88,
+        "when": {
+          "kind": "selected",
+          "value": 1
+        },
+        "upgrade": 5
+      }
+    ],
+    "weapon": "刀"
+  },
+  {
+    "id": "clear-heart",
+    "name": "澄剑心",
+    "slot": "心法",
+    "element": "金",
+    "tags": [
+      "剑修"
+    ],
+    "icon": "◉",
+    "effects": [
+      {
+        "op": "m",
+        "value": 17,
+        "when": {
+          "kind": "weapon",
+          "value": "剑"
+        },
+        "upgrade": 8
+      },
+      {
+        "op": "draw",
+        "value": 1,
+        "when": {
+          "kind": "selected",
+          "value": 1
+        },
+        "upgrade": 0
+      }
+    ]
+  },
+  {
+    "id": "ember-heart",
+    "name": "焚余录",
+    "slot": "心法",
+    "element": "火",
+    "tags": [
+      "弃牌"
+    ],
+    "icon": "☀",
+    "effects": [
+      {
+        "op": "m",
+        "value": 12,
+        "upgrade": 8
+      },
+      {
+        "op": "grow",
+        "value": 2,
+        "when": {
+          "kind": "afterRedraw",
+          "value": 1
+        },
+        "upgrade": 2
+      }
+    ]
+  },
+  {
+    "id": "star-heart",
+    "name": "群星入怀",
+    "slot": "心法",
+    "element": "玄",
+    "tags": [
+      "共鸣"
+    ],
+    "icon": "✧",
+    "effects": [
+      {
+        "op": "m",
+        "value": 21,
+        "when": {
+          "kind": "resonance",
+          "value": "aux-8"
+        },
+        "upgrade": 8
+      },
+      {
+        "op": "echo",
+        "value": 16,
+        "when": {
+          "kind": "diverse",
+          "value": 3
+        },
+        "upgrade": 5
+      }
+    ]
+  },
+  {
+    "id": "bronze-bell",
+    "name": "返声铜钟",
+    "slot": "法宝",
+    "element": "金",
+    "tags": [
+      "共鸣"
+    ],
+    "icon": "◎",
+    "effects": [
+      {
+        "op": "repeat",
+        "value": 1,
+        "when": {
+          "kind": "diverse",
+          "value": 3
+        },
+        "upgrade": 0
+      }
+    ]
+  },
+  {
+    "id": "rain-vase",
+    "name": "纳雨青瓶",
+    "slot": "法宝",
+    "element": "水",
+    "tags": [
+      "五行",
+      "弃牌"
+    ],
+    "icon": "≋",
+    "effects": [
+      {
+        "op": "p",
+        "value": 7,
+        "upgrade": 5
+      },
+      {
+        "op": "draw",
+        "value": 1,
+        "when": {
+          "kind": "discarded",
+          "value": 1
+        },
+        "upgrade": 0
+      }
+    ]
+  },
+  {
+    "id": "wood-tripod",
+    "name": "生息古鼎",
+    "slot": "法宝",
+    "element": "木",
+    "tags": [
+      "五行",
+      "弃牌"
+    ],
+    "icon": "✤",
+    "effects": [
+      {
+        "op": "grow",
+        "value": 2,
+        "when": {
+          "kind": "all",
+          "value": [
+            {
+              "kind": "element",
+              "value": "木"
+            },
+            {
+              "kind": "discarded",
+              "value": 1
+            }
+          ]
+        },
+        "upgrade": 2
+      },
+      {
+        "op": "m",
+        "value": 13,
+        "upgrade": 8
+      }
+    ]
+  },
+  {
+    "id": "blade-spark",
+    "name": "剑火留痕",
+    "slot": "辅助",
+    "element": "火",
+    "tags": [
+      "剑修",
+      "五行"
+    ],
+    "icon": "✦",
+    "effects": [
+      {
+        "op": "p",
+        "value": 14,
+        "upgrade": 6
+      },
+      {
+        "op": "echo",
+        "value": 22,
+        "when": {
+          "kind": "weapon",
+          "value": "剑"
+        },
+        "upgrade": 5
+      }
+    ]
+  },
+  {
+    "id": "sword-step",
+    "name": "拂刃诀",
+    "slot": "辅助",
+    "element": "风",
+    "tags": [
+      "剑修"
+    ],
+    "icon": "❋",
+    "effects": [
+      {
+        "op": "m",
+        "value": 30,
+        "upgrade": 10
+      },
+      {
+        "op": "repeat",
+        "value": 1,
+        "when": {
+          "kind": "weapon",
+          "value": "剑"
+        }
+      }
+    ]
+  },
+  {
+    "id": "sword-root",
+    "name": "立剑桩",
+    "slot": "辅助",
+    "element": "土",
+    "tags": [
+      "剑修",
+      "单牌"
+    ],
+    "icon": "▣",
+    "effects": [
+      {
+        "op": "pierce",
+        "value": 13,
+        "upgrade": 6
+      },
+      {
+        "op": "grow",
+        "value": 9,
+        "when": {
+          "kind": "selected",
+          "value": 1
+        },
+        "upgrade": 2
+      }
+    ]
+  },
+  {
+    "id": "cut-tide",
+    "name": "斩潮式",
+    "slot": "辅助",
+    "element": "水",
+    "tags": [
+      "剑修",
+      "五行"
+    ],
+    "icon": "≋",
+    "effects": [
+      {
+        "op": "p",
+        "value": 18,
+        "upgrade": 6
+      },
+      {
+        "op": "x",
+        "value": 142,
+        "when": {
+          "kind": "gearTag",
+          "value": "剑修"
+        },
+        "upgrade": 8
+      }
+    ]
+  },
+  {
+    "id": "silent-blade",
+    "name": "鸣鞘针",
+    "slot": "辅助",
+    "element": "金",
+    "tags": [
+      "剑修",
+      "单牌"
+    ],
+    "icon": "◇",
+    "effects": [
+      {
+        "op": "echo",
+        "value": 31,
+        "when": {
+          "kind": "selected",
+          "value": 1
+        },
+        "upgrade": 5
+      },
+      {
+        "op": "m",
+        "value": 27,
+        "upgrade": 8
+      }
+    ]
+  },
+  {
+    "id": "lightning-net",
+    "name": "缚雷网",
+    "slot": "辅助",
+    "element": "雷",
+    "tags": [
+      "雷修",
+      "共鸣"
+    ],
+    "icon": "ϟ",
+    "effects": [
+      {
+        "op": "p",
+        "value": 12,
+        "upgrade": 7
+      },
+      {
+        "op": "pierce",
+        "value": 31,
+        "when": {
+          "kind": "element",
+          "value": "风"
+        },
+        "upgrade": 4
+      }
+    ]
+  },
+  {
+    "id": "lightning-jar",
+    "name": "吞雷罐",
+    "slot": "辅助",
+    "element": "雷",
+    "tags": [
+      "雷修",
+      "弃牌"
+    ],
+    "icon": "◉",
+    "effects": [
+      {
+        "op": "grow",
+        "value": 5,
+        "when": {
+          "kind": "afterRedraw",
+          "value": 1
+        },
+        "upgrade": 2
+      },
+      {
+        "op": "m",
+        "value": 29,
+        "upgrade": 8
+      }
+    ]
+  },
+  {
+    "id": "lightning-seed",
+    "name": "霆芽",
+    "slot": "辅助",
+    "element": "木",
+    "tags": [
+      "雷修",
+      "五行"
+    ],
+    "icon": "✤",
+    "effects": [
+      {
+        "op": "p",
+        "value": 17,
+        "upgrade": 7
+      },
+      {
+        "op": "draw",
+        "value": 1,
+        "when": {
+          "kind": "element",
+          "value": "雷"
+        }
+      }
+    ]
+  },
+  {
+    "id": "lightning-split",
+    "name": "分霆引",
+    "slot": "辅助",
+    "element": "雷",
+    "tags": [
+      "雷修",
+      "共鸣"
+    ],
+    "icon": "✴",
+    "effects": [
+      {
+        "op": "repeat",
+        "value": 2,
+        "when": {
+          "kind": "minSelected",
+          "value": 3
+        }
+      },
+      {
+        "op": "p",
+        "value": 9,
+        "upgrade": 5
+      }
+    ]
+  },
+  {
+    "id": "water-glass",
+    "name": "浮光水镜",
+    "slot": "辅助",
+    "element": "水",
+    "tags": [
+      "五行",
+      "共鸣"
+    ],
+    "icon": "◎",
+    "effects": [
+      {
+        "op": "echo",
+        "value": 22,
+        "when": {
+          "kind": "element",
+          "value": "火"
+        },
+        "upgrade": 5
+      },
+      {
+        "op": "m",
+        "value": 22,
+        "upgrade": 8
+      }
+    ]
+  },
+  {
+    "id": "earth-ember",
+    "name": "地心火砂",
+    "slot": "辅助",
+    "element": "火",
+    "tags": [
+      "五行"
+    ],
+    "icon": "♨",
+    "effects": [
+      {
+        "op": "p",
+        "value": 20,
+        "upgrade": 6
+      },
+      {
+        "op": "x",
+        "value": 132,
+        "when": {
+          "kind": "element",
+          "value": "土"
+        },
+        "upgrade": 8
+      }
+    ]
+  },
+  {
+    "id": "metal-branch",
+    "name": "金枝引",
+    "slot": "辅助",
+    "element": "金",
+    "tags": [
+      "五行",
+      "共鸣"
+    ],
+    "icon": "✤",
+    "effects": [
+      {
+        "op": "m",
+        "value": 27,
+        "upgrade": 8
+      },
+      {
+        "op": "repeat",
+        "value": 1,
+        "when": {
+          "kind": "element",
+          "value": "木"
+        }
+      }
+    ]
+  },
+  {
+    "id": "wood-rain",
+    "name": "藤雨符",
+    "slot": "辅助",
+    "element": "木",
+    "tags": [
+      "五行"
+    ],
+    "icon": "❧",
+    "effects": [
+      {
+        "op": "p",
+        "value": 16,
+        "upgrade": 6
+      },
+      {
+        "op": "grow",
+        "value": 4,
+        "when": {
+          "kind": "element",
+          "value": "水"
+        },
+        "upgrade": 1
+      }
+    ]
+  },
+  {
+    "id": "lone-moon",
+    "name": "孤月丹",
+    "slot": "辅助",
+    "element": "玄",
+    "tags": [
+      "单牌"
+    ],
+    "icon": "◈",
+    "effects": [
+      {
+        "op": "x",
+        "value": 182,
+        "when": {
+          "kind": "selected",
+          "value": 1
+        },
+        "upgrade": 12
+      },
+      {
+        "op": "p",
+        "value": 13,
+        "upgrade": 5
+      }
+    ]
+  },
+  {
+    "id": "lone-cedar",
+    "name": "独松守",
+    "slot": "辅助",
+    "element": "木",
+    "tags": [
+      "单牌",
+      "五行"
+    ],
+    "icon": "✤",
+    "effects": [
+      {
+        "op": "draw",
+        "value": 2,
+        "when": {
+          "kind": "selected",
+          "value": 1
+        }
+      },
+      {
+        "op": "m",
+        "value": 24,
+        "upgrade": 12
+      }
+    ]
+  },
+  {
+    "id": "lone-flame",
+    "name": "独照火",
+    "slot": "辅助",
+    "element": "火",
+    "tags": [
+      "单牌"
+    ],
+    "icon": "☀",
+    "effects": [
+      {
+        "op": "p",
+        "value": 27,
+        "when": {
+          "kind": "selected",
+          "value": 1
+        },
+        "upgrade": 9
+      },
+      {
+        "op": "pierce",
+        "value": 22,
+        "when": {
+          "kind": "selected",
+          "value": 1
+        },
+        "upgrade": 4
+      }
+    ]
+  },
+  {
+    "id": "three-stars",
+    "name": "三星会",
+    "slot": "辅助",
+    "element": "玄",
+    "tags": [
+      "共鸣"
+    ],
+    "icon": "✧",
+    "effects": [
+      {
+        "op": "x",
+        "value": 145,
+        "when": {
+          "kind": "diverse",
+          "value": 3
+        },
+        "upgrade": 10
+      },
+      {
+        "op": "pierce",
+        "value": 14,
+        "when": {
+          "kind": "diverse",
+          "value": 3
+        },
+        "upgrade": 4
+      }
+    ]
+  },
+  {
+    "id": "empty-note",
+    "name": "闻空音",
+    "slot": "辅助",
+    "element": "风",
+    "tags": [
+      "共鸣"
+    ],
+    "icon": "❋",
+    "effects": [
+      {
+        "op": "m",
+        "value": 18,
+        "upgrade": 8
+      },
+      {
+        "op": "echo",
+        "value": 27,
+        "when": {
+          "kind": "resonance",
+          "value": "aux-3"
+        },
+        "upgrade": 6
+      }
+    ]
+  },
+  {
+    "id": "ash-water",
+    "name": "沉灰水",
+    "slot": "辅助",
+    "element": "水",
+    "tags": [
+      "弃牌",
+      "五行"
+    ],
+    "icon": "≋",
+    "effects": [
+      {
+        "op": "draw",
+        "value": 2,
+        "when": {
+          "kind": "discarded",
+          "value": 1
+        }
+      },
+      {
+        "op": "p",
+        "value": 17,
+        "upgrade": 8
+      }
+    ]
+  },
+  {
+    "id": "ash-gold",
+    "name": "拾余金",
+    "slot": "辅助",
+    "element": "金",
+    "tags": [
+      "弃牌"
+    ],
+    "icon": "◇",
+    "effects": [
+      {
+        "op": "m",
+        "value": 45,
+        "when": {
+          "kind": "discarded",
+          "value": 2
+        },
+        "upgrade": 11
+      },
+      {
+        "op": "grow",
+        "value": 4,
+        "when": {
+          "kind": "afterRedraw",
+          "value": 1
+        },
+        "upgrade": 2
+      }
+    ]
+  },
+  {
+    "id": "cloud-script",
+    "name": "云篆归真",
+    "slot": "主功法",
+    "element": "风",
+    "tags": [
+      "共鸣",
+      "五行"
+    ],
+    "icon": "❋",
+    "minRealm": 1,
+    "quality": 1,
+    "effects": [
+      {
+        "op": "p",
+        "value": 28,
+        "upgrade": 2
+      },
+      {
+        "op": "m",
+        "value": 99,
+        "upgrade": 2
+      },
+      {
+        "op": "mPerRes",
+        "value": 9,
+        "upgrade": 1,
+        "when": {
+          "kind": "diverse",
+          "value": 3
+        }
+      }
+    ]
+  },
+  {
+    "id": "jade-furnace",
+    "name": "玉炉周天",
+    "slot": "主功法",
+    "element": "火",
+    "tags": [
+      "五行",
+      "弃牌"
+    ],
+    "icon": "♨",
+    "minRealm": 2,
+    "quality": 1,
+    "effects": [
+      {
+        "op": "p",
+        "value": 31,
+        "upgrade": 2
+      },
+      {
+        "op": "m",
+        "value": 101,
+        "upgrade": 2
+      },
+      {
+        "op": "pScale",
+        "value": 112,
+        "upgrade": 1,
+        "when": {
+          "kind": "afterRedraw",
+          "value": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "moon-volume",
+    "name": "抱月真卷",
+    "slot": "主功法",
+    "element": "玄",
+    "tags": [
+      "单牌"
+    ],
+    "icon": "◈",
+    "minRealm": 4,
+    "quality": 2,
+    "effects": [
+      {
+        "op": "p",
+        "value": 33,
+        "upgrade": 2
+      },
+      {
+        "op": "m",
+        "value": 97,
+        "upgrade": 2
+      },
+      {
+        "op": "rForce",
+        "value": 124,
+        "upgrade": 1,
+        "when": {
+          "kind": "selected",
+          "value": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "heaven-dharma",
+    "name": "天阙玉章",
+    "slot": "主功法",
+    "element": "金",
+    "tags": [
+      "剑修",
+      "共鸣"
+    ],
+    "icon": "✦",
+    "minRealm": 9,
+    "quality": 3,
+    "effects": [
+      {
+        "op": "p",
+        "value": 36,
+        "upgrade": 2
+      },
+      {
+        "op": "m",
+        "value": 108,
+        "upgrade": 2
+      },
+      {
+        "op": "echo",
+        "value": 27,
+        "upgrade": 1,
+        "when": {
+          "kind": "boss",
+          "value": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "iron-cut",
+    "name": "断岳势",
+    "slot": "外功",
+    "element": "土",
+    "tags": [
+      "剑修",
+      "单牌"
+    ],
+    "icon": "▣",
+    "minRealm": 2,
+    "quality": 1,
+    "effects": [
+      {
+        "op": "p",
+        "value": 15,
+        "upgrade": 2
+      },
+      {
+        "op": "pScale",
+        "value": 117,
+        "upgrade": 1,
+        "when": {
+          "kind": "all",
+          "value": [
+            {
+              "kind": "weapon",
+              "value": "剑"
+            },
+            {
+              "kind": "enemyWard",
+              "value": 1
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "rain-form",
+    "name": "百川式",
+    "slot": "外功",
+    "element": "水",
+    "tags": [
+      "五行",
+      "共鸣"
+    ],
+    "icon": "≋",
+    "minRealm": 3,
+    "quality": 1,
+    "effects": [
+      {
+        "op": "m",
+        "value": 23,
+        "upgrade": 2
+      },
+      {
+        "op": "rForce",
+        "value": 117,
+        "upgrade": 1,
+        "when": {
+          "kind": "element",
+          "value": "水"
+        }
+      }
+    ]
+  },
+  {
+    "id": "star-axe",
+    "name": "巡星钺",
+    "slot": "武器",
+    "element": "玄",
+    "tags": [
+      "雷修",
+      "共鸣"
+    ],
+    "icon": "✴",
+    "minRealm": 3,
+    "quality": 2,
+    "effects": [
+      {
+        "op": "p",
+        "value": 20,
+        "upgrade": 2
+      },
+      {
+        "op": "echo",
+        "value": 17,
+        "upgrade": 1,
+        "when": {
+          "kind": "gearResonance",
+          "value": 1
+        }
+      }
+    ],
+    "weapon": "钺"
+  },
+  {
+    "id": "jade-brush",
+    "name": "点化笔",
+    "slot": "武器",
+    "element": "木",
+    "tags": [
+      "五行",
+      "共鸣"
+    ],
+    "icon": "✤",
+    "minRealm": 4,
+    "quality": 2,
+    "effects": [
+      {
+        "op": "p",
+        "value": 16,
+        "upgrade": 2
+      },
+      {
+        "op": "mPerRes",
+        "value": 11,
+        "upgrade": 1
+      }
+    ],
+    "weapon": "笔"
+  },
+  {
+    "id": "dawn-sword",
+    "name": "晓魄剑",
+    "slot": "武器",
+    "element": "金",
+    "tags": [
+      "剑修",
+      "单牌"
+    ],
+    "icon": "⚔",
+    "minRealm": 6,
+    "quality": 3,
+    "effects": [
+      {
+        "op": "p",
+        "value": 24,
+        "upgrade": 2
+      },
+      {
+        "op": "pierce",
+        "value": 22,
+        "upgrade": 1,
+        "when": {
+          "kind": "boss",
+          "value": 1
+        }
+      },
+      {
+        "op": "pScale",
+        "value": 118,
+        "upgrade": 1,
+        "when": {
+          "kind": "selected",
+          "value": 1
+        }
+      }
+    ],
+    "weapon": "剑"
+  },
+  {
+    "id": "nine-hearts",
+    "name": "九问心",
+    "slot": "心法",
+    "element": "玄",
+    "tags": [
+      "弃牌",
+      "单牌"
+    ],
+    "icon": "◎",
+    "minRealm": 1,
+    "quality": 1,
+    "effects": [
+      {
+        "op": "m",
+        "value": 20,
+        "upgrade": 2
+      },
+      {
+        "op": "echo",
+        "value": 18,
+        "upgrade": 1,
+        "when": {
+          "kind": "all",
+          "value": [
+            {
+              "kind": "afterRedraw",
+              "value": 1
+            },
+            {
+              "kind": "selected",
+              "value": 1
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "stone-heart",
+    "name": "抱石守中",
+    "slot": "心法",
+    "element": "土",
+    "tags": [
+      "五行"
+    ],
+    "icon": "◇",
+    "minRealm": 5,
+    "quality": 2,
+    "effects": [
+      {
+        "op": "pScale",
+        "value": 120,
+        "upgrade": 1,
+        "when": {
+          "kind": "enemyWard",
+          "value": 1
+        }
+      },
+      {
+        "op": "m",
+        "value": 16,
+        "upgrade": 2
+      }
+    ]
+  },
+  {
+    "id": "bell-heart",
+    "name": "钟鸣无念",
+    "slot": "心法",
+    "element": "雷",
+    "tags": [
+      "雷修",
+      "共鸣"
+    ],
+    "icon": "ϟ",
+    "minRealm": 7,
+    "quality": 2,
+    "effects": [
+      {
+        "op": "mPerRes",
+        "value": 12,
+        "upgrade": 1
+      },
+      {
+        "op": "draw",
+        "value": 1,
+        "upgrade": 0,
+        "when": {
+          "kind": "element",
+          "value": "雷"
+        }
+      }
+    ]
+  },
+  {
+    "id": "wood-fish",
+    "name": "檀木磬",
+    "slot": "法宝",
+    "element": "木",
+    "tags": [
+      "五行",
+      "弃牌"
+    ],
+    "icon": "✤",
+    "minRealm": 1,
+    "quality": 1,
+    "effects": [
+      {
+        "op": "draw",
+        "value": 1,
+        "upgrade": 0,
+        "when": {
+          "kind": "afterRedraw",
+          "value": 1
+        }
+      },
+      {
+        "op": "grow",
+        "value": 5,
+        "upgrade": 1,
+        "when": {
+          "kind": "element",
+          "value": "木"
+        }
+      }
+    ]
+  },
+  {
+    "id": "tiny-sun",
+    "name": "小日轮",
+    "slot": "法宝",
+    "element": "火",
+    "tags": [
+      "五行",
+      "单牌"
+    ],
+    "icon": "☀",
+    "minRealm": 2,
+    "quality": 1,
+    "effects": [
+      {
+        "op": "m",
+        "value": 15,
+        "upgrade": 2
+      },
+      {
+        "op": "rForce",
+        "value": 121,
+        "upgrade": 1,
+        "when": {
+          "kind": "selected",
+          "value": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "iron-lotus",
+    "name": "黑铁莲",
+    "slot": "法宝",
+    "element": "金",
+    "tags": [
+      "剑修",
+      "共鸣"
+    ],
+    "icon": "✦",
+    "minRealm": 3,
+    "quality": 1,
+    "effects": [
+      {
+        "op": "pierce",
+        "value": 18,
+        "upgrade": 1,
+        "when": {
+          "kind": "gearResonance",
+          "value": 1
+        }
+      },
+      {
+        "op": "echo",
+        "value": 12,
+        "upgrade": 1,
+        "when": {
+          "kind": "boss",
+          "value": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "cloud-pouch",
+    "name": "袖云囊",
+    "slot": "法宝",
+    "element": "风",
+    "tags": [
+      "弃牌"
+    ],
+    "icon": "❋",
+    "minRealm": 4,
+    "quality": 2,
+    "effects": [
+      {
+        "op": "draw",
+        "value": 2,
+        "upgrade": 0,
+        "when": {
+          "kind": "afterRedraw",
+          "value": 1
+        }
+      },
+      {
+        "op": "pScale",
+        "value": 113,
+        "upgrade": 1,
+        "when": {
+          "kind": "attack",
+          "value": 4
+        }
+      }
+    ]
+  },
+  {
+    "id": "sky-lantern",
+    "name": "引天灯",
+    "slot": "法宝",
+    "element": "火",
+    "tags": [
+      "雷修",
+      "五行"
+    ],
+    "icon": "♨",
+    "minRealm": 5,
+    "quality": 2,
+    "effects": [
+      {
+        "op": "mPerRes",
+        "value": 10,
+        "upgrade": 1,
+        "when": {
+          "kind": "element",
+          "value": "雷"
+        }
+      },
+      {
+        "op": "pierce",
+        "value": 12,
+        "upgrade": 1,
+        "when": {
+          "kind": "element",
+          "value": "水"
+        }
+      }
+    ]
+  },
+  {
+    "id": "echo-drum",
+    "name": "回照鼓",
+    "slot": "法宝",
+    "element": "土",
+    "tags": [
+      "共鸣"
+    ],
+    "icon": "▣",
+    "minRealm": 6,
+    "quality": 2,
+    "effects": [
+      {
+        "op": "repeat",
+        "value": 1,
+        "upgrade": 0,
+        "when": {
+          "kind": "gearResonance",
+          "value": 1
+        }
+      },
+      {
+        "op": "rForce",
+        "value": 114,
+        "upgrade": 1,
+        "when": {
+          "kind": "diverse",
+          "value": 3
+        }
+      }
+    ]
+  },
+  {
+    "id": "pearl-chain",
+    "name": "串月珠",
+    "slot": "法宝",
+    "element": "水",
+    "tags": [
+      "五行",
+      "共鸣"
+    ],
+    "icon": "◉",
+    "minRealm": 6,
+    "quality": 2,
+    "effects": [
+      {
+        "op": "p",
+        "value": 13,
+        "upgrade": 2
+      },
+      {
+        "op": "echo",
+        "value": 21,
+        "upgrade": 1,
+        "when": {
+          "kind": "all",
+          "value": [
+            {
+              "kind": "element",
+              "value": "水"
+            },
+            {
+              "kind": "element",
+              "value": "木"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "still-river",
+    "name": "止川鉴",
+    "slot": "法宝",
+    "element": "水",
+    "tags": [
+      "剑修",
+      "单牌"
+    ],
+    "icon": "◎",
+    "minRealm": 7,
+    "quality": 3,
+    "effects": [
+      {
+        "op": "pierce",
+        "value": 16,
+        "upgrade": 1
+      },
+      {
+        "op": "rForce",
+        "value": 125,
+        "upgrade": 1,
+        "when": {
+          "kind": "all",
+          "value": [
+            {
+              "kind": "selected",
+              "value": 1
+            },
+            {
+              "kind": "weapon",
+              "value": "剑"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "world-seal",
+    "name": "界碑印",
+    "slot": "法宝",
+    "element": "土",
+    "tags": [
+      "五行",
+      "共鸣"
+    ],
+    "icon": "▣",
+    "minRealm": 8,
+    "quality": 3,
+    "effects": [
+      {
+        "op": "pScale",
+        "value": 126,
+        "upgrade": 1,
+        "when": {
+          "kind": "boss",
+          "value": 1
+        }
+      },
+      {
+        "op": "mPerRes",
+        "value": 8,
+        "upgrade": 1
+      }
+    ]
+  },
+  {
+    "id": "ninth-wheel",
+    "name": "九天轮",
+    "slot": "法宝",
+    "element": "玄",
+    "tags": [
+      "雷修",
+      "共鸣"
+    ],
+    "icon": "◈",
+    "minRealm": 9,
+    "quality": 3,
+    "effects": [
+      {
+        "op": "rForce",
+        "value": 126,
+        "upgrade": 1,
+        "when": {
+          "kind": "gearResonance",
+          "value": 2
+        }
+      },
+      {
+        "op": "echo",
+        "value": 22,
+        "upgrade": 1,
+        "when": {
+          "kind": "element",
+          "value": "雷"
+        }
+      }
+    ]
+  },
+  {
+    "id": "wandering-sheen",
+    "name": "浮剑光",
+    "slot": "辅助",
+    "element": "金",
+    "tags": [
+      "剑修"
+    ],
+    "icon": "✦",
+    "minRealm": 0,
+    "quality": 0,
+    "effects": [
+      {
+        "op": "p",
+        "value": 13,
+        "upgrade": 2
+      },
+      {
+        "op": "pScale",
+        "value": 112,
+        "upgrade": 1,
+        "when": {
+          "kind": "weapon",
+          "value": "剑"
+        }
+      }
+    ]
+  },
+  {
+    "id": "winding-moss",
+    "name": "回环苔",
+    "slot": "辅助",
+    "element": "木",
+    "tags": [
+      "五行",
+      "共鸣"
+    ],
+    "icon": "✤",
+    "minRealm": 0,
+    "quality": 0,
+    "effects": [
+      {
+        "op": "m",
+        "value": 22,
+        "upgrade": 2
+      },
+      {
+        "op": "mPerRes",
+        "value": 7,
+        "upgrade": 1,
+        "when": {
+          "kind": "element",
+          "value": "水"
+        }
+      }
+    ]
+  },
+  {
+    "id": "snow-cinders",
+    "name": "埋雪灰",
+    "slot": "辅助",
+    "element": "水",
+    "tags": [
+      "弃牌",
+      "五行"
+    ],
+    "icon": "❄",
+    "minRealm": 0,
+    "quality": 0,
+    "effects": [
+      {
+        "op": "p",
+        "value": 15,
+        "upgrade": 2
+      },
+      {
+        "op": "rForce",
+        "value": 116,
+        "upgrade": 1,
+        "when": {
+          "kind": "afterRedraw",
+          "value": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "reed-cut",
+    "name": "白芦截",
+    "slot": "辅助",
+    "element": "风",
+    "tags": [
+      "剑修",
+      "单牌"
+    ],
+    "icon": "❋",
+    "minRealm": 1,
+    "quality": 0,
+    "effects": [
+      {
+        "op": "pierce",
+        "value": 11,
+        "upgrade": 1
+      },
+      {
+        "op": "echo",
+        "value": 18,
+        "upgrade": 1,
+        "when": {
+          "kind": "selected",
+          "value": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "split-soil",
+    "name": "拨土盘",
+    "slot": "辅助",
+    "element": "土",
+    "tags": [
+      "五行"
+    ],
+    "icon": "▣",
+    "minRealm": 1,
+    "quality": 1,
+    "effects": [
+      {
+        "op": "draw",
+        "value": 1,
+        "upgrade": 0,
+        "when": {
+          "kind": "diverse",
+          "value": 3
+        }
+      },
+      {
+        "op": "pScale",
+        "value": 114,
+        "upgrade": 1,
+        "when": {
+          "kind": "element",
+          "value": "木"
+        }
+      }
+    ]
+  },
+  {
+    "id": "blind-thunder",
+    "name": "暗雷行",
+    "slot": "辅助",
+    "element": "雷",
+    "tags": [
+      "雷修",
+      "弃牌"
+    ],
+    "icon": "ϟ",
+    "minRealm": 1,
+    "quality": 1,
+    "effects": [
+      {
+        "op": "p",
+        "value": 14,
+        "upgrade": 2
+      },
+      {
+        "op": "echo",
+        "value": 24,
+        "upgrade": 1,
+        "when": {
+          "kind": "afterRedraw",
+          "value": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "single-incense",
+    "name": "独炷香",
+    "slot": "辅助",
+    "element": "火",
+    "tags": [
+      "单牌"
+    ],
+    "icon": "♨",
+    "minRealm": 1,
+    "quality": 1,
+    "effects": [
+      {
+        "op": "m",
+        "value": 18,
+        "upgrade": 2
+      },
+      {
+        "op": "pScale",
+        "value": 133,
+        "upgrade": 1,
+        "when": {
+          "kind": "selected",
+          "value": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "dewdrop",
+    "name": "挂露诀",
+    "slot": "辅助",
+    "element": "水",
+    "tags": [
+      "五行",
+      "共鸣"
+    ],
+    "icon": "≋",
+    "minRealm": 2,
+    "quality": 1,
+    "effects": [
+      {
+        "op": "mPerRes",
+        "value": 10,
+        "upgrade": 1,
+        "when": {
+          "kind": "element",
+          "value": "金"
+        }
+      },
+      {
+        "op": "grow",
+        "value": 6,
+        "upgrade": 1,
+        "when": {
+          "kind": "element",
+          "value": "木"
+        }
+      }
+    ]
+  },
+  {
+    "id": "eel-spark",
+    "name": "砾中鳗",
+    "slot": "辅助",
+    "element": "雷",
+    "tags": [
+      "雷修",
+      "五行"
+    ],
+    "icon": "✴",
+    "minRealm": 2,
+    "quality": 1,
+    "effects": [
+      {
+        "op": "pierce",
+        "value": 15,
+        "upgrade": 1,
+        "when": {
+          "kind": "element",
+          "value": "土"
+        }
+      },
+      {
+        "op": "rForce",
+        "value": 119,
+        "upgrade": 1,
+        "when": {
+          "kind": "element",
+          "value": "风"
+        }
+      }
+    ]
+  },
+  {
+    "id": "dust-overprint",
+    "name": "覆砂符",
+    "slot": "辅助",
+    "element": "土",
+    "tags": [
+      "弃牌",
+      "共鸣"
+    ],
+    "icon": "◇",
+    "minRealm": 2,
+    "quality": 1,
+    "effects": [
+      {
+        "op": "repeat",
+        "value": 1,
+        "upgrade": 0,
+        "when": {
+          "kind": "afterRedraw",
+          "value": 1
+        }
+      },
+      {
+        "op": "p",
+        "value": 12,
+        "upgrade": 2
+      }
+    ]
+  },
+  {
+    "id": "shadow-orbit",
+    "name": "绕影步",
+    "slot": "辅助",
+    "element": "玄",
+    "tags": [
+      "共鸣",
+      "单牌"
+    ],
+    "icon": "◎",
+    "minRealm": 2,
+    "quality": 1,
+    "effects": [
+      {
+        "op": "m",
+        "value": 19,
+        "upgrade": 2
+      },
+      {
+        "op": "rForce",
+        "value": 126,
+        "upgrade": 1,
+        "when": {
+          "kind": "gearResonance",
+          "value": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "half-moon",
+    "name": "半月锋",
+    "slot": "辅助",
+    "element": "金",
+    "tags": [
+      "剑修",
+      "单牌"
+    ],
+    "icon": "⚔",
+    "minRealm": 3,
+    "quality": 1,
+    "effects": [
+      {
+        "op": "p",
+        "value": 16,
+        "upgrade": 2
+      },
+      {
+        "op": "echo",
+        "value": 28,
+        "upgrade": 1,
+        "when": {
+          "kind": "all",
+          "value": [
+            {
+              "kind": "weapon",
+              "value": "刀"
+            },
+            {
+              "kind": "selected",
+              "value": 1
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "split-wind",
+    "name": "断风尺",
+    "slot": "辅助",
+    "element": "风",
+    "tags": [
+      "共鸣",
+      "雷修"
+    ],
+    "icon": "❋",
+    "minRealm": 3,
+    "quality": 1,
+    "effects": [
+      {
+        "op": "mPerRes",
+        "value": 9,
+        "upgrade": 1,
+        "when": {
+          "kind": "element",
+          "value": "雷"
+        }
+      },
+      {
+        "op": "pierce",
+        "value": 20,
+        "upgrade": 1,
+        "when": {
+          "kind": "enemyWard",
+          "value": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "blue-tinder",
+    "name": "青燧符",
+    "slot": "辅助",
+    "element": "火",
+    "tags": [
+      "五行"
+    ],
+    "icon": "☀",
+    "minRealm": 3,
+    "quality": 1,
+    "effects": [
+      {
+        "op": "pScale",
+        "value": 118,
+        "upgrade": 1,
+        "when": {
+          "kind": "all",
+          "value": [
+            {
+              "kind": "element",
+              "value": "木"
+            },
+            {
+              "kind": "element",
+              "value": "土"
+            }
+          ]
+        }
+      },
+      {
+        "op": "m",
+        "value": 19,
+        "upgrade": 2
+      }
+    ]
+  },
+  {
+    "id": "night-drift",
+    "name": "夜航雨",
+    "slot": "辅助",
+    "element": "水",
+    "tags": [
+      "弃牌",
+      "五行"
+    ],
+    "icon": "≋",
+    "minRealm": 4,
+    "quality": 2,
+    "effects": [
+      {
+        "op": "draw",
+        "value": 2,
+        "upgrade": 0,
+        "when": {
+          "kind": "afterRedraw",
+          "value": 1
+        }
+      },
+      {
+        "op": "echo",
+        "value": 18,
+        "upgrade": 1,
+        "when": {
+          "kind": "attack",
+          "value": 4
+        }
+      }
+    ]
+  },
+  {
+    "id": "bark-armor",
+    "name": "松衣引",
+    "slot": "辅助",
+    "element": "木",
+    "tags": [
+      "五行",
+      "共鸣"
+    ],
+    "icon": "✤",
+    "minRealm": 4,
+    "quality": 2,
+    "effects": [
+      {
+        "op": "p",
+        "value": 17,
+        "upgrade": 2
+      },
+      {
+        "op": "rForce",
+        "value": 128,
+        "upgrade": 1,
+        "when": {
+          "kind": "all",
+          "value": [
+            {
+              "kind": "enemyWard",
+              "value": 1
+            },
+            {
+              "kind": "diverse",
+              "value": 3
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "hollow-rumble",
+    "name": "空谷雷",
+    "slot": "辅助",
+    "element": "雷",
+    "tags": [
+      "雷修",
+      "单牌"
+    ],
+    "icon": "ϟ",
+    "minRealm": 4,
+    "quality": 2,
+    "effects": [
+      {
+        "op": "pScale",
+        "value": 127,
+        "upgrade": 1,
+        "when": {
+          "kind": "selected",
+          "value": 1
+        }
+      },
+      {
+        "op": "m",
+        "value": 26,
+        "upgrade": 2,
+        "when": {
+          "kind": "weapon",
+          "value": "杖"
+        }
+      }
+    ]
+  },
+  {
+    "id": "silt-star",
+    "name": "沉砂星",
+    "slot": "辅助",
+    "element": "土",
+    "tags": [
+      "共鸣",
+      "五行"
+    ],
+    "icon": "▣",
+    "minRealm": 5,
+    "quality": 2,
+    "effects": [
+      {
+        "op": "mPerRes",
+        "value": 13,
+        "upgrade": 1
+      },
+      {
+        "op": "echo",
+        "value": 17,
+        "upgrade": 1,
+        "when": {
+          "kind": "all",
+          "value": [
+            {
+              "kind": "enemyWard",
+              "value": 1
+            },
+            {
+              "kind": "element",
+              "value": "金"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "owl-glass",
+    "name": "照夜瞳",
+    "slot": "辅助",
+    "element": "玄",
+    "tags": [
+      "剑修",
+      "共鸣"
+    ],
+    "icon": "◈",
+    "minRealm": 5,
+    "quality": 2,
+    "effects": [
+      {
+        "op": "pierce",
+        "value": 14,
+        "upgrade": 1
+      },
+      {
+        "op": "pScale",
+        "value": 124,
+        "upgrade": 1,
+        "when": {
+          "kind": "gearResonance",
+          "value": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "thread-lightning",
+    "name": "一线霆",
+    "slot": "辅助",
+    "element": "雷",
+    "tags": [
+      "雷修",
+      "单牌"
+    ],
+    "icon": "ϟ",
+    "minRealm": 6,
+    "quality": 2,
+    "effects": [
+      {
+        "op": "rForce",
+        "value": 128,
+        "upgrade": 1,
+        "when": {
+          "kind": "selected",
+          "value": 1
+        }
+      },
+      {
+        "op": "echo",
+        "value": 14,
+        "upgrade": 1,
+        "when": {
+          "kind": "boss",
+          "value": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "silver-raft",
+    "name": "银槎",
+    "slot": "辅助",
+    "element": "金",
+    "tags": [
+      "剑修",
+      "五行"
+    ],
+    "icon": "✦",
+    "minRealm": 6,
+    "quality": 2,
+    "effects": [
+      {
+        "op": "repeat",
+        "value": 2,
+        "upgrade": 0,
+        "when": {
+          "kind": "weapon",
+          "value": "剑"
+        }
+      },
+      {
+        "op": "p",
+        "value": 12,
+        "upgrade": 2,
+        "when": {
+          "kind": "element",
+          "value": "水"
+        }
+      }
+    ]
+  },
+  {
+    "id": "well-medicine",
+    "name": "井中芝",
+    "slot": "辅助",
+    "element": "木",
+    "tags": [
+      "五行",
+      "弃牌"
+    ],
+    "icon": "✤",
+    "minRealm": 6,
+    "quality": 2,
+    "effects": [
+      {
+        "op": "grow",
+        "value": 9,
+        "upgrade": 1,
+        "when": {
+          "kind": "afterRedraw",
+          "value": 1
+        }
+      },
+      {
+        "op": "pScale",
+        "value": 124,
+        "upgrade": 1,
+        "when": {
+          "kind": "attack",
+          "value": 4
+        }
+      }
+    ]
+  },
+  {
+    "id": "spark-book",
+    "name": "敕火笺",
+    "slot": "辅助",
+    "element": "火",
+    "tags": [
+      "雷修",
+      "共鸣"
+    ],
+    "icon": "♨",
+    "minRealm": 7,
+    "quality": 2,
+    "effects": [
+      {
+        "op": "mPerRes",
+        "value": 13,
+        "upgrade": 1,
+        "when": {
+          "kind": "element",
+          "value": "雷"
+        }
+      },
+      {
+        "op": "rForce",
+        "value": 128,
+        "upgrade": 1,
+        "when": {
+          "kind": "element",
+          "value": "水"
+        }
+      }
+    ]
+  },
+  {
+    "id": "world-stream",
+    "name": "北溟渡",
+    "slot": "辅助",
+    "element": "水",
+    "tags": [
+      "五行",
+      "共鸣"
+    ],
+    "icon": "≋",
+    "minRealm": 7,
+    "quality": 3,
+    "effects": [
+      {
+        "op": "pScale",
+        "value": 129,
+        "upgrade": 1,
+        "when": {
+          "kind": "boss",
+          "value": 1
+        }
+      },
+      {
+        "op": "pierce",
+        "value": 23,
+        "upgrade": 1,
+        "when": {
+          "kind": "element",
+          "value": "风"
+        }
+      }
+    ]
+  },
+  {
+    "id": "three-answers",
+    "name": "三声应",
+    "slot": "辅助",
+    "element": "风",
+    "tags": [
+      "共鸣"
+    ],
+    "icon": "❋",
+    "minRealm": 8,
+    "quality": 3,
+    "effects": [
+      {
+        "op": "repeat",
+        "value": 2,
+        "upgrade": 0,
+        "when": {
+          "kind": "diverse",
+          "value": 3
+        }
+      },
+      {
+        "op": "rForce",
+        "value": 122,
+        "upgrade": 1,
+        "when": {
+          "kind": "gearResonance",
+          "value": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "ash-devour",
+    "name": "噬烬纹",
+    "slot": "辅助",
+    "element": "火",
+    "tags": [
+      "弃牌",
+      "单牌"
+    ],
+    "icon": "☀",
+    "minRealm": 8,
+    "quality": 3,
+    "effects": [
+      {
+        "op": "echo",
+        "value": 31,
+        "upgrade": 1,
+        "when": {
+          "kind": "all",
+          "value": [
+            {
+              "kind": "afterRedraw",
+              "value": 1
+            },
+            {
+              "kind": "selected",
+              "value": 1
+            }
+          ]
+        }
+      },
+      {
+        "op": "m",
+        "value": 25,
+        "upgrade": 2,
+        "when": {
+          "kind": "attack",
+          "value": 4
+        }
+      }
+    ]
+  },
+  {
+    "id": "immortal-ground",
+    "name": "仙壤",
+    "slot": "辅助",
+    "element": "土",
+    "tags": [
+      "五行"
+    ],
+    "icon": "▣",
+    "minRealm": 9,
+    "quality": 3,
+    "effects": [
+      {
+        "op": "mPerRes",
+        "value": 13,
+        "upgrade": 1,
+        "when": {
+          "kind": "diverse",
+          "value": 3
+        }
+      },
+      {
+        "op": "pScale",
+        "value": 129,
+        "upgrade": 1,
+        "when": {
+          "kind": "element",
+          "value": "木"
+        }
+      }
+    ]
+  },
+  {
+    "id": "empty-heaven",
+    "name": "太清一息",
+    "slot": "辅助",
+    "element": "玄",
+    "tags": [
+      "单牌",
+      "共鸣"
+    ],
+    "icon": "◎",
+    "minRealm": 9,
+    "quality": 3,
+    "effects": [
+      {
+        "op": "rForce",
+        "value": 142,
+        "upgrade": 1,
+        "when": {
+          "kind": "selected",
+          "value": 1
+        }
+      },
+      {
+        "op": "echo",
+        "value": 26,
+        "upgrade": 1,
+        "when": {
+          "kind": "gearResonance",
+          "value": 2
+        }
+      }
+    ]
+  }
+]

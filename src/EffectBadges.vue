@@ -1,0 +1,13 @@
+<script setup lang="ts">
+import type { cardFace } from './engine'
+
+defineProps<{ badges: ReturnType<typeof cardFace>['badges'] }>()
+</script>
+
+<template>
+  <span v-if="badges.length" class="effect-badges">
+    <span v-for="(badge, index) in badges" :key="index" class="effect-badge" :data-effect="badge.op" :title="badge.description">
+      <span class="sr-only">{{ badge.description }}</span><span aria-hidden="true">{{ badge.text }}</span>
+    </span>
+  </span>
+</template>

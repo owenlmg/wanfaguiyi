@@ -1,0 +1,80 @@
+[
+  {
+    "id": "foundation-power",
+    "name": "凝元",
+    "effects": [
+      {
+        "op": "grow",
+        "value": 13
+      }
+    ]
+  },
+  {
+    "id": "foundation-mult",
+    "name": "定脉",
+    "effects": [
+      {
+        "op": "m",
+        "value": 24
+      }
+    ]
+  },
+  {
+    "id": "foundation-hand",
+    "name": "纳息",
+    "effects": [
+      {
+        "op": "hand",
+        "value": 1
+      }
+    ]
+  },
+  {
+    "id": "foundation-redraw",
+    "name": "洗髓",
+    "effects": [
+      {
+        "op": "redraw",
+        "value": 1
+      }
+    ]
+  },
+  {
+    "id": "foundation-echo",
+    "name": "返照",
+    "effects": [
+      {
+        "op": "echo",
+        "value": 13,
+        "when": {
+          "kind": "selected",
+          "value": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "foundation-res",
+    "name": "合炁",
+    "effects": [
+      {
+        "op": "resBoost",
+        "value": 8
+      }
+    ]
+  },
+  {
+    "id": "foundation-repeat",
+    "name": "叠印",
+    "effects": [
+      {
+        "op": "repeat",
+        "value": 1,
+        "when": {
+          "kind": "diverse",
+          "value": 3
+        }
+      }
+    ]
+  }
+]

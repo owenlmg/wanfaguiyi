@@ -1,0 +1,89 @@
+[
+  {
+    "id": "sword",
+    "name": "剑修",
+    "tag": "剑修",
+    "gear": {
+      "breath": "sword-manual",
+      "heart": "clear-heart"
+    },
+    "deck": {
+      "stone": "sword-root",
+      "spark": "cut-tide",
+      "dust": "sword-step"
+    }
+  },
+  {
+    "id": "thunder",
+    "name": "雷修",
+    "tag": "雷修",
+    "gear": {
+      "breath": "thunder-manual",
+      "sword": "thunder-staff"
+    },
+    "deck": {
+      "stone": "lightning-net",
+      "leaf": "lightning-jar",
+      "dust": "lightning-seed"
+    }
+  },
+  {
+    "id": "elements",
+    "name": "五行",
+    "tag": "五行",
+    "gear": {
+      "breath": "cycle-manual",
+      "seal": "wood-tripod"
+    },
+    "deck": {
+      "spark": "earth-ember",
+      "dust": "wood-rain",
+      "bolt": "metal-branch"
+    }
+  },
+  {
+    "id": "solo",
+    "name": "单牌爆发",
+    "tag": "单牌",
+    "gear": {
+      "palm": "needle-form",
+      "sword": "empty-saber",
+      "heart": "clear-heart"
+    },
+    "deck": {
+      "stone": "lone-moon",
+      "wood": "silent-blade",
+      "leaf": "lone-cedar",
+      "dust": "lone-flame"
+    }
+  },
+  {
+    "id": "chorus",
+    "name": "多牌共鸣",
+    "tag": "共鸣",
+    "gear": {
+      "heart": "star-heart",
+      "seal": "bronze-bell"
+    },
+    "deck": {
+      "stone": "three-stars",
+      "ice": "water-glass",
+      "dust": "empty-note"
+    }
+  },
+  {
+    "id": "discard",
+    "name": "弃牌成长",
+    "tag": "弃牌",
+    "gear": {
+      "breath": "ash-manual",
+      "heart": "ember-heart",
+      "palm": "step"
+    },
+    "deck": {
+      "stone": "ash-water",
+      "leaf": "lightning-jar",
+      "blade": "ash-gold"
+    }
+  }
+]

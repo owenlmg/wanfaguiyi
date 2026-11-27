@@ -1,0 +1,291 @@
+[
+  {
+    "name": "水火既济",
+    "elements": [
+      "水",
+      "火"
+    ],
+    "factor": 135,
+    "id": "aux-1",
+    "scope": "aux",
+    "upgrade": 8
+  },
+  {
+    "name": "金石相生",
+    "elements": [
+      "金",
+      "土"
+    ],
+    "factor": 130,
+    "id": "aux-2",
+    "scope": "aux",
+    "upgrade": 8
+  },
+  {
+    "name": "风雷相引",
+    "elements": [
+      "风",
+      "雷"
+    ],
+    "factor": 145,
+    "id": "aux-3",
+    "scope": "aux",
+    "upgrade": 8
+  },
+  {
+    "name": "草木逢春",
+    "elements": [
+      "木",
+      "水"
+    ],
+    "factor": 130,
+    "id": "aux-4",
+    "scope": "aux",
+    "upgrade": 8
+  },
+  {
+    "name": "薪火相传",
+    "elements": [
+      "木",
+      "火"
+    ],
+    "factor": 140,
+    "id": "aux-5",
+    "scope": "aux",
+    "upgrade": 8
+  },
+  {
+    "name": "天雷淬金",
+    "elements": [
+      "雷",
+      "金"
+    ],
+    "factor": 140,
+    "id": "aux-6",
+    "scope": "aux",
+    "upgrade": 8
+  },
+  {
+    "name": "风卷流沙",
+    "elements": [
+      "风",
+      "土"
+    ],
+    "factor": 130,
+    "id": "aux-7",
+    "scope": "aux",
+    "upgrade": 8
+  },
+  {
+    "name": "玄光照影",
+    "elements": [
+      "玄",
+      "水",
+      "金"
+    ],
+    "factor": 160,
+    "id": "aux-8",
+    "scope": "aux",
+    "upgrade": 8
+  },
+  {
+    "id": "gear-sword",
+    "scope": "gear",
+    "name": "铁剑破云",
+    "factor": 108,
+    "cards": [
+      "sword",
+      "palm"
+    ],
+    "upgrade": 8
+  },
+  {
+    "id": "gear-earth",
+    "scope": "gear",
+    "name": "山灯照夜",
+    "factor": 106,
+    "cards": [
+      "seal",
+      "lamp"
+    ],
+    "upgrade": 8
+  },
+  {
+    "id": "gear-tide",
+    "scope": "gear",
+    "name": "沧浪澄心",
+    "factor": 114,
+    "cards": [
+      "tide",
+      "heart"
+    ],
+    "upgrade": 8
+  },
+  {
+    "id": "gear-storm",
+    "scope": "gear",
+    "name": "风驭雷钺",
+    "factor": 117,
+    "cards": [
+      "step",
+      "chime"
+    ],
+    "upgrade": 8
+  },
+  {
+    "id": "gear-mirror",
+    "scope": "gear",
+    "name": "太虚映玄",
+    "factor": 112,
+    "cards": [
+      "breath",
+      "mirror"
+    ],
+    "upgrade": 8
+  },
+  {
+    "id": "gear-blades",
+    "scope": "gear",
+    "name": "剑心通明",
+    "factor": 113,
+    "tags": [
+      "剑修",
+      "剑修"
+    ],
+    "weapon": "剑",
+    "upgrade": 8
+  },
+  {
+    "id": "gear-thunder",
+    "scope": "gear",
+    "name": "霆脉合道",
+    "factor": 115,
+    "tags": [
+      "雷修",
+      "雷修"
+    ],
+    "weapon": "杖",
+    "upgrade": 8
+  },
+  {
+    "id": "gear-ash",
+    "scope": "gear",
+    "name": "余烬复燃",
+    "factor": 112,
+    "tags": [
+      "弃牌",
+      "弃牌"
+    ],
+    "upgrade": 8
+  },
+  {
+    "id": "gear-cycle",
+    "scope": "gear",
+    "name": "五气朝元",
+    "factor": 110,
+    "cards": [
+      "cycle-manual",
+      "wood-tripod"
+    ],
+    "upgrade": 8
+  },
+  {
+    "id": "gear-single",
+    "scope": "gear",
+    "name": "孤刃忘形",
+    "factor": 117,
+    "cards": [
+      "empty-saber",
+      "needle-form"
+    ],
+    "upgrade": 8
+  },
+  {
+    "id": "gear-chorus",
+    "scope": "gear",
+    "name": "群星返响",
+    "factor": 116,
+    "cards": [
+      "star-heart",
+      "bronze-bell"
+    ],
+    "upgrade": 8
+  },
+  {
+    "id": "gear-sky-cloud",
+    "name": "星雨同途",
+    "scope": "gear",
+    "factor": 120,
+    "upgrade": 5,
+    "cards": [
+      "cloud-script",
+      "star-axe"
+    ]
+  },
+  {
+    "id": "gear-jade-furnace",
+    "name": "玉炉纳云",
+    "scope": "gear",
+    "factor": 121,
+    "upgrade": 5,
+    "cards": [
+      "jade-furnace",
+      "cloud-pouch"
+    ]
+  },
+  {
+    "id": "gear-moon-water",
+    "name": "月照止川",
+    "scope": "gear",
+    "factor": 125,
+    "upgrade": 5,
+    "cards": [
+      "moon-volume",
+      "still-river"
+    ]
+  },
+  {
+    "id": "gear-iron-dawn",
+    "name": "晓刃断岳",
+    "scope": "gear",
+    "factor": 123,
+    "upgrade": 5,
+    "cards": [
+      "dawn-sword",
+      "iron-cut"
+    ]
+  },
+  {
+    "id": "gear-rain-chain",
+    "name": "万川串珠",
+    "scope": "gear",
+    "factor": 118,
+    "upgrade": 5,
+    "cards": [
+      "rain-form",
+      "pearl-chain"
+    ]
+  },
+  {
+    "id": "gear-thunder-bell",
+    "name": "雷灯九响",
+    "scope": "gear",
+    "factor": 122,
+    "upgrade": 5,
+    "cards": [
+      "bell-heart",
+      "sky-lantern"
+    ]
+  },
+  {
+    "id": "gear-boundaries",
+    "name": "天阙镇界",
+    "scope": "gear",
+    "factor": 128,
+    "upgrade": 5,
+    "cards": [
+      "heaven-dharma",
+      "world-seal"
+    ]
+  }
+]

@@ -1,0 +1,100 @@
+{
+  "entries": [
+    {
+      "kind": "gear",
+      "weight": 23,
+      "realm": 0,
+      "enemyBonus": {
+        "sword": 10,
+        "armor": 3
+      },
+      "bossBonus": 0,
+      "realmGrowth": 0
+    },
+    {
+      "kind": "aux",
+      "weight": 28,
+      "realm": 0,
+      "enemyBonus": {
+        "beast": 10
+      },
+      "bossBonus": 0,
+      "realmGrowth": 0
+    },
+    {
+      "kind": "relic",
+      "weight": 12,
+      "realm": 0,
+      "enemyBonus": {
+        "spirit": 10,
+        "dragon": 5
+      },
+      "bossBonus": 0,
+      "realmGrowth": 1
+    },
+    {
+      "kind": "material",
+      "weight": 21,
+      "realm": 0,
+      "enemyBonus": {},
+      "bossBonus": 0,
+      "realmGrowth": 0
+    },
+    {
+      "kind": "advance",
+      "weight": 14,
+      "realm": 0,
+      "enemyBonus": {
+        "tribulation": 6
+      },
+      "bossBonus": 12,
+      "realmGrowth": 0
+    },
+    {
+      "kind": "resonance",
+      "weight": 12,
+      "realm": 0,
+      "enemyBonus": {
+        "thunder": 5
+      },
+      "bossBonus": 0,
+      "realmGrowth": 1
+    },
+    {
+      "kind": "blessing",
+      "weight": 10,
+      "realm": 0,
+      "enemyBonus": {},
+      "bossBonus": 0,
+      "realmGrowth": 0
+    }
+  ],
+  "normalQuality": [
+    64,
+    27,
+    8,
+    1
+  ],
+  "bossQuality": [
+    18,
+    38,
+    35,
+    9
+  ],
+  "bossMinimumQuality": 2,
+  "blessings": [
+    {
+      "id": "root",
+      "name": "先天真元",
+      "stat": "power",
+      "value": 5
+    },
+    {
+      "id": "vein",
+      "name": "灵脉扩张",
+      "stat": "mult",
+      "value": 6
+    }
+  ],
+  "realmQualityStep": 1
+}

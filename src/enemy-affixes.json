@@ -1,0 +1,12 @@
+[
+  {"id":"bronze","name":"铜衣","text":"减伤 8%，可被破甲抵消","minRealm":0,"factor":105,"ward":{"kind":"always","cut":8}},
+  {"id":"cinders","name":"燎原","text":"水系辅助可化解额外减伤","minRealm":1,"factor":106,"ward":{"kind":"missing","value":"水","cut":11}},
+  {"id":"storm","name":"雷甲","text":"雷系辅助可击散雷甲","minRealm":2,"factor":109,"ward":{"kind":"missing","value":"雷","cut":12}},
+  {"id":"counter","name":"拒众","text":"选满三张辅助时触发额外减伤","minRealm":2,"factor":106,"ward":{"kind":"full","cut":10}},
+  {"id":"sever","name":"断契","text":"装备共鸣可抵消额外减伤","minRealm":3,"factor":110,"ward":{"kind":"gearNoResonance","cut":14}},
+  {"id":"vapor","name":"缥缈","text":"未触发辅助共鸣时额外减伤","minRealm":3,"factor":108,"ward":{"kind":"noResonance","cut":12}},
+  {"id":"saber","name":"锁兵","text":"装备剑类武器可化解额外减伤","minRealm":5,"factor":107,"ward":{"kind":"noWeapon","value":"剑","cut":10}},
+  {"id":"deep","name":"厚命","text":"提高目标伤害","minRealm":5,"factor":121},
+  {"id":"sole","name":"独尊","text":"仅使用一张辅助时附加减伤","minRealm":7,"factor":110,"ward":{"kind":"solo","cut":10}},
+  {"id":"heaven","name":"天威","text":"提高目标伤害并附加 7% 减伤","minRealm":9,"factor":118,"ward":{"kind":"always","cut":7}}
+]

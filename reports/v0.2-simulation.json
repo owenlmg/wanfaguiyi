@@ -1,0 +1,1133 @@
+{
+  "seeds": 10000,
+  "seedOffset": 0,
+  "meanDamage": 910.09,
+  "maxDamage": "3207",
+  "stages": [
+    {
+      "name": "蚀骨剑傀",
+      "target": 1100,
+      "clearRate": 100,
+      "reached": 10000,
+      "clears": 10000,
+      "conversion": 100,
+      "strikes": 20059,
+      "meanDamage": 772.97,
+      "maxDamage": "1738"
+    },
+    {
+      "name": "赤焰狐灵",
+      "target": 1420,
+      "clearRate": 100,
+      "reached": 10000,
+      "clears": 10000,
+      "conversion": 100,
+      "strikes": 24054,
+      "meanDamage": 754.18,
+      "maxDamage": "2008"
+    },
+    {
+      "name": "玄甲山魈",
+      "target": 1730,
+      "clearRate": 100,
+      "reached": 10000,
+      "clears": 10000,
+      "conversion": 100,
+      "strikes": 29316,
+      "meanDamage": 727.37,
+      "maxDamage": "1953"
+    },
+    {
+      "name": "白骨琴师",
+      "target": 2100,
+      "clearRate": 99.97,
+      "reached": 10000,
+      "clears": 9997,
+      "conversion": 99.97,
+      "strikes": 27208,
+      "meanDamage": 965.32,
+      "maxDamage": "3207"
+    },
+    {
+      "name": "雾隐蛇君",
+      "target": 2400,
+      "clearRate": 99.44,
+      "reached": 9997,
+      "clears": 9944,
+      "conversion": 99.47,
+      "strikes": 30746,
+      "meanDamage": 935.5,
+      "maxDamage": "2747"
+    },
+    {
+      "name": "风雷道尸",
+      "target": 2570,
+      "clearRate": 97.19,
+      "reached": 9944,
+      "clears": 9719,
+      "conversion": 97.74,
+      "strikes": 32601,
+      "meanDamage": 932.43,
+      "maxDamage": "2844"
+    },
+    {
+      "name": "覆海龙影",
+      "target": 2900,
+      "clearRate": 95.32,
+      "reached": 9719,
+      "clears": 9532,
+      "conversion": 98.08,
+      "strikes": 31405,
+      "meanDamage": 1064.99,
+      "maxDamage": "3166"
+    },
+    {
+      "name": "无相劫主",
+      "target": 3040,
+      "clearRate": 90.77,
+      "reached": 9532,
+      "clears": 9077,
+      "conversion": 95.23,
+      "strikes": 32686,
+      "meanDamage": 1031.85,
+      "maxDamage": "2925"
+    }
+  ],
+  "builds": [
+    {
+      "id": "general",
+      "name": "通用／即时最大伤害",
+      "runs": 1429,
+      "wins": 1174,
+      "winRate": 82.16,
+      "handSizes": [
+        0,
+        1,
+        252,
+        34208
+      ],
+      "stages": [
+        {
+          "reached": 1429,
+          "clears": 1429,
+          "conversion": 100,
+          "strikes": 3181,
+          "meanDamage": 681.84,
+          "maxDamage": "1057"
+        },
+        {
+          "reached": 1429,
+          "clears": 1429,
+          "conversion": 100,
+          "strikes": 3769,
+          "meanDamage": 640.86,
+          "maxDamage": "1142"
+        },
+        {
+          "reached": 1429,
+          "clears": 1429,
+          "conversion": 100,
+          "strikes": 4550,
+          "meanDamage": 658.05,
+          "maxDamage": "1185"
+        },
+        {
+          "reached": 1429,
+          "clears": 1429,
+          "conversion": 100,
+          "strikes": 4149,
+          "meanDamage": 884.67,
+          "maxDamage": "2317"
+        },
+        {
+          "reached": 1429,
+          "clears": 1428,
+          "conversion": 99.93,
+          "strikes": 4607,
+          "meanDamage": 878.63,
+          "maxDamage": "1825"
+        },
+        {
+          "reached": 1428,
+          "clears": 1322,
+          "conversion": 92.58,
+          "strikes": 5106,
+          "meanDamage": 821.1,
+          "maxDamage": "1892"
+        },
+        {
+          "reached": 1322,
+          "clears": 1319,
+          "conversion": 99.77,
+          "strikes": 4318,
+          "meanDamage": 1048.3,
+          "maxDamage": "2085"
+        },
+        {
+          "reached": 1319,
+          "clears": 1174,
+          "conversion": 89.01,
+          "strikes": 4781,
+          "meanDamage": 948.95,
+          "maxDamage": "2159"
+        }
+      ]
+    },
+    {
+      "id": "sword",
+      "name": "剑修",
+      "runs": 1429,
+      "wins": 1333,
+      "winRate": 93.28,
+      "handSizes": [
+        0,
+        457,
+        241,
+        30543
+      ],
+      "stages": [
+        {
+          "reached": 1429,
+          "clears": 1429,
+          "conversion": 100,
+          "strikes": 2523,
+          "meanDamage": 917.04,
+          "maxDamage": "1738"
+        },
+        {
+          "reached": 1429,
+          "clears": 1429,
+          "conversion": 100,
+          "strikes": 3063,
+          "meanDamage": 910.24,
+          "maxDamage": "1973"
+        },
+        {
+          "reached": 1429,
+          "clears": 1429,
+          "conversion": 100,
+          "strikes": 3825,
+          "meanDamage": 795.11,
+          "maxDamage": "1666"
+        },
+        {
+          "reached": 1429,
+          "clears": 1429,
+          "conversion": 100,
+          "strikes": 3526,
+          "meanDamage": 1104.49,
+          "maxDamage": "2983"
+        },
+        {
+          "reached": 1429,
+          "clears": 1429,
+          "conversion": 100,
+          "strikes": 4245,
+          "meanDamage": 980.52,
+          "maxDamage": "2410"
+        },
+        {
+          "reached": 1429,
+          "clears": 1411,
+          "conversion": 98.74,
+          "strikes": 4722,
+          "meanDamage": 923.82,
+          "maxDamage": "2522"
+        },
+        {
+          "reached": 1411,
+          "clears": 1400,
+          "conversion": 99.22,
+          "strikes": 4551,
+          "meanDamage": 1066.84,
+          "maxDamage": "2830"
+        },
+        {
+          "reached": 1400,
+          "clears": 1333,
+          "conversion": 95.21,
+          "strikes": 4786,
+          "meanDamage": 1028.45,
+          "maxDamage": "2925"
+        }
+      ]
+    },
+    {
+      "id": "thunder",
+      "name": "雷修",
+      "runs": 1429,
+      "wins": 1173,
+      "winRate": 82.09,
+      "handSizes": [
+        0,
+        0,
+        609,
+        33359
+      ],
+      "stages": [
+        {
+          "reached": 1429,
+          "clears": 1429,
+          "conversion": 100,
+          "strikes": 2940,
+          "meanDamage": 728.78,
+          "maxDamage": "1032"
+        },
+        {
+          "reached": 1429,
+          "clears": 1429,
+          "conversion": 100,
+          "strikes": 3590,
+          "meanDamage": 712.95,
+          "maxDamage": "1164"
+        },
+        {
+          "reached": 1429,
+          "clears": 1429,
+          "conversion": 100,
+          "strikes": 4329,
+          "meanDamage": 688.09,
+          "maxDamage": "1255"
+        },
+        {
+          "reached": 1429,
+          "clears": 1429,
+          "conversion": 100,
+          "strikes": 4094,
+          "meanDamage": 899.68,
+          "maxDamage": "1972"
+        },
+        {
+          "reached": 1429,
+          "clears": 1428,
+          "conversion": 99.93,
+          "strikes": 4559,
+          "meanDamage": 889.7,
+          "maxDamage": "2064"
+        },
+        {
+          "reached": 1428,
+          "clears": 1362,
+          "conversion": 95.38,
+          "strikes": 5059,
+          "meanDamage": 835.88,
+          "maxDamage": "1998"
+        },
+        {
+          "reached": 1362,
+          "clears": 1296,
+          "conversion": 95.15,
+          "strikes": 4750,
+          "meanDamage": 955.29,
+          "maxDamage": "2191"
+        },
+        {
+          "reached": 1296,
+          "clears": 1173,
+          "conversion": 90.51,
+          "strikes": 4647,
+          "meanDamage": 962.19,
+          "maxDamage": "2090"
+        }
+      ]
+    },
+    {
+      "id": "elements",
+      "name": "五行",
+      "runs": 1429,
+      "wins": 1385,
+      "winRate": 96.92,
+      "handSizes": [
+        0,
+        0,
+        303,
+        31146
+      ],
+      "stages": [
+        {
+          "reached": 1429,
+          "clears": 1429,
+          "conversion": 100,
+          "strikes": 3056,
+          "meanDamage": 746.39,
+          "maxDamage": "1069"
+        },
+        {
+          "reached": 1429,
+          "clears": 1429,
+          "conversion": 100,
+          "strikes": 3426,
+          "meanDamage": 752.59,
+          "maxDamage": "1575"
+        },
+        {
+          "reached": 1429,
+          "clears": 1429,
+          "conversion": 100,
+          "strikes": 4079,
+          "meanDamage": 754.94,
+          "maxDamage": "1586"
+        },
+        {
+          "reached": 1429,
+          "clears": 1429,
+          "conversion": 100,
+          "strikes": 3660,
+          "meanDamage": 1038.93,
+          "maxDamage": "2364"
+        },
+        {
+          "reached": 1429,
+          "clears": 1418,
+          "conversion": 99.23,
+          "strikes": 4319,
+          "meanDamage": 973.08,
+          "maxDamage": "2247"
+        },
+        {
+          "reached": 1418,
+          "clears": 1403,
+          "conversion": 98.94,
+          "strikes": 4384,
+          "meanDamage": 997.61,
+          "maxDamage": "2287"
+        },
+        {
+          "reached": 1403,
+          "clears": 1399,
+          "conversion": 99.71,
+          "strikes": 4158,
+          "meanDamage": 1198.82,
+          "maxDamage": "2585"
+        },
+        {
+          "reached": 1399,
+          "clears": 1385,
+          "conversion": 99,
+          "strikes": 4367,
+          "meanDamage": 1171.72,
+          "maxDamage": "2756"
+        }
+      ]
+    },
+    {
+      "id": "solo",
+      "name": "单牌爆发",
+      "runs": 1428,
+      "wins": 1221,
+      "winRate": 85.5,
+      "handSizes": [
+        0,
+        30965,
+        0,
+        2281
+      ],
+      "stages": [
+        {
+          "reached": 1428,
+          "clears": 1428,
+          "conversion": 100,
+          "strikes": 2856,
+          "meanDamage": 757.5,
+          "maxDamage": "908"
+        },
+        {
+          "reached": 1428,
+          "clears": 1428,
+          "conversion": 100,
+          "strikes": 3637,
+          "meanDamage": 696.61,
+          "maxDamage": "834"
+        },
+        {
+          "reached": 1428,
+          "clears": 1428,
+          "conversion": 100,
+          "strikes": 4341,
+          "meanDamage": 719.18,
+          "maxDamage": "926"
+        },
+        {
+          "reached": 1428,
+          "clears": 1425,
+          "conversion": 99.79,
+          "strikes": 4411,
+          "meanDamage": 807.62,
+          "maxDamage": "1173"
+        },
+        {
+          "reached": 1425,
+          "clears": 1385,
+          "conversion": 97.19,
+          "strikes": 4597,
+          "meanDamage": 848.84,
+          "maxDamage": "1299"
+        },
+        {
+          "reached": 1385,
+          "clears": 1383,
+          "conversion": 99.86,
+          "strikes": 3948,
+          "meanDamage": 1129.13,
+          "maxDamage": "1874"
+        },
+        {
+          "reached": 1383,
+          "clears": 1293,
+          "conversion": 93.49,
+          "strikes": 4801,
+          "meanDamage": 957.62,
+          "maxDamage": "1618"
+        },
+        {
+          "reached": 1293,
+          "clears": 1221,
+          "conversion": 94.43,
+          "strikes": 4655,
+          "meanDamage": 967.47,
+          "maxDamage": "1526"
+        }
+      ]
+    },
+    {
+      "id": "chorus",
+      "name": "多牌共鸣",
+      "runs": 1428,
+      "wins": 1375,
+      "winRate": 96.29,
+      "handSizes": [
+        0,
+        2,
+        10,
+        30693
+      ],
+      "stages": [
+        {
+          "reached": 1428,
+          "clears": 1428,
+          "conversion": 100,
+          "strikes": 2538,
+          "meanDamage": 885.31,
+          "maxDamage": "1584"
+        },
+        {
+          "reached": 1428,
+          "clears": 1428,
+          "conversion": 100,
+          "strikes": 3213,
+          "meanDamage": 846.86,
+          "maxDamage": "2008"
+        },
+        {
+          "reached": 1428,
+          "clears": 1428,
+          "conversion": 100,
+          "strikes": 3864,
+          "meanDamage": 792.93,
+          "maxDamage": "1953"
+        },
+        {
+          "reached": 1428,
+          "clears": 1428,
+          "conversion": 100,
+          "strikes": 3500,
+          "meanDamage": 1128.35,
+          "maxDamage": "3207"
+        },
+        {
+          "reached": 1428,
+          "clears": 1428,
+          "conversion": 100,
+          "strikes": 4071,
+          "meanDamage": 1038.18,
+          "maxDamage": "2747"
+        },
+        {
+          "reached": 1428,
+          "clears": 1414,
+          "conversion": 99.02,
+          "strikes": 4542,
+          "meanDamage": 965.47,
+          "maxDamage": "2844"
+        },
+        {
+          "reached": 1414,
+          "clears": 1401,
+          "conversion": 99.08,
+          "strikes": 4412,
+          "meanDamage": 1114.75,
+          "maxDamage": "3166"
+        },
+        {
+          "reached": 1401,
+          "clears": 1375,
+          "conversion": 98.14,
+          "strikes": 4565,
+          "meanDamage": 1105.86,
+          "maxDamage": "2855"
+        }
+      ]
+    },
+    {
+      "id": "discard",
+      "name": "弃牌成长",
+      "runs": 1428,
+      "wins": 1416,
+      "winRate": 99.16,
+      "handSizes": [
+        0,
+        0,
+        1129,
+        31876
+      ],
+      "stages": [
+        {
+          "reached": 1428,
+          "clears": 1428,
+          "conversion": 100,
+          "strikes": 2965,
+          "meanDamage": 738.13,
+          "maxDamage": "1113"
+        },
+        {
+          "reached": 1428,
+          "clears": 1428,
+          "conversion": 100,
+          "strikes": 3356,
+          "meanDamage": 758.42,
+          "maxDamage": "1320"
+        },
+        {
+          "reached": 1428,
+          "clears": 1428,
+          "conversion": 100,
+          "strikes": 4328,
+          "meanDamage": 703.36,
+          "maxDamage": "1326"
+        },
+        {
+          "reached": 1428,
+          "clears": 1428,
+          "conversion": 100,
+          "strikes": 3868,
+          "meanDamage": 957.13,
+          "maxDamage": "1982"
+        },
+        {
+          "reached": 1428,
+          "clears": 1428,
+          "conversion": 100,
+          "strikes": 4348,
+          "meanDamage": 958.01,
+          "maxDamage": "1927"
+        },
+        {
+          "reached": 1428,
+          "clears": 1424,
+          "conversion": 99.72,
+          "strikes": 4840,
+          "meanDamage": 908.71,
+          "maxDamage": "2283"
+        },
+        {
+          "reached": 1424,
+          "clears": 1424,
+          "conversion": 100,
+          "strikes": 4415,
+          "meanDamage": 1138.43,
+          "maxDamage": "2456"
+        },
+        {
+          "reached": 1424,
+          "clears": 1416,
+          "conversion": 99.44,
+          "strikes": 4885,
+          "meanDamage": 1049.71,
+          "maxDamage": "2875"
+        }
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "id": "breath",
+      "name": "太虚引气诀",
+      "available": 93783,
+      "used": 93783,
+      "useRate": 100,
+      "perAttackRate": 41.12
+    },
+    {
+      "id": "palm",
+      "name": "破云掌",
+      "available": 153855,
+      "used": 153855,
+      "useRate": 100,
+      "perAttackRate": 67.46
+    },
+    {
+      "id": "sword",
+      "name": "玄铁剑",
+      "available": 156246,
+      "used": 156246,
+      "useRate": 100,
+      "perAttackRate": 68.51
+    },
+    {
+      "id": "heart",
+      "name": "静心诀",
+      "available": 102600,
+      "used": 102600,
+      "useRate": 100,
+      "perAttackRate": 44.99
+    },
+    {
+      "id": "seal",
+      "name": "镇山印",
+      "available": 163440,
+      "used": 163440,
+      "useRate": 100,
+      "perAttackRate": 71.66
+    },
+    {
+      "id": "lamp",
+      "name": "长明灯",
+      "available": 226003,
+      "used": 226003,
+      "useRate": 100,
+      "perAttackRate": 99.09
+    },
+    {
+      "id": "tide",
+      "name": "沧浪真经",
+      "available": 4776,
+      "used": 4776,
+      "useRate": 100,
+      "perAttackRate": 2.09
+    },
+    {
+      "id": "step",
+      "name": "逐风步",
+      "available": 33005,
+      "used": 33005,
+      "useRate": 100,
+      "perAttackRate": 14.47
+    },
+    {
+      "id": "mirror",
+      "name": "照影镜",
+      "available": 1888,
+      "used": 1888,
+      "useRate": 100,
+      "perAttackRate": 0.83
+    },
+    {
+      "id": "chime",
+      "name": "惊雷钺",
+      "available": 2296,
+      "used": 2296,
+      "useRate": 100,
+      "perAttackRate": 1.01
+    },
+    {
+      "id": "flame",
+      "name": "流火符",
+      "available": 93624,
+      "used": 56725,
+      "useRate": 60.59,
+      "perAttackRate": 24.87
+    },
+    {
+      "id": "rain",
+      "name": "甘霖诀",
+      "available": 90757,
+      "used": 34235,
+      "useRate": 37.72,
+      "perAttackRate": 15.01
+    },
+    {
+      "id": "blade",
+      "name": "金芒刃",
+      "available": 95656,
+      "used": 49725,
+      "useRate": 51.98,
+      "perAttackRate": 21.8
+    },
+    {
+      "id": "stone",
+      "name": "厚土障",
+      "available": 28821,
+      "used": 11901,
+      "useRate": 41.29,
+      "perAttackRate": 5.22
+    },
+    {
+      "id": "bolt",
+      "name": "惊雷符",
+      "available": 82159,
+      "used": 35174,
+      "useRate": 42.81,
+      "perAttackRate": 15.42
+    },
+    {
+      "id": "wind",
+      "name": "御风诀",
+      "available": 97109,
+      "used": 42251,
+      "useRate": 43.51,
+      "perAttackRate": 18.53
+    },
+    {
+      "id": "wood",
+      "name": "回春枝",
+      "available": 81286,
+      "used": 38946,
+      "useRate": 47.91,
+      "perAttackRate": 17.08
+    },
+    {
+      "id": "ember",
+      "name": "赤阳丹",
+      "available": 101548,
+      "used": 59119,
+      "useRate": 58.22,
+      "perAttackRate": 25.92
+    },
+    {
+      "id": "ice",
+      "name": "凝霜针",
+      "available": 87533,
+      "used": 48409,
+      "useRate": 55.3,
+      "perAttackRate": 21.23
+    },
+    {
+      "id": "dust",
+      "name": "流沙令",
+      "available": 29634,
+      "used": 18752,
+      "useRate": 63.28,
+      "perAttackRate": 8.22
+    },
+    {
+      "id": "spark",
+      "name": "掣电珠",
+      "available": 72016,
+      "used": 25111,
+      "useRate": 34.87,
+      "perAttackRate": 11.01
+    },
+    {
+      "id": "leaf",
+      "name": "青藤索",
+      "available": 57453,
+      "used": 48250,
+      "useRate": 83.98,
+      "perAttackRate": 21.16
+    },
+    {
+      "id": "void",
+      "name": "无相符",
+      "available": 615,
+      "used": 166,
+      "useRate": 26.99,
+      "perAttackRate": 0.07
+    },
+    {
+      "id": "edge",
+      "name": "斩妄剑意",
+      "available": 1228,
+      "used": 316,
+      "useRate": 25.73,
+      "perAttackRate": 0.14
+    },
+    {
+      "id": "sword-manual",
+      "name": "藏锋剑谱",
+      "available": 33538,
+      "used": 33538,
+      "useRate": 100,
+      "perAttackRate": 14.7
+    },
+    {
+      "id": "thunder-manual",
+      "name": "九霄炼雷经",
+      "available": 33968,
+      "used": 33968,
+      "useRate": 100,
+      "perAttackRate": 14.89
+    },
+    {
+      "id": "cycle-manual",
+      "name": "五行回环书",
+      "available": 29005,
+      "used": 29005,
+      "useRate": 100,
+      "perAttackRate": 12.72
+    },
+    {
+      "id": "ash-manual",
+      "name": "炉灰息法",
+      "available": 33005,
+      "used": 33005,
+      "useRate": 100,
+      "perAttackRate": 14.47
+    },
+    {
+      "id": "needle-form",
+      "name": "一线穿云",
+      "available": 33506,
+      "used": 33506,
+      "useRate": 100,
+      "perAttackRate": 14.69
+    },
+    {
+      "id": "arc-form",
+      "name": "引雷指",
+      "available": 5231,
+      "used": 5231,
+      "useRate": 100,
+      "perAttackRate": 2.29
+    },
+    {
+      "id": "five-form",
+      "name": "地脉翻身",
+      "available": 2478,
+      "used": 2478,
+      "useRate": 100,
+      "perAttackRate": 1.09
+    },
+    {
+      "id": "river-sword",
+      "name": "听潮剑",
+      "available": 4601,
+      "used": 4601,
+      "useRate": 100,
+      "perAttackRate": 2.02
+    },
+    {
+      "id": "thunder-staff",
+      "name": "鸣峡雷杖",
+      "available": 31675,
+      "used": 31675,
+      "useRate": 100,
+      "perAttackRate": 13.89
+    },
+    {
+      "id": "empty-saber",
+      "name": "断念刀",
+      "available": 33257,
+      "used": 33257,
+      "useRate": 100,
+      "perAttackRate": 14.58
+    },
+    {
+      "id": "clear-heart",
+      "name": "澄剑心",
+      "available": 64502,
+      "used": 64502,
+      "useRate": 100,
+      "perAttackRate": 28.28
+    },
+    {
+      "id": "ember-heart",
+      "name": "焚余录",
+      "available": 33016,
+      "used": 33016,
+      "useRate": 100,
+      "perAttackRate": 14.48
+    },
+    {
+      "id": "star-heart",
+      "name": "群星入怀",
+      "available": 27957,
+      "used": 27957,
+      "useRate": 100,
+      "perAttackRate": 12.26
+    },
+    {
+      "id": "bronze-bell",
+      "name": "返声铜钟",
+      "available": 30705,
+      "used": 30705,
+      "useRate": 100,
+      "perAttackRate": 13.46
+    },
+    {
+      "id": "rain-vase",
+      "name": "纳雨青瓶",
+      "available": 4845,
+      "used": 4845,
+      "useRate": 100,
+      "perAttackRate": 2.12
+    },
+    {
+      "id": "wood-tripod",
+      "name": "生息古鼎",
+      "available": 29269,
+      "used": 29269,
+      "useRate": 100,
+      "perAttackRate": 12.83
+    },
+    {
+      "id": "blade-spark",
+      "name": "剑火留痕",
+      "available": 1412,
+      "used": 1182,
+      "useRate": 83.71,
+      "perAttackRate": 0.52
+    },
+    {
+      "id": "sword-step",
+      "name": "拂刃诀",
+      "available": 12944,
+      "used": 7664,
+      "useRate": 59.21,
+      "perAttackRate": 3.36
+    },
+    {
+      "id": "sword-root",
+      "name": "立剑桩",
+      "available": 13728,
+      "used": 5299,
+      "useRate": 38.6,
+      "perAttackRate": 2.32
+    },
+    {
+      "id": "cut-tide",
+      "name": "斩潮式",
+      "available": 14722,
+      "used": 13389,
+      "useRate": 90.95,
+      "perAttackRate": 5.87
+    },
+    {
+      "id": "silent-blade",
+      "name": "鸣鞘针",
+      "available": 15594,
+      "used": 218,
+      "useRate": 1.4,
+      "perAttackRate": 0.1
+    },
+    {
+      "id": "lightning-net",
+      "name": "缚雷网",
+      "available": 28317,
+      "used": 14194,
+      "useRate": 50.13,
+      "perAttackRate": 6.22
+    },
+    {
+      "id": "lightning-jar",
+      "name": "吞雷罐",
+      "available": 27425,
+      "used": 5602,
+      "useRate": 20.43,
+      "perAttackRate": 2.46
+    },
+    {
+      "id": "lightning-seed",
+      "name": "霆芽",
+      "available": 16141,
+      "used": 10004,
+      "useRate": 61.98,
+      "perAttackRate": 4.39
+    },
+    {
+      "id": "lightning-split",
+      "name": "分霆引",
+      "available": 1185,
+      "used": 720,
+      "useRate": 60.76,
+      "perAttackRate": 0.32
+    },
+    {
+      "id": "water-glass",
+      "name": "浮光水镜",
+      "available": 13213,
+      "used": 8419,
+      "useRate": 63.72,
+      "perAttackRate": 3.69
+    },
+    {
+      "id": "earth-ember",
+      "name": "地心火砂",
+      "available": 14124,
+      "used": 6968,
+      "useRate": 49.33,
+      "perAttackRate": 3.06
+    },
+    {
+      "id": "metal-branch",
+      "name": "金枝引",
+      "available": 13800,
+      "used": 2571,
+      "useRate": 18.63,
+      "perAttackRate": 1.13
+    },
+    {
+      "id": "wood-rain",
+      "name": "藤雨符",
+      "available": 13948,
+      "used": 5571,
+      "useRate": 39.94,
+      "perAttackRate": 2.44
+    },
+    {
+      "id": "lone-moon",
+      "name": "孤月丹",
+      "available": 28026,
+      "used": 21841,
+      "useRate": 77.93,
+      "perAttackRate": 9.58
+    },
+    {
+      "id": "lone-cedar",
+      "name": "独松守",
+      "available": 15735,
+      "used": 1741,
+      "useRate": 11.06,
+      "perAttackRate": 0.76
+    },
+    {
+      "id": "lone-flame",
+      "name": "独照火",
+      "available": 16084,
+      "used": 6316,
+      "useRate": 39.27,
+      "perAttackRate": 2.77
+    },
+    {
+      "id": "three-stars",
+      "name": "三星会",
+      "available": 21185,
+      "used": 13867,
+      "useRate": 65.46,
+      "perAttackRate": 6.08
+    },
+    {
+      "id": "empty-note",
+      "name": "闻空音",
+      "available": 12423,
+      "used": 6643,
+      "useRate": 53.47,
+      "perAttackRate": 2.91
+    },
+    {
+      "id": "ash-water",
+      "name": "沉灰水",
+      "available": 16122,
+      "used": 9128,
+      "useRate": 56.62,
+      "perAttackRate": 4
+    },
+    {
+      "id": "ash-gold",
+      "name": "拾余金",
+      "available": 23241,
+      "used": 8414,
+      "useRate": 36.2,
+      "perAttackRate": 3.69
+    }
+  ]
+}

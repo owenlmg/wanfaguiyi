@@ -1,0 +1,92 @@
+[
+  {
+    "name": "炼气",
+    "scale": 100,
+    "power": 0,
+    "handBonus": 0,
+    "redrawBonus": 0,
+    "canStar": false,
+    "unlock": "牌库与历练"
+  },
+  {
+    "name": "筑基",
+    "scale": 103,
+    "power": 10,
+    "handBonus": 0,
+    "redrawBonus": 0,
+    "canStar": true,
+    "unlock": "卡牌升星"
+  },
+  {
+    "name": "金丹",
+    "scale": 108,
+    "power": 22,
+    "handBonus": 1,
+    "redrawBonus": 0,
+    "canStar": true,
+    "unlock": "六张起手"
+  },
+  {
+    "name": "元婴",
+    "scale": 114,
+    "power": 36,
+    "handBonus": 1,
+    "redrawBonus": 1,
+    "canStar": true,
+    "unlock": "额外弃牌"
+  },
+  {
+    "name": "化神",
+    "scale": 120,
+    "power": 52,
+    "handBonus": 1,
+    "redrawBonus": 1,
+    "canStar": true,
+    "unlock": "玄品卡池扩展"
+  },
+  {
+    "name": "炼虚",
+    "scale": 127,
+    "power": 71,
+    "handBonus": 1,
+    "redrawBonus": 1,
+    "canStar": true,
+    "unlock": "更高阶护体机缘"
+  },
+  {
+    "name": "合体",
+    "scale": 135,
+    "power": 93,
+    "handBonus": 1,
+    "redrawBonus": 1,
+    "canStar": true,
+    "unlock": "地阶装备机缘"
+  },
+  {
+    "name": "大乘",
+    "scale": 144,
+    "power": 118,
+    "handBonus": 1,
+    "redrawBonus": 1,
+    "canStar": true,
+    "unlock": "天阶法宝机缘"
+  },
+  {
+    "name": "渡劫",
+    "scale": 155,
+    "power": 146,
+    "handBonus": 1,
+    "redrawBonus": 1,
+    "canStar": true,
+    "unlock": "飞升天劫"
+  },
+  {
+    "name": "仙界",
+    "scale": 165,
+    "power": 178,
+    "handBonus": 2,
+    "redrawBonus": 1,
+    "canStar": true,
+    "unlock": "七张起手与仙界重天"
+  }
+]

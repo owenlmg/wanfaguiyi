@@ -1,0 +1,133 @@
+[
+  {
+    "name": "蚀骨剑傀",
+    "realm": "炼气初期",
+    "target": 1100,
+    "art": "1",
+    "ward": null,
+    "title": "荒山古剑的守门傀儡",
+    "id": "puppet",
+    "type": "sword",
+    "factor": 100,
+    "minRealm": 0,
+    "bossTemplate": false
+  },
+  {
+    "name": "赤焰狐灵",
+    "realm": "炼气中期",
+    "target": 1420,
+    "art": "2",
+    "ward": {
+      "cut": 20,
+      "kind": "missing",
+      "value": "水"
+    },
+    "title": "水系辅助可化解焰障",
+    "id": "fox",
+    "type": "beast",
+    "factor": 103,
+    "minRealm": 0,
+    "bossTemplate": false
+  },
+  {
+    "name": "玄甲山魈",
+    "realm": "炼气后期",
+    "target": 1730,
+    "art": "3",
+    "ward": {
+      "cut": 22,
+      "kind": "always"
+    },
+    "title": "玄甲减伤 22%，破甲可抵消",
+    "boss": true,
+    "id": "mandrill",
+    "type": "armor",
+    "factor": 102,
+    "minRealm": 0,
+    "bossTemplate": true
+  },
+  {
+    "name": "白骨琴师",
+    "realm": "筑基初期",
+    "target": 2100,
+    "art": "4",
+    "ward": {
+      "cut": 25,
+      "kind": "noResonance"
+    },
+    "title": "未触发辅助共鸣时减伤 25%",
+    "id": "musician",
+    "type": "spirit",
+    "factor": 107,
+    "minRealm": 0,
+    "bossTemplate": false
+  },
+  {
+    "name": "雾隐蛇君",
+    "realm": "筑基中期",
+    "target": 2400,
+    "art": "5",
+    "ward": {
+      "cut": 25,
+      "kind": "missing",
+      "value": "雷"
+    },
+    "title": "雷系辅助可驱散雾障",
+    "id": "snake",
+    "type": "beast",
+    "factor": 105,
+    "minRealm": 0,
+    "bossTemplate": false
+  },
+  {
+    "name": "风雷道尸",
+    "realm": "筑基后期",
+    "target": 2570,
+    "art": "6",
+    "ward": {
+      "cut": 28,
+      "kind": "full"
+    },
+    "title": "选满三张辅助时减伤 28%",
+    "boss": true,
+    "id": "corpse",
+    "type": "thunder",
+    "factor": 109,
+    "minRealm": 1,
+    "bossTemplate": true
+  },
+  {
+    "name": "覆海龙影",
+    "realm": "金丹初期",
+    "target": 2900,
+    "art": "7",
+    "ward": {
+      "cut": 30,
+      "kind": "missing",
+      "value": "土"
+    },
+    "title": "土系辅助可镇压海潮",
+    "id": "dragon",
+    "type": "dragon",
+    "factor": 111,
+    "minRealm": 2,
+    "bossTemplate": true
+  },
+  {
+    "name": "无相劫主",
+    "realm": "金丹后期",
+    "target": 3040,
+    "art": "8",
+    "ward": {
+      "cut": 34,
+      "kind": "always"
+    },
+    "title": "劫身减伤 34%，破甲可抵消",
+    "boss": true,
+    "id": "lord",
+    "type": "tribulation",
+    "factor": 116,
+    "minRealm": 0,
+    "bossTemplate": true
+  }
+]

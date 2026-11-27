@@ -1,0 +1,74 @@
+{
+  "stagesPerRealm": 20,
+  "stagesPerRank": 5,
+  "ranks": [
+    "初期",
+    "中期",
+    "后期",
+    "圆满"
+  ],
+  "target": {
+    "base": 600,
+    "linear": 25,
+    "quadraticDivisor": 16,
+    "bossPercent": 148,
+    "cubicDivisor": 112,
+    "endlessStart": 180,
+    "endlessQuadraticDivisor": 3
+  },
+  "deck": {
+    "min": 8,
+    "max": 16
+  },
+  "combat": {
+    "attacks": 4,
+    "redraws": 2,
+    "hand": 5
+  },
+  "quality": [
+    {
+      "id": "common",
+      "name": "凡品",
+      "power": 0
+    },
+    {
+      "id": "fine",
+      "name": "灵品",
+      "power": 1
+    },
+    {
+      "id": "rare",
+      "name": "玄品",
+      "power": 2
+    },
+    {
+      "id": "legend",
+      "name": "仙品",
+      "power": 3
+    }
+  ],
+  "normalXp": 10,
+  "bossXp": 24,
+  "levelXp": 24,
+  "starCopies": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "starStrength": 3,
+  "trainingPerStage": 3,
+  "endlessPowerPerCycle": 18,
+  "dustXp": 18,
+  "trainingXp": 6,
+  "trainingDust": 1,
+  "breakthroughCore": 1,
+  "bossCore": 1,
+  "scalingGrowthLimits": {
+    "x": 28,
+    "pScale": 21,
+    "rForce": 25,
+    "echo": 30,
+    "mPerRes": 18
+  }
+}
