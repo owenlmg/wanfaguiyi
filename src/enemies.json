@@ -129,5 +129,58 @@
     "factor": 116,
     "minRealm": 0,
     "bossTemplate": true
+  },
+  {
+    "id": "snow-beast",
+    "name": "踏雪灵貂",
+    "type": "beast",
+    "minRealm": 0,
+    "factor": 106,
+    "art": "2",
+    "rank": "rare",
+    "title": "稀有妖兽 · 掉落踏雪貂符",
+    "ward": {
+      "cut": 12,
+      "kind": "missing",
+      "value": "木"
+    },
+    "bossTemplate": false,
+    "realm": "历练",
+    "target": 600
+  },
+  {
+    "id": "thunder-guard",
+    "name": "雷冠守卫",
+    "type": "thunder",
+    "minRealm": 1,
+    "factor": 113,
+    "art": "6",
+    "rank": "elite",
+    "title": "雷系辅助可击破雷冠",
+    "ward": {
+      "cut": 14,
+      "kind": "missing",
+      "value": "雷"
+    },
+    "bossTemplate": false,
+    "realm": "历练",
+    "target": 600
+  },
+  {
+    "id": "five-warden",
+    "name": "五色碑灵",
+    "type": "spirit",
+    "minRealm": 2,
+    "factor": 116,
+    "art": "4",
+    "rank": "special",
+    "title": "辅助共鸣可破五色灵障",
+    "ward": {
+      "cut": 16,
+      "kind": "noResonance"
+    },
+    "bossTemplate": false,
+    "realm": "历练",
+    "target": 600
   }
 ]

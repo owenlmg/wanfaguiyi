@@ -116,8 +116,8 @@ test('milestone offers, equipment upgrades and resonance upgrades persist and ga
   claim(state,0)
   assert(BigInt(calculate(state).damage) > BigInt(before.damage))
 })
-test('110 unique cards, six archetypes and variable seeded rewards', () => {
-  assert.equal(new Set(cards.map(card => card.id)).size,110)
+test('116 unique cards, six archetypes and variable seeded rewards', () => {
+  assert.equal(new Set(cards.map(card => card.id)).size,116)
   for (const tag of ['剑修','雷修','五行','单牌','共鸣','弃牌']) assert(cards.filter(card => card.tags.includes(tag)).length >= 6)
   const layouts = new Set<string>()
   for (let i = 0; i < 20; i++) {

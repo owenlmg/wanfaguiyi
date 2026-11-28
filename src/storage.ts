@@ -1,9 +1,9 @@
 import type { Run } from './engine'
-import { migratePlayer } from './campaign'
+import { decodeSave } from './save-format'
 import type { Player } from './campaign'
-import { migrateRun } from './migration'
-import { emptyRecords, recordRun } from './records'
-import type { Records } from './records'
+import { migrateRun } from './legacy/migration'
+import { emptyRecords, recordRun } from './legacy/records'
+import type { Records } from './legacy/records'
 
 let opening: Promise<IDBDatabase> | undefined
 function database() {
@@ -14,6 +14,7 @@ function database() {
     request.onerror = () => reject(request.error)
   })
 }
+
 export async function loadRun(): Promise<Run | null> {
   const db = await database()
   return new Promise((resolve, reject) => {
@@ -24,6 +25,7 @@ export async function loadRun(): Promise<Run | null> {
     request.onerror = () => reject(request.error)
   })
 }
+
 export async function loadRecords(): Promise<Records> {
   const db = await database()
   return new Promise((resolve, reject) => {
@@ -32,6 +34,7 @@ export async function loadRecords(): Promise<Records> {
     request.onerror = () => reject(request.error)
   })
 }
+
 export async function saveRun(run: Run): Promise<Records> {
   const db = await database()
   return new Promise((resolve, reject) => {
@@ -50,28 +53,83 @@ export async function saveRun(run: Run): Promise<Records> {
   })
 }
 
-export async function loadPlayer() {
+const PLAYER_KEY = 'player-v7'
+const BACKUP_KEY = 'player-backups-v7'
+export type SaveBackup = { at: number; checkpoint: string; player: Player }
+
+async function readPlayerData(key: string): Promise<unknown> {
   const db = await database()
-  const read = (key: string) => new Promise<unknown>((resolve, reject) => {
+  return new Promise((resolve, reject) => {
     const request = db.transaction('runs').objectStore('runs').get(key)
     request.onsuccess = () => resolve(request.result)
     request.onerror = () => reject(request.error)
   })
-  const current = await read('player-v3')
-  const player = migratePlayer(current ?? await read('current'))
-  if (player && !current) {
-    const records = await loadRecords()
-    if (BigInt(records.highest) > BigInt(player.peak)) player.peak = records.highest
-    await savePlayer(player)
-  }
-  return player
 }
-export async function savePlayer(player: Player) {
+
+export async function loadPlayer(): Promise<Player | null> {
+  const current = await readPlayerData(PLAYER_KEY)
+  if (!current) return null
+  try {
+    return decodeSave(current)
+  } catch {
+    return null
+  }
+}
+
+export async function loadBackups() {
+  return (await readPlayerData(BACKUP_KEY) ?? []) as SaveBackup[]
+}
+
+export async function clearPlayerSave() {
   const db = await database()
   return new Promise<void>((resolve, reject) => {
     const transaction = db.transaction('runs', 'readwrite')
+    const store = transaction.objectStore('runs')
     transaction.oncomplete = () => resolve()
     transaction.onabort = () => reject(transaction.error)
-    transaction.objectStore('runs').put(player, 'player-v3')
+    store.delete(PLAYER_KEY)
+    store.delete(BACKUP_KEY)
   })
+}
+
+function checkpoint(player: Player) {
+  return [
+    player.seed, player.daoArt, player.frontier, player.realm, player.attempts,
+    player.battle?.run.phase, player.battle?.run.qi ?? 0, player.battle?.run.daoArtArmed ? 1 : 0,
+    player.pending ? 'pending' : 'claimed', player.trialPassed, player.cultivation,
+    player.pity, player.defeats, player.history.length, player.gear.join(), player.deck.join(),
+    player.collection.map(card => [card.uid, card.level, card.stars, card.xp, Object.values(card.branches ?? {}).join('-')].join(':')).join(','),
+    Object.entries(player.items).map(([id, count]) => id + ':' + count).join(',')
+  ].join('|')
+}
+
+let writeQueue: Promise<void> = Promise.resolve()
+
+async function commitPlayer(player: Player, preserveCurrent: boolean) {
+  const db = await database()
+  return new Promise<void>((resolve, reject) => {
+    const transaction = db.transaction('runs', 'readwrite')
+    const store = transaction.objectStore('runs')
+    transaction.oncomplete = () => resolve()
+    transaction.onabort = () => reject(transaction.error)
+    const current = store.get(PLAYER_KEY)
+    current.onsuccess = () => {
+      const previous = current.result as Player | undefined
+      if (!previous || preserveCurrent || checkpoint(previous) !== checkpoint(player)) {
+        const request = store.get(BACKUP_KEY)
+        request.onsuccess = () => {
+          const list = (request.result ?? []) as SaveBackup[]
+          const snapshot = previous && preserveCurrent ? previous : player
+          store.put([{ at: Date.now(), checkpoint: checkpoint(snapshot), player: snapshot }, ...list].slice(0, 3), BACKUP_KEY)
+        }
+      }
+      store.put(player, PLAYER_KEY)
+    }
+  })
+}
+
+export function savePlayer(player: Player, preserveCurrent = false): Promise<void> {
+  const task = writeQueue.then(() => commitPlayer(player, preserveCurrent))
+  writeQueue = task.catch(() => {})
+  return task
 }

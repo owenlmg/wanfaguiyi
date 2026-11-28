@@ -1,1 +1,26 @@
-{"name":"wanfa-guiyi","private":true,"type":"module","scripts":{"dev":"vite --host 0.0.0.0","build":"vue-tsc --noEmit && vite build","preview":"vite preview --host 0.0.0.0 --port 8443 --strictPort","test":"tsx --test tests/*.test.ts","simulate":"tsx scripts/simulate.ts","simulate:campaign":"tsx scripts/campaign-simulate.ts"},"dependencies":{"vue":"^3.5.13"},"devDependencies":{"@types/node":"^22.20.7","@vitejs/plugin-vue":"^5.2.1","fake-indexeddb":"^6.2.8","tsx":"^4.23.15","typescript":"~5.7.3","vite":"^6.1.0","vue-tsc":"^2.2.0"},"version":"3.0.0"}
+{
+  "name": "wanfa-guiyi",
+  "version": "4.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vue-tsc --noEmit && vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 8443 --strictPort",
+    "test": "tsx --test tests/*.test.ts",
+    "simulate": "tsx scripts/simulate.ts",
+    "simulate:campaign": "tsx scripts/campaign-simulate.ts"
+  },
+  "dependencies": {
+    "vue": "^3.5.13"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "@vitejs/plugin-vue": "^5.2.1",
+    "fake-indexeddb": "^6.2.8",
+    "tsx": "^4.23.15",
+    "typescript": "~5.7.3",
+    "vite": "^6.1.0",
+    "vue-tsc": "^2.2.0"
+  }
+}

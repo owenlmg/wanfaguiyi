@@ -1,358 +1,894 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
-import { calculate, cardFace, catalog, describe, gearSlots, newRun, paths, redraw, resonances, toggle } from './engine'
-import type { Run, ScoreStep } from './engine'
-import { beginBattle, createPlayer, qualityFor, rewardText, rewardTitle, strikePlayer, takeOpportunity } from './campaign'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { catalog, currentAttackNumber, daoArtById, daoArts, describe, gearSlots, newRun, paths } from './engine'
+import type { DaoArtId } from './engine'
+import { canConfigure, canEquip, cardByUid, continueBattle, continueCost, createPlayer, pendingBranches, previewLoadout, setDaoArt, starPlan, strength } from './campaign'
 import type { Player } from './campaign'
-import { encounterFor, progression, realmName } from './world'
-import { loadPlayer, savePlayer } from './storage'
-import { playScoreNote, playSound, setMuted } from './sound'
-import CardFace from './CardFace.vue'
-import EffectBadges from './EffectBadges.vue'
+import { elementCountering, elementMatchup, encounterFor, isBreakthroughStage, progression, realmName } from './world'
+import { audioManager, playSound } from './sound'
+import GameCard from './GameCard.vue'
+import ElementTotem from './components/ElementTotem.vue'
+import RewardDialog from './RewardDialog.vue'
+import VictoryRitual from './VictoryRitual.vue'
+import BossEntrance from './BossEntrance.vue'
 import CampaignPanel from './CampaignPanel.vue'
+import OwnedCardDetail from './OwnedCardDetail.vue'
+import EnemyDetailDialog from './components/EnemyDetailDialog.vue'
+import LedgerDialog from './components/LedgerDialog.vue'
+import CardDetailDialog from './components/CardDetailDialog.vue'
+import GameSelect from './components/GameSelect.vue'
+import SettingsDialog from './components/SettingsDialog.vue'
+import type { LayoutPreference } from './components/SettingsDialog.vue'
+import ResonanceDialog from './components/ResonanceDialog.vue'
+import LiveSettlementBar from './components/LiveSettlementBar.vue'
+import { cardZoom } from './card-zoom'
+import { formatCardText } from './combat-ui'
+import { usePlayerStorage } from './composables/usePlayerStorage'
+import { hitPresentation, shortNumber, useBattleController } from './composables/useBattleController'
 
 const seed = ref('')
 const startingPath = ref<string | undefined>()
-const player = ref<Player | null>(null)
-const run = computed(() => player.value?.battle?.run ?? null)
+const pathOptions = computed(() => [
+  { value: undefined as string | undefined, label: '通用开局', hint: '均衡起步' },
+  ...paths.map(path => ({ value: path.id as string | undefined, label: path.name, hint: path.tag }))
+])
 const tab = ref('battle')
-const rewardIndex = ref<number | null>(null)
-const chosenOpportunity = computed(() => rewardIndex.value === null ? null : player.value?.pending?.choices[rewardIndex.value])
-const treasureFlash = ref('')
-let treasureTimer: ReturnType<typeof setTimeout>
+const battleTable = ref<HTMLElement>()
+const handStage = ref<HTMLElement>()
+
+// Mobile portrait ALWAYS uses stacked (3x2 gear + single-row overlapping hand + detail strip).
+// Wide desktop / tablet landscape (>= 960px & landscape) may use side-by-side layout.
+function loadLayoutPref(): LayoutPreference {
+  try {
+    const saved = localStorage.getItem('wanfa-layout')
+    if (saved === 'auto' || saved === 'side' || saved === 'stacked') return saved
+  } catch {}
+  return 'auto'
+}
+const layoutPref = ref<LayoutPreference>(loadLayoutPref())
+const viewportWidth = ref(typeof window === 'undefined' ? 1024 : window.innerWidth)
+const viewportHeight = ref(typeof window === 'undefined' ? 768 : window.innerHeight)
+const tableSize = ref({ w: typeof window === 'undefined' ? 390 : window.innerWidth - 10, h: typeof window === 'undefined' ? 620 : window.innerHeight - 210 })
+const handStageWidth = ref(typeof window === 'undefined' ? 390 : Math.min(window.innerWidth - 16, 760))
+
+const isWideLandscape = computed(() => viewportWidth.value >= 960 && viewportWidth.value > viewportHeight.value)
+const effectiveLayout = computed<'side' | 'stacked'>(() => {
+  if (!isWideLandscape.value) return 'stacked'
+  if (layoutPref.value === 'stacked') return 'stacked'
+  return 'side'
+})
+watch(layoutPref, value => {
+  try { localStorage.setItem('wanfa-layout', value) } catch {}
+})
+function onResize() {
+  viewportWidth.value = window.innerWidth
+  viewportHeight.value = window.innerHeight
+  if (battleTable.value) {
+    tableSize.value = { w: battleTable.value.clientWidth, h: battleTable.value.clientHeight }
+  }
+  if (handStage.value) handStageWidth.value = handStage.value.clientWidth
+}
+
+const { player, ready, storageNotice, replacingSave, replaceSave, resetSave } = usePlayerStorage()
+const run = computed(() => player.value?.battle?.run ?? null)
+const sample = newRun('归一')
+const board = computed(() => run.value ?? sample)
+const enemy = computed(() => run.value?.expedition?.enemy ?? encounterFor(player.value?.seed ?? '归一', player.value?.frontier ?? 0))
+
+const {
+  beforeStrike, settlement, effectVisible, effectKey, deal, ceremony, victoryPending,
+  bossIntro, hitDuration, hitIntensity, scoreIndex, score, daoBurst, phase, visibleBoard,
+  preview, result, shownHand, clearAnimations, enter, recovery, trial,
+  chooseCard, replaceCards, activateDaoArt, strike, skipSettlement, closeSettlement, scoringDisplay, finishVictory
+} = useBattleController({ player, run, board, enemy, tab, battleTable })
+
+const tabs = [
+  { id: 'battle', name: '战斗', icon: '⚔' },
+  { id: 'cultivate', name: '修行', icon: '◈' },
+  { id: 'collection', name: '卡库', icon: '▤' },
+  { id: 'codex', name: '图鉴', icon: '◇' }
+]
+
 const currentRealm = computed(() => {
   if (!player.value) return '炼气初期'
   const rank = player.value.breakthrough === null ? Math.floor(player.value.frontier % progression.stagesPerRealm / progression.stagesPerRank) : 3
   return realmName(player.value.realm) + progression.ranks[rank]
 })
-const tabs = [{id:'battle', name:'战斗', icon:'⚔'}, {id:'cultivate', name:'修行', icon:'◈'}, {id:'collection', name:'卡库', icon:'▤'}, {id:'codex', name:'图鉴', icon:'◇'}]
-const sample = newRun('归一')
-const board = computed(() => run.value ?? sample)
-const enemy = computed(() => run.value?.expedition?.enemy ?? encounterFor(player.value?.seed ?? '归一', player.value?.frontier ?? 0))
-const gearFaces = computed(() => board.value.gear.map(id => cardFace(catalog[id], board.value.gearLevels[id] ?? 0, run.value?.expedition?.campaignGrowth)))
-type BoardSnapshot = Pick<Run, 'hand' | 'selected' | 'damage' | 'draw' | 'discard' | 'shuffles'>
-const beforeStrike = ref<BoardSnapshot | null>(null)
-const effectVisible = ref(false)
-const score = ref({ damage: '', p: '0', m: '1.00', r: '1.00', field: '', label: '', sources: [] as string[] })
-const scoreIndex = ref(0)
-const phase = computed(() => beforeStrike.value ? 'battle' : run.value?.phase ?? 'start')
-const visibleBoard = computed(() => beforeStrike.value ?? board.value)
-const preview = computed(() => phase.value === 'battle' && !beforeStrike.value && !effectVisible.value && run.value ? calculate(run.value) : null)
-const result = computed(() => beforeStrike.value ? null : run.value?.last)
-const hand = computed(() => visibleBoard.value.hand.map(uid => board.value.deck.find(card => card.uid === uid)!))
-const percent = computed(() => {
-  const points = BigInt(visibleBoard.value.damage) * 10000n / BigInt(enemy.value.target)
-  return Number(points > 10000n ? 10000n : points) / 100
+
+const equipped = computed(() => player.value?.gear.map(uid => cardByUid(player.value!, uid)!) ?? [])
+const gearIds = computed(() => equipped.value.length ? equipped.value.map(card => card.id) : board.value.gear)
+const maxAttacks = computed(() => board.value.expedition?.attacks ?? progression.combat.attacks)
+const currentAttack = computed(() => currentAttackNumber(board.value))
+
+const hasCollectionAlert = computed(() => {
+  if (!player.value || !canConfigure(player.value)) return false
+  return player.value.collection.some(card => pendingBranches(card).length > 0 || starPlan(player.value!, card.uid).enabled)
 })
-const hitIntensity = computed(() => {
-  const damage = BigInt(result.value?.damage ?? 0)
-  const target = BigInt(enemy.value.target)
-  if (damage >= target) return 'overwhelming'
-  if (damage * 5n >= target * 3n) return 'heavy'
-  return 'normal'
+
+function gearLevel(index: number, id: string) {
+  if (phase.value === 'battle') return board.value.gearLevels[id] ?? 0
+  return equipped.value[index] ? strength(equipped.value[index]) : 0
+}
+
+const preparing = computed(() => Boolean(player.value && !beforeStrike.value && !victoryPending.value && !player.value.pending && canConfigure(player.value)))
+const nextEnemy = computed(() => preparing.value && player.value ? encounterFor(player.value.seed, player.value.frontier) : null)
+const preparationPreview = computed(() => player.value && nextEnemy.value ? previewLoadout(player.value, nextEnemy.value) : null)
+const availableSlots = computed(() => gearSlots.map((_, index) => preparing.value && player.value?.collection.some(card => canEquip(player.value!, index, card))))
+
+const hp = computed(() => {
+  const left = BigInt(enemy.value.target) - BigInt(visibleBoard.value.damage)
+  return left > 0n ? left : 0n
 })
+function healthPercent(remaining: bigint) {
+  return Number(remaining * 10000n / BigInt(enemy.value.target)) / 100
+}
+const health = computed(() => healthPercent(hp.value))
+
+const activeCalc = computed(() => {
+  if (beforeStrike.value) return null
+  if (effectVisible.value || phase.value !== 'battle') return result.value ?? preparationPreview.value
+  return preview.value ?? result.value
+})
+
+const activeDaoArt = computed(() => {
+  const id = run.value?.daoArt ?? player.value?.daoArt ?? 'blade-surge'
+  return daoArtById[id]
+})
+const currentQi = computed(() => run.value?.qi ?? 0)
+const daoReady = computed(() => Boolean(run.value && currentQi.value >= activeDaoArt.value.cost))
+const daoArmed = computed(() => Boolean(run.value?.daoArtArmed))
+
+const resonanceMatches = computed(() => (preparationPreview.value ?? (effectVisible.value ? result.value : preview.value) ?? result.value)?.matches ?? [])
+const equipmentDetail = ref<number | null>(null)
+const equippedDetail = computed(() => equipmentDetail.value === null ? undefined : equipped.value[equipmentDetail.value])
+const equipmentResonances = computed(() => {
+  if (equipmentDetail.value === null) return []
+  const source = 'g:' + gearIds.value[equipmentDetail.value]
+  return resonanceMatches.value.filter(match => match.sources.includes(source))
+})
+
+const mechanism = computed(() => {
+  if (beforeStrike.value && score.value.cut) return '敌方减伤 ' + score.value.cut + '%'
+  return (preview.value ?? result.value)?.counter?.text ?? (enemy.value.ward ? '敌方减伤 ' + enemy.value.ward.cut + '%' : enemy.value.affixes.map(affix => affix.name).join(' · ') || enemy.value.title)
+})
+
 const art = computed(() => 'url("' + import.meta.env.BASE_URL + 'art/' + enemy.value.art + '.webp")')
-const ready = ref(false)
-const help = ref(false)
+
+// Dialogs & transient flashes
+const settingsDialog = ref(false)
+const resonanceDialog = ref(false)
 const enemyDetail = ref(false)
 const ledger = ref(false)
-const cardDetail = ref<{id: string; level: number} | null>(null)
-const inspectId = ref<number | null>(null)
-const inspected = computed(() => hand.value.find(copy => copy.uid === inspectId.value) ?? hand.value.find(copy => visibleBoard.value.selected.includes(copy.uid)) ?? hand.value[0])
+const cardDetail = ref<{ id: string; level: number; uid?: number } | null>(null)
+const treasureFlash = ref('')
 const breakthroughFlash = ref(false)
+let treasureTimer: ReturnType<typeof setTimeout> | undefined
+let breakthroughTimer: ReturnType<typeof setTimeout> | undefined
+let inspectOrigin: HTMLElement | null = null
+
+const isFullscreen = ref(false)
+const fullscreenSupported = ref(false)
+function syncFullscreen() {
+  const doc = document as Document & { webkitFullscreenElement?: Element | null }
+  isFullscreen.value = Boolean(doc.fullscreenElement || doc.webkitFullscreenElement)
+}
+async function toggleFullscreen() {
+  const doc = document as Document & {
+    webkitFullscreenElement?: Element | null
+    webkitExitFullscreen?: () => Promise<void> | void
+  }
+  const root = document.documentElement as HTMLElement & {
+    webkitRequestFullscreen?: () => Promise<void> | void
+  }
+  try {
+    if (doc.fullscreenElement || doc.webkitFullscreenElement) {
+      if (doc.exitFullscreen) await doc.exitFullscreen()
+      else await doc.webkitExitFullscreen?.()
+    } else {
+      if (root.requestFullscreen) await root.requestFullscreen()
+      else await root.webkitRequestFullscreen?.()
+    }
+    playSound('inspect')
+  } catch {
+    // Fullscreen may be rejected by browser policy.
+  }
+}
+
+let tableObserver: ResizeObserver | null = null
+let handObserver: ResizeObserver | null = null
+let linkFrame = 0
+let resonancePulseTimer: ReturnType<typeof setTimeout> | undefined
+let limitNoticeTimer: ReturnType<typeof setTimeout> | undefined
+
+const boardSize = ref({ w: 0, h: 0 })
+const resonanceLines = ref<{ key: string; d: string; scope: string }[]>([])
+const resonanceNodes = ref<{ key: string; x: number; y: number }[]>([])
+const resonancePulseActive = ref(false)
+
+const limitNotice = ref(false)
+const handCurseUids = computed(() =>
+  shownHand.value.filter(copy => catalog[copy.id]?.curse).map(copy => copy.uid)
+)
+const selectedCurseCount = computed(() =>
+  visibleBoard.value.selected.filter(uid => handCurseUids.value.includes(uid)).length
+)
+
+// Two-row centered hand layout: 5 cards -> Row 1 (3 cards) + Row 2 (2 cards centered), zero overlap.
+const handRows = computed(() => {
+  const list = shownHand.value
+  if (list.length <= 3) return [list]
+  if (list.length === 4) return [list.slice(0, 2), list.slice(2)]
+  if (list.length <= 6) return [list.slice(0, 3), list.slice(3)]
+  const split = Math.ceil(list.length / 2)
+  return [list.slice(0, split), list.slice(split)]
+})
+
+// Dynamic space allocation:
+// - Compact landscape 3x2 Fixed Equipment (height reduced 30%-35%)
+// - Hero 3+2 Centered Auxiliary Hand using all freed vertical space (zero overlap, identical card dimensions)
+const boardMetrics = computed(() => {
+  const rows = handRows.value
+  const rowCount = Math.max(1, rows.length)
+  const maxCols = Math.max(1, ...rows.map(r => r.length))
+  const stageW = Math.max(296, handStageWidth.value - 6)
+  const availH = Math.max(360, tableSize.value.h)
+  const isSide = effectiveLayout.value === 'side'
+
+  const colGap = stageW >= 380 ? 8 : 6
+  const rowGap = availH < 480 ? 6 : 8
+  const maxCardW = Math.floor((stageW - colGap * (maxCols - 1)) / maxCols)
+
+  const gearColW = isSide ? Math.max(96, (tableSize.value.w * 0.38 - 22) / 3) : Math.max(96, (tableSize.value.w - 22) / 3)
+  let gearH: number
+  let cardW: number
+  let cardH: number
+
+  if (isSide) {
+    gearH = Math.max(66, Math.min(96, Math.round(gearColW * 0.68)))
+    const sideRowH = Math.floor((Math.max(280, availH - 70) - rowGap * (rowCount - 1)) / rowCount)
+    cardW = Math.min(148, maxCardW)
+    cardH = Math.max(120, Math.min(Math.round(cardW * 1.5), sideRowH))
+  } else {
+    // Chrome: gear header(22) + hand header(20) + small hand pad(10) + panel pads/gaps(22) = ~74px
+    const chromeH = availH < 480 ? 70 : 78
+    const cardsBudget = Math.max(280, availH - chromeH)
+    // Compact landscape 3x2 fixed equipment
+    const rawGearH = Math.floor(cardsBudget * 0.165)
+    gearH = Math.max(54, Math.min(Math.round(gearColW * 0.72), 98, rawGearH))
+    // Give ALL remaining vertical space to the 2-row 3+2 hero auxiliary hand
+    const handBudget = Math.max(220, cardsBudget - gearH * 2)
+    const maxRowH = Math.floor((handBudget - rowGap * (rowCount - 1)) / rowCount)
+    cardH = Math.max(106, Math.min(Math.round(maxCardW * 1.54), maxRowH))
+    cardW = Math.min(maxCardW, Math.max(96, Math.round(cardH * 1.02)))
+  }
+
+  return {
+    gearStyle: {
+      '--gear-h': `${gearH}px`
+    },
+    handStyle: {
+      '--card-w': `${cardW}px`,
+      '--card-h': `${cardH}px`,
+      '--hand-col-gap': `${colGap}px`,
+      '--hand-row-gap': `${rowGap}px`
+    }
+  }
+})
+
+function onHandCardClick(uid: number) {
+  if (!run.value || beforeStrike.value || settlement.value) return
+  const outcome = chooseCard(uid)
+  if (outcome === 'limit') {
+    limitNotice.value = true
+    clearTimeout(limitNoticeTimer)
+    limitNoticeTimer = setTimeout(() => { limitNotice.value = false }, 2200)
+  } else {
+    limitNotice.value = false
+    clearTimeout(limitNoticeTimer)
+  }
+}
+
+// Resonance connection lines are hidden by default; shown ONLY on resonance trigger pulse & settlement step
+const resonanceSignature = computed(() =>
+  resonanceMatches.value.map(m => `${m.id}:${m.sources.join(',')}`).sort().join('|')
+)
+const showResonanceLinks = computed(() => Boolean(
+  resonanceMatches.value.length &&
+  tab.value === 'battle' &&
+  !preparing.value &&
+  ((beforeStrike.value && score.value.cue === 'resonance') || resonancePulseActive.value)
+))
+
+watch(resonanceSignature, (nextSig, prevSig) => {
+  if (!nextSig || nextSig === prevSig || phase.value !== 'battle' || beforeStrike.value) return
+  resonancePulseActive.value = true
+  clearTimeout(resonancePulseTimer)
+  const fast = audioManager.settings.fast || (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  resonancePulseTimer = setTimeout(() => { resonancePulseActive.value = false }, fast ? 460 : 1250)
+})
+
+function updateResonanceLinks() {
+  const table = battleTable.value
+  const matches = resonanceMatches.value
+  if (!table || !showResonanceLinks.value || !matches.length) {
+    resonanceLines.value = []
+    resonanceNodes.value = []
+    return
+  }
+  const rect = table.getBoundingClientRect()
+  const contentHeight = Array.from(table.children)
+    .filter(el => !el.classList.contains('resonance-links'))
+    .reduce((max, el) => {
+      const h = (el as HTMLElement).offsetTop + (el as HTMLElement).offsetHeight
+      return h > max ? h : max
+    }, table.clientHeight)
+  boardSize.value = { w: Math.max(1, table.clientWidth), h: Math.max(1, contentHeight) }
+  const centers = new Map<string, { x: number; y: number }>()
+  table.querySelectorAll<HTMLElement>('[data-source]').forEach(el => {
+    const key = el.dataset.source
+    if (!key) return
+    const r = el.getBoundingClientRect()
+    if (!r.width || !r.height) return
+    // Anchor slightly above card center (over artwork zone) so lines never cover bottom titles/stats.
+    centers.set(key, {
+      x: r.left - rect.left + table.scrollLeft + r.width / 2,
+      y: r.top - rect.top + table.scrollTop + r.height * 0.42
+    })
+  })
+  const lines: { key: string; d: string; scope: string }[] = []
+  const nodeMap = new Map<string, { key: string; x: number; y: number }>()
+  const seenPairs = new Set<string>()
+  for (const match of matches) {
+    if (beforeStrike.value && score.value.sources.length) {
+      const overlaps = match.sources.some(src => score.value.sources.includes(src))
+      if (!overlaps) continue
+    }
+    const pts = match.sources
+      .map(src => ({ src, pt: centers.get(src) }))
+      .filter((entry): entry is { src: string; pt: { x: number; y: number } } => Boolean(entry.pt))
+    if (pts.length < 2) continue
+    for (let i = 0; i < pts.length - 1; i++) {
+      const a = pts[i]
+      const b = pts[i + 1]
+      const pairKey = a.src < b.src ? `${a.src}|${b.src}` : `${b.src}|${a.src}`
+      if (seenPairs.has(pairKey)) continue
+      seenPairs.add(pairKey)
+      const mx = (a.pt.x + b.pt.x) / 2
+      const my = (a.pt.y + b.pt.y) / 2
+      const dx = b.pt.x - a.pt.x
+      const dy = b.pt.y - a.pt.y
+      const dist = Math.hypot(dx, dy) || 1
+      const curve = Math.min(22, dist * 0.14)
+      const cx = mx - (dy / dist) * curve
+      const cy = my + (dx / dist) * curve
+      lines.push({
+        key: `${match.id}-${pairKey}`,
+        d: `M ${a.pt.x.toFixed(1)} ${a.pt.y.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${b.pt.x.toFixed(1)} ${b.pt.y.toFixed(1)}`,
+        scope: match.scope
+      })
+      nodeMap.set(a.src, { key: a.src, x: a.pt.x, y: a.pt.y })
+      nodeMap.set(b.src, { key: b.src, x: b.pt.x, y: b.pt.y })
+    }
+  }
+  resonanceLines.value = lines
+  resonanceNodes.value = [...nodeMap.values()]
+}
+
+function scheduleResonanceLinks() {
+  cancelAnimationFrame(linkFrame)
+  void nextTick(() => {
+    linkFrame = requestAnimationFrame(updateResonanceLinks)
+  })
+}
+
+watch([showResonanceLinks, resonanceMatches, effectiveLayout, shownHand, tab, preparing, deal, scoreIndex], scheduleResonanceLinks, { deep: false })
+
+watch(handStage, el => {
+  handObserver?.disconnect()
+  if (el && typeof ResizeObserver !== 'undefined') {
+    handStageWidth.value = el.clientWidth || viewportWidth.value - 16
+    handObserver = new ResizeObserver(() => {
+      if (handStage.value) handStageWidth.value = handStage.value.clientWidth
+    })
+    handObserver.observe(el)
+  }
+})
+
+onMounted(() => {
+  const doc = document as Document & { webkitFullscreenEnabled?: boolean }
+  fullscreenSupported.value = Boolean(doc.fullscreenEnabled || doc.webkitFullscreenEnabled)
+  syncFullscreen()
+  document.addEventListener('fullscreenchange', syncFullscreen)
+  document.addEventListener('webkitfullscreenchange', syncFullscreen)
+  window.addEventListener('resize', onResize, { passive: true })
+  if (typeof ResizeObserver !== 'undefined' && battleTable.value) {
+    tableSize.value = { w: battleTable.value.clientWidth, h: battleTable.value.clientHeight }
+    tableObserver = new ResizeObserver(() => {
+      if (battleTable.value) {
+        tableSize.value = { w: battleTable.value.clientWidth, h: battleTable.value.clientHeight }
+      }
+      scheduleResonanceLinks()
+    })
+    tableObserver.observe(battleTable.value)
+  }
+  if (handStage.value) handStageWidth.value = handStage.value.clientWidth
+  scheduleResonanceLinks()
+})
+
+onBeforeUnmount(() => {
+  document.removeEventListener('fullscreenchange', syncFullscreen)
+  document.removeEventListener('webkitfullscreenchange', syncFullscreen)
+  window.removeEventListener('resize', onResize)
+  tableObserver?.disconnect()
+  handObserver?.disconnect()
+  cancelAnimationFrame(linkFrame)
+  clearTimeout(resonancePulseTimer)
+  clearTimeout(limitNoticeTimer)
+  clearTimeout(treasureTimer)
+  clearTimeout(breakthroughTimer)
+})
+
+function showTreasure(message: string) {
+  treasureFlash.value = message
+  clearTimeout(treasureTimer)
+  treasureTimer = setTimeout(() => { treasureFlash.value = '' }, 950)
+}
 function showBreakthrough() {
   breakthroughFlash.value = true
-  setTimeout(() => { breakthroughFlash.value = false }, 950)
+  clearTimeout(breakthroughTimer)
+  breakthroughTimer = setTimeout(() => { breakthroughFlash.value = false }, 950)
 }
-function shortNumber(value: string | undefined) {
-  if (!value) return '—'
-  const whole = value.split('.')[0]
-  return whole.length > 7 ? whole[0] + '.' + whole.slice(1, 3) + 'e' + (whole.length - 1) : value
+
+// Clicking fixed equipment always opens full large card modal (details + cultivation + swap).
+function showEquipment(index: number, event: MouseEvent) {
+  inspectOrigin = event.currentTarget as HTMLElement
+  equipmentDetail.value = index
+  playSound('inspect')
 }
-const storageNotice = ref('')
+
+function showCard(copy: { id: string; level: number; uid?: number }, origin: HTMLElement) {
+  inspectOrigin = origin
+  cardDetail.value = copy
+  playSound('inspect')
+}
+
+function transitionDetail(element: Element, done: () => void, entering: boolean) {
+  const animations = cardZoom(element, inspectOrigin, entering)
+  if (entering) (element.querySelector<HTMLElement>('[role="dialog"]'))?.focus({ preventScroll: true })
+  void Promise.allSettled(animations.map(animation => animation.finished)).then(() => {
+    if (entering) animations.forEach(animation => animation.cancel())
+    done()
+    if (!entering) {
+      inspectOrigin?.focus({ preventScroll: true })
+      inspectOrigin = null
+    }
+  })
+}
+
 function closeDialog() {
-  help.value = ledger.value = enemyDetail.value = false
-  rewardIndex.value = null
+  settingsDialog.value = false
+  resonanceDialog.value = false
+  ledger.value = false
+  enemyDetail.value = false
   cardDetail.value = null
   equipmentDetail.value = null
 }
-const effectKey = ref(0)
-const deal = ref(0)
-const muted = ref(false)
-const equipmentDetail = ref<string | null>(null)
-let effectTimer: ReturnType<typeof setTimeout>
-let scoreTimer: ReturnType<typeof setTimeout>
 
-onMounted(async () => {
-  try { player.value = await loadPlayer() }
-  catch { storageNotice.value = '浏览器存档不可用。' }
-  ready.value = true
-})
-watch(player, value => {
-  if (!ready.value || !value) return
-  const snapshot = JSON.parse(JSON.stringify(value)) as Player
-  void savePlayer(snapshot).catch(() => { storageNotice.value = '进度保存失败。' })
-}, { deep: true })
+function handleReplaceSave(replacement: Player) {
+  void replaceSave(replacement, () => {
+    clearAnimations()
+    closeDialog()
+    tab.value = 'battle'
+  })
+}
+
+function handleResetSave() {
+  void resetSave(() => {
+    clearAnimations()
+    closeDialog()
+    tab.value = 'battle'
+  })
+}
+
+function selectionOrder(uid: number) {
+  const idx = visibleBoard.value.selected.indexOf(uid)
+  return idx >= 0 ? idx + 1 : undefined
+}
+
+function isResonant(key: string) {
+  return resonanceMatches.value.some(match => match.sources.includes(key))
+}
+
 function sourceClasses(key: string) {
+  const gearRes = (preview.value ?? preparationPreview.value)?.matches?.some(match => match.scope === 'gear' && match.sources.includes(key))
+  const auxRes = preview.value?.matches?.some(match => match.scope === 'aux' && match.sources.includes(key))
   return {
-    'resonant-gear': preview.value?.matches?.some(match => match.scope === 'gear' && match.sources.includes(key)),
-    'resonant-aux': preview.value?.matches?.some(match => match.scope === 'aux' && match.sources.includes(key)),
-    'enemy-counter': preview.value?.counter?.sources.includes(key),
-    'effect-triggered': Boolean(preview.value?.activeEffects?.[key]?.length),
-    'scoring-card': beforeStrike.value && score.value.sources.includes(key)
+    'state-resonant-gear': gearRes,
+    'state-resonant-aux': auxRes,
+    'state-counter': preview.value?.counter?.sources.includes(key),
+    'state-effect-lit': Boolean(preview.value?.activeEffects?.[key]?.length),
+    'state-scoring': beforeStrike.value && score.value.sources.includes(key)
   }
 }
-function switchSound() {
-  muted.value = !muted.value
-  setMuted(muted.value)
-  if (!muted.value) playSound('select')
+
+const rewardOpen = computed(() => Boolean(player.value?.pending && !beforeStrike.value && !settlement.value && !ceremony.value && !victoryPending.value && !replacingSave.value))
+watch([rewardOpen, phase, tab, enemy, ceremony], () => {
+  if (rewardOpen.value) audioManager.setScene('reward')
+  else if (tab.value === 'battle' && phase.value === 'battle') {
+    audioManager.setScene(enemy.value.boss ? 'boss' : enemy.value.rank ? 'elite' : 'battle')
+  } else if (!ceremony.value) audioManager.setScene('quiet')
+}, { immediate: true })
+
+function onClaim(quality: number) {
+  if (quality >= 2) showTreasure(quality === 3 ? '仙品机缘' : '玄品机缘')
 }
-function chooseCard(uid: number) {
-  if (!run.value || beforeStrike.value) return
-  effectVisible.value = false
-  inspectId.value = uid
-  const wasSelected = run.value.selected.includes(uid)
-  toggle(run.value, uid)
-  if (wasSelected) playSound('release')
-  else if (run.value.selected.includes(uid)) playSound('select')
-}
-function replaceCards() {
-  if (!run.value || beforeStrike.value || !run.value.redraws || !run.value.selected.length) return
-  effectVisible.value = false
-  redraw(run.value)
-  playSound('draw')
-}
-function enter(stage?: number) {
-  if (!player.value || !beginBattle(player.value, stage)) return
-  clearTimeout(effectTimer)
-  clearTimeout(scoreTimer)
-  beforeStrike.value = null
-  effectVisible.value = false
-  inspectId.value = null
+
+const resumeCost = computed(() => player.value ? continueCost(player.value) : null)
+const defeatReward = computed(() => player.value?.battle?.defeatReward ?? null)
+
+function resumeFight() {
+  if (!player.value || !continueBattle(player.value)) return
   deal.value++
-  tab.value = 'battle'
-  playSound(enemy.value.boss ? 'boss' : 'start')
+  playSound('dao')
+  showTreasure('燃元续战 · 额外 +2 招')
 }
+
+function pickDaoArt(id: DaoArtId) {
+  if (player.value && setDaoArt(player.value, id)) playSound('select')
+}
+
 function start() {
   if (player.value) return
-  player.value = createPlayer(seed.value.trim() || crypto.getRandomValues(new Uint32Array(1))[0].toString(36).toUpperCase(), startingPath.value)
+  player.value = createPlayer(
+    seed.value.trim() || crypto.getRandomValues(new Uint32Array(1))[0].toString(36).toUpperCase(),
+    startingPath.value
+  )
   enter()
-}
-function strike() {
-  const state = run.value
-  if (!player.value || !state || beforeStrike.value || state.phase !== 'battle') return
-  beforeStrike.value = {
-    hand: [...state.hand], selected: [...state.selected], damage: state.damage,
-    draw: [...state.draw], discard: [...state.discard], shuffles: state.shuffles
-  }
-  score.value = { damage: '', p: '0', m: '1.00', r: '1.00', field: '', label: '', sources: [] }
-  scoreIndex.value = 0
-  clearTimeout(effectTimer)
-  effectVisible.value = false
-  playSound('strike')
-  strikePlayer(player.value)
-  const steps: ScoreStep[] = state.last?.scoreSteps ?? []
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  const beat = reducedMotion ? 38 : Math.min(120, Math.floor(1300 / Math.max(1, steps.length)))
-  const reveal = () => {
-    beforeStrike.value = null
-    deal.value++
-    effectKey.value++
-    effectVisible.value = true
-    playSound(hitIntensity.value === 'normal' ? 'impact' : hitIntensity.value === 'heavy' ? 'surge' : 'cataclysm')
-    if (state.phase === 'reward' || state.phase === 'won') playSound('win')
-    if (state.phase === 'lost') playSound('loss')
-    effectTimer = setTimeout(() => { effectVisible.value = false }, hitIntensity.value === 'normal' ? 750 : 1150)
-  }
-  const tick = () => {
-    const step = steps[scoreIndex.value]
-    if (!step) {
-      scoreTimer = setTimeout(reveal, reducedMotion ? 45 : 170)
-      return
-    }
-    if (step.field === 'damage') score.value.damage = String(step.value)
-    if (step.field === 'p') score.value.p = String(step.value)
-    if (step.field === 'm' || step.field === 'r') score.value[step.field] = String(step.value)
-    score.value.field = step.field
-    score.value.label = step.label
-    score.value.sources = step.sources ?? []
-    playScoreNote(scoreIndex.value)
-    scoreIndex.value++
-    scoreTimer = setTimeout(tick, beat)
-  }
-  scoreTimer = setTimeout(tick, reducedMotion ? 40 : 140)
-}
-function selectReward(index: number) {
-  rewardIndex.value = index
-  playSound('select')
-}
-function claimReward() {
-  if (!player.value || rewardIndex.value === null) return
-  const reward = chosenOpportunity.value
-  if (!reward || !takeOpportunity(player.value, rewardIndex.value)) return
-  rewardIndex.value = null
-  playSound(reward.quality >= 2 ? 'cataclysm' : 'reward')
-  if (reward.quality >= 2) {
-    treasureFlash.value = qualityFor(reward.quality).name + '机缘'
-    clearTimeout(treasureTimer)
-    treasureTimer = setTimeout(() => { treasureFlash.value = '' }, 950)
-  }
 }
 </script>
 
 <template>
-  <header class="topbar">
+  <header class="topbar" :inert="Boolean(bossIntro || settlement || victoryPending || ceremony || rewardOpen)">
     <div class="top-inner">
-      <div class="brand"><span class="brand-seal" aria-hidden="true">萬</span><div><strong>万法归一</strong><small>THE PATH OF TEN THOUSAND ARTS</small></div></div>
+      <div class="brand">
+        <span class="brand-seal" aria-hidden="true">萬</span>
+        <div class="brand-meta">
+          <strong>万法归一</strong>
+          <span v-if="tab === 'battle'" class="top-stage-pill">
+            {{ currentRealm }} · 第{{ enemy.stage + 1 }}关 · 出招<b>{{ board.attacks }}/{{ maxAttacks }}</b>
+          </span>
+        </div>
+      </div>
       <nav>
-        <span v-if="player" class="seed">种子 {{ player.seed }}</span>
-        <button class="nav-button sound-toggle" :aria-label="muted ? '开启音效' : '关闭音效'" :aria-pressed="!muted" @click="switchSound"><span aria-hidden="true">{{ muted ? '♪ ×' : '♪' }}</span><span class="sound-label">{{ muted ? '静音' : '音效' }}</span></button>
-        <button class="nav-button" @click="help = true">? <span>规则</span></button>
+        <button v-if="fullscreenSupported" class="nav-button nav-icon-btn fullscreen-toggle"
+          :aria-label="isFullscreen ? '退出全屏' : '切换全屏'" :aria-pressed="isFullscreen"
+          :title="isFullscreen ? '退出全屏' : '全屏显示'" @click="toggleFullscreen">
+          <svg v-if="!isFullscreen" class="nav-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10" />
+          </svg>
+          <svg v-else class="nav-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 2.5V6H2.5M10 6V2.5h3.5M10 13.5V10h3.5M6 10v3.5H2.5" />
+          </svg>
+        </button>
+        <button class="nav-button settings-toggle" aria-label="系统设置" title="布局、声音、结算动画、存档与规则" @click="settingsDialog = true; playSound('inspect')">
+          <svg class="nav-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="8" cy="8" r="2.4" />
+            <path d="M8 1.8v1.6M8 12.6v1.6M1.8 8h1.6M12.6 8h1.6M3.6 3.6l1.1 1.1M11.3 11.3l1.1 1.1M12.4 3.6l-1.1 1.1M4.7 11.3l-1.1 1.1" />
+          </svg>
+          <span>设置</span>
+        </button>
       </nav>
     </div>
   </header>
 
-  <main v-if="tab === 'battle'" class="shell" :data-phase="phase">
-    <section class="status" aria-label="当前进度">
-      <div class="stat"><span>当前境界</span><strong class="realm"><i></i>{{ currentRealm }}</strong></div>
-      <div class="stat"><span>当前关卡</span><strong>第 {{ enemy.stage + 1 }} 关</strong></div>
-      <div class="stat damage-stat"><span>累计伤害 / 目标</span><strong><b>{{ shortNumber(visibleBoard.damage) }}</b> <small>/ {{ shortNumber(enemy.target) }}</small></strong><div class="progress" role="progressbar" aria-label="累计伤害" :aria-valuenow="Math.round(percent)" aria-valuemax="100"><div :style="{ width: percent + '%' }"></div></div></div>
-      <div class="stat attempts"><span>剩余出招</span><strong><b>{{ board.attacks }}</b> <small>/ 4</small></strong><div class="pips" aria-hidden="true"><i v-for="n in 4" :key="n" :class="{ used: n > board.attacks }"></i></div></div>
-    </section>
+  <main v-if="tab === 'battle'" class="shell battle-shell" :inert="Boolean(bossIntro || ceremony || rewardOpen)"
+    :data-phase="phase" :data-layout="effectiveLayout" :class="{ preparing, 'is-settling': Boolean(settlement) }">
 
-    <section class="arena" :style="{ '--art': art }" aria-label="敌人与伤害结算" :class="{ 'boss-arena': enemy.boss, 'boss-defeated': enemy.boss && effectVisible && (phase === 'reward' || phase === 'won') }" :data-hit="effectVisible ? hitIntensity : undefined">
-      <div class="arena-shade"></div>
+    <!-- Enemy background fused with dual-layer health progress (no standalone health bar) -->
+    <section class="arena" :style="{ '--art': art, '--hp-pct': (run ? health : 100) + '%' }" aria-label="敌人信息"
+      :class="{
+        'boss-arena': enemy.boss,
+        'is-settling': Boolean(settlement),
+        'is-hit': effectVisible,
+        'is-critical': Boolean(run && health > 0 && health < 20),
+        'foe-defeated': effectVisible && phase === 'reward',
+        'boss-defeated': enemy.boss && effectVisible && phase === 'reward'
+      }"
+      :data-hit="effectVisible ? hitIntensity : undefined">
+      <div class="arena__bg arena__bg--gray" aria-hidden="true"></div>
+      <div class="arena__bg arena__bg--color" aria-hidden="true"></div>
+      <div class="arena__hp-tint" aria-hidden="true"></div>
+      <div v-if="run && health > 0 && health < 100" class="arena__hp-edge" :class="{ 'is-hit': effectVisible }" aria-hidden="true"></div>
+      <div v-if="effectVisible" :key="'hit-flash-' + effectKey" class="arena__hit-flash" aria-hidden="true"></div>
+      <div class="arena-shade" aria-hidden="true"></div>
+
       <div :key="board.stage" class="foe">
-        <div class="eyebrow"><i></i> 第 {{ enemy.stage + 1 }} 关 · {{ enemy.boss ? '守关强敌' : '试炼' }}</div>
-        <h1>{{ enemy.name }}</h1>
-        <p>{{ enemy.title }}</p>
-        <div v-if="enemy.affixes.length" class="foe-affixes"><button v-for="affix in enemy.affixes" :key="affix.id" type="button" :title="affix.text" @click="enemyDetail = true">{{ affix.name }}</button></div>
+        <div class="foe-top-row">
+          <span class="eyebrow">
+            <i></i>
+            {{ enemy.boss ? (isBreakthroughStage(enemy.stage) ? '破境首领' : '守境首领') : enemy.rank === 'rare' ? '稀有妖兽' : enemy.rank === 'elite' ? '精英敌人' : enemy.rank === 'special' ? '特殊敌人' : '试炼' }}
+          </span>
+          <button v-if="enemy.affixes.length || enemy.ward || enemy.rhythm?.length" class="foe-mechanism" :class="{ 'is-exposed': preview?.exposed }" type="button" @click="enemyDetail = true">
+            {{ mechanism }} ↗
+          </button>
+        </div>
+
+        <div class="foe-heading">
+          <h1>{{ enemy.name }}</h1>
+          <button v-if="enemy.element" type="button" class="enemy-element-seal" :data-element="enemy.element"
+            :title="`敌人属${enemy.element} · ${elementCountering(enemy.element)}克${enemy.element}`"
+            @click="enemyDetail = true">
+            <ElementTotem :element="enemy.element" compact />
+            <small>{{ elementCountering(enemy.element) }}克</small>
+          </button>
+          <div v-if="enemy.rhythm?.length && run" class="rhythm-strip" aria-label="敌人四招节奏">
+            <button v-for="step in enemy.rhythm" :key="step.attack" type="button" class="rhythm-chip"
+              :class="['rhythm-chip--' + step.kind, { 'is-current': step.attack === currentAttack, 'is-past': step.attack < currentAttack }]"
+              :title="`第 ${step.attack} 招 · ${step.name}：${step.text}`"
+              @click="enemyDetail = true">
+              <span>{{ step.attack }}</span>{{ step.name }}
+            </button>
+          </div>
+        </div>
+
         <form v-if="!player" class="start" @submit.prevent="start()">
-          <select v-model="startingPath" aria-label="开局流派"><option :value="undefined">通用开局</option><option v-for="path in paths" :key="path.id" :value="path.id">{{ path.name }}</option></select>
+          <GameSelect v-model="startingPath" :options="pathOptions" aria-label="开局流派" />
           <input v-model="seed" maxlength="32" aria-label="固定种子" placeholder="种子（可选）">
           <button class="primary" :disabled="!ready">开始试炼 <span aria-hidden="true">→</span></button>
         </form>
-        <div v-else-if="phase !== 'battle'" class="foe-rule"><i></i>{{ phase === 'lost' ? '试炼失败' : phase === 'reward' ? '试炼已通过' : '待挑战' }}</div>
       </div>
+
+      <!-- Independent bottom-right HP readout + percentage (unaffected by background clip/grayscale) -->
+      <div v-if="player && run" class="enemy-hp-corner"
+        :class="{ 'is-hit': effectVisible, 'is-critical': health > 0 && health < 20 }"
+        role="progressbar" aria-label="敌人生命" :aria-valuenow="Math.round(health)" aria-valuemin="0" aria-valuemax="100">
+        <strong>{{ shortNumber(String(hp)) }}</strong>
+        <span>/ {{ shortNumber(enemy.target) }}</span>
+        <em class="enemy-hp-pct">{{ hp > 0n ? Math.max(1, Math.round(health)) : 0 }}%</em>
+      </div>
+
+      <div v-if="beforeStrike && score.cue === 'resonance'" :key="'resonance-' + scoreIndex" class="resonance-flash" aria-hidden="true"></div>
       <template v-if="effectVisible && result">
         <div :key="'slash-' + effectKey" class="slash" aria-hidden="true"></div>
-        <div v-if="hitIntensity !== 'normal'" :key="'burst-' + effectKey" class="score-burst" aria-hidden="true">
-          <i v-for="n in 12" :key="n" :style="{ '--ray': n * 30 + 'deg' }"></i>
+        <div :key="'burst-' + effectKey" class="score-burst" aria-hidden="true">
+          <i v-for="n in hitPresentation[hitIntensity].rays" :key="n" :style="{ '--ray': n * 360 / hitPresentation[hitIntensity].rays + 'deg' }"></i>
         </div>
-        <div :key="effectKey" class="hit" role="status">−{{ shortNumber(result.damage) }}</div>
       </template>
-      <div v-if="breakthroughFlash || treasureFlash" class="breakthrough-flash" role="status">{{ breakthroughFlash ? '境界突破' : treasureFlash }}</div>
-      <aside class="prediction" :aria-busy="Boolean(beforeStrike)">
-        <div class="prediction-title"><span>◈</span> {{ beforeStrike ? '正在结算' : preview ? '伤害预览' : result ? '上次出招' : '伤害结算' }}</div>
-        <div class="formula">
-          <div><small>威力 P</small><strong :key="beforeStrike && score.field === 'p' ? scoreIndex : 'p'" :class="{ 'score-pop': beforeStrike && score.field === 'p' }">{{ shortNumber(beforeStrike ? score.p : preview?.p ?? result?.p) }}</strong></div><span>×</span>
-          <div><small>倍率 M</small><strong :key="beforeStrike && score.field === 'm' ? scoreIndex : 'm'" :class="{ 'score-pop': beforeStrike && score.field === 'm' }">{{ shortNumber(beforeStrike ? score.m : preview?.m ?? result?.m) }}</strong></div><span>×</span>
-          <div><small>共鸣 R</small><strong :key="beforeStrike && score.field === 'r' ? scoreIndex : 'r'" :class="{ 'score-pop': beforeStrike && score.field === 'r' }">{{ shortNumber(beforeStrike ? score.r : preview?.r ?? result?.r) }}</strong></div>
-        </div>
-        <div class="output"><span>最终伤害</span><strong :key="effectKey" :class="{ 'score-pop': effectVisible }">{{ shortNumber(preview?.damage ?? result?.damage ?? (beforeStrike ? score.damage : '')) }}</strong></div>
-        <div class="resonance">
-          <span>{{ beforeStrike ? '◈ 生效中' : '◈ 共鸣' }}</span>
-          <div v-if="beforeStrike">{{ score.label || '起势' }}</div>
-          <div v-else-if="preview?.matches?.length || result?.matches?.length" class="resonance-badges"><span v-for="match in preview?.matches ?? result?.matches" :key="match.id" :data-scope="match.scope" :title="match.scope === 'gear' ? '装备共鸣' : '辅助共鸣'">{{ match.scope === 'gear' ? '装' : '辅' }} · {{ match.name }}<sup v-if="board.resonanceLevels[match.id]">+{{ board.resonanceLevels[match.id] }}</sup></span></div>
-          <div v-else>{{ preview ? '未触发共鸣' : result?.resonances.join(' · ') || '出招后揭晓' }}</div>
-          <small v-if="preview?.counter" class="counter-status" :class="{ countered: !preview.cut }">{{ preview.counter.text }}</small>
-        </div>
-        <button class="text-button" :disabled="!result && !preview" @click="ledger = true">查看结算步骤 <span aria-hidden="true">↗</span></button>
-      </aside>
+      <div v-if="breakthroughFlash || treasureFlash" class="breakthrough-flash" role="status">
+        {{ breakthroughFlash ? '境界突破' : treasureFlash }}
+      </div>
     </section>
 
     <p v-if="storageNotice" role="alert" class="warning">{{ storageNotice }}</p>
 
-    <section v-if="player?.pending && !beforeStrike" class="reward panel">
-      <div class="section-line"><h2><i></i>随机机缘</h2><span>第 {{ player.pending.stage + 1 }} 关首通 · 三选一</span></div>
-      <div class="reward-grid">
-        <button v-for="(reward, index) in player.pending.choices" :key="index" class="reward-card" :data-quality="reward.quality" @click="selectReward(index)">
-          <span>{{ qualityFor(reward.quality).name }}</span><strong>{{ rewardTitle(reward) }}</strong><small>{{ rewardText(reward) }}</small>
-        </button>
-      </div>
-    </section>
-
-    <section class="equipment panel" aria-label="固定装备">
-      <div class="section-line"><h2><i></i>固定装备</h2><span>{{ phase === 'battle' ? '装备在每次出招时生效' : '在卡库更换装备' }}</span></div>
-      <div class="gear-grid">
-        <div v-for="(id, index) in board.gear" :key="index" class="gear" :class="sourceClasses('g:' + id)" :data-element="catalog[id].element">
-          <button class="gear-info" :aria-label="catalog[id].name + ' · ' + gearSlots[index]" @click="equipmentDetail = id">
-            <span class="gear-icon" aria-hidden="true">{{ catalog[id].icon }}</span>
-            <span class="gear-copy">
-              <span class="gear-meta"><span>{{ gearSlots[index] }}{{ index >= 4 ? ' ' + (index - 3) : '' }}</span><EffectBadges :badges="gearFaces[index].badges" /></span>
-              <strong>{{ catalog[id].name }}<sup v-if="board.gearLevels[id]">+{{ board.gearLevels[id] }}</sup></strong>
-              <small v-for="(effect, effectIndex) in gearFaces[index].special" :key="effectIndex" class="special-effect" :class="{ triggered: preview?.activeEffects?.['g:' + id]?.includes(effect.index) }" :data-effect="effect.op">{{ effect.description }}</small>
-            </span>
-          </button>
+    <!-- Scrollable battle board: 3x2 Fixed Equipment -> Single-Row Overlapping Hand -> Unified Detail Bar -->
+    <div ref="battleTable" class="battle-table">
+      <svg v-if="resonanceLines.length" class="resonance-links" :viewBox="`0 0 ${boardSize.w} ${boardSize.h}`"
+        :width="boardSize.w" :height="boardSize.h" aria-hidden="true">
+        <path v-for="line in resonanceLines" :key="line.key" :d="line.d" class="resonance-link-arc"
+          :class="'resonance-link-arc--' + line.scope" />
+        <circle v-for="node in resonanceNodes" :key="node.key" :cx="node.x" :cy="node.y" r="3.5" class="resonance-link-node" />
+      </svg>
+      <section class="equipment panel" aria-label="固定装备" :style="boardMetrics.gearStyle">
+        <div class="section-line">
+          <h2><i></i>装备</h2>
+          <div class="gear-header-actions">
+            <span v-if="preparing" class="prep-hint">点击换装培养</span>
+            <button type="button" class="resonance-pill" :class="{ 'has-matches': resonanceMatches.length > 0 }"
+              @click="resonanceDialog = true; playSound('inspect')">
+              <span>共鸣 <b>{{ resonanceMatches.length }}</b></span>
+              <span v-if="preview?.elementRelation && preview.elementRelation.status !== 'neutral' && preview.elementRelation.status !== 'exotic'"
+                class="pill-el-tag" :class="'pill-el-tag--' + preview.elementRelation.status">
+                {{ preview.elementRelation.status === 'synergy-counter' ? '助克' : preview.elementRelation.status === 'counter' ? '相克' : '受克' }}
+              </span>
+              <i aria-hidden="true">▾</i>
+            </button>
+            <button type="button" class="ledger-pill" :disabled="!preview && !result"
+              title="查看伤害计算明细（不会触发出招）" @click="ledger = true; playSound('inspect')">
+              伤害明细↗
+            </button>
+          </div>
         </div>
-      </div>
-    </section>
+        <div class="gear-grid">
+          <GameCard v-for="(id, index) in gearIds" :key="index" class="gear-card"
+            :data-source="'g:' + id"
+            :class="[sourceClasses('g:' + id), { 'gear-slot-alternative': availableSlots[index] }]"
+            :card="catalog[id]" size="compact" thumbnail
+            :disabled="Boolean(beforeStrike || settlement)"
+            :resonant="isResonant('g:' + id)"
+            :label="gearSlots[index] + (index >= 4 ? (index - 3) : '')"
+            :aria-label="catalog[id].name + ' · ' + gearSlots[index]" :quality="equipped[index]?.quality"
+            :level="equipped[index]?.level ?? 0" :stars="equipped[index]?.stars" :combat-level="gearLevel(index, id)"
+            :campaign-growth="run?.expedition?.campaignGrowth ?? Boolean(equipped[index])"
+            :score="scoringDisplay('g:' + id)?.text" :score-stat="scoringDisplay('g:' + id)?.stat" :score-tick="scoreIndex"
+            :active-effects="(preview ?? preparationPreview)?.activeEffects?.['g:' + id]"
+            @select="showEquipment(index, $event)" />
+        </div>
+      </section>
 
-    <section v-if="phase === 'start' || phase === 'battle'" class="hand-panel panel" aria-label="辅助手牌">
-      <div class="section-line"><h2><i></i>辅助手牌 <small>{{ visibleBoard.selected.length }} / 3 已选</small></h2><span class="piles">抽牌堆 <b>{{ visibleBoard.draw.length }}</b> <em></em> 弃牌堆 <b>{{ visibleBoard.discard.length }}</b><template v-if="visibleBoard.shuffles"> <em></em> 洗牌 <b>{{ visibleBoard.shuffles }}</b></template></span></div>
-      <div class="hand" :style="{ '--hand-size': hand.length }">
-        <button v-for="(copy, index) in hand" :key="deal + '-' + copy.uid" :style="{ '--deal-index': index }" type="button" class="card" :class="[sourceClasses('a:' + copy.uid), { selected: visibleBoard.selected.includes(copy.uid) }]" :data-element="catalog[copy.id].element" :disabled="!run || Boolean(beforeStrike)" :aria-pressed="visibleBoard.selected.includes(copy.uid)" @focus="inspectId = copy.uid" @pointerenter="$event.pointerType === 'mouse' && (inspectId = copy.uid)" @click="chooseCard(copy.uid)">
-          <CardFace :card="catalog[copy.id]" :level="copy.level" :campaign-growth="run?.expedition?.campaignGrowth" :selected="visibleBoard.selected.includes(copy.uid)" :active-effects="preview?.activeEffects?.['a:' + copy.uid]" />
+      <section v-if="!preparing && (phase === 'start' || phase === 'battle')" class="hand-panel panel" aria-label="辅助手牌">
+        <div class="section-line">
+          <h2>
+            <i></i>手牌
+            <small>{{ visibleBoard.selected.length }}/3</small>
+            <span v-if="limitNotice" class="limit-keep-hint" role="status">已达上限 3/3 · 点击已选牌取消</span>
+            <span v-else-if="phase === 'battle' && handCurseUids.length" class="curse-hand-hint" role="status">
+              {{ selectedCurseCount ? '点弃牌本场放逐 · 不再出现' : '手含劫煞/双刃 · 弃牌可本场放逐' }}
+            </span>
+            <span v-else-if="phase === 'battle' && visibleBoard.selected.length === 1" class="solo-keep-hint">单牌留手</span>
+          </h2>
+          <div class="hand-header-right">
+            <span class="hold-tip">点击选牌 · 长按详情</span>
+            <span class="piles">牌<b>{{ visibleBoard.draw.length }}</b>·弃<b>{{ visibleBoard.discard.length }}</b><template v-if="visibleBoard.banished?.length">·驱<b class="pile-banished">{{ visibleBoard.banished.length }}</b></template></span>
+          </div>
+        </div>
+        <div ref="handStage" class="hand-stage">
+          <div class="hand-rows" :style="boardMetrics.handStyle"
+            :class="['hand-count-' + shownHand.length, { 'has-selection': visibleBoard.selected.length > 0 }]">
+            <div v-for="(row, rIdx) in handRows" :key="rIdx" class="hand-row-line">
+              <div v-for="(copy, cIdx) in row" :key="deal + '-' + copy.uid" class="hand-slot"
+                :class="{
+                  'is-selected': visibleBoard.selected.includes(copy.uid),
+                  'is-scoring-slot': beforeStrike && score.sources.includes('a:' + copy.uid)
+                }">
+                <GameCard class="hand-card" :data-source="'a:' + copy.uid"
+                  :style="{ '--deal-index': rIdx * 3 + cIdx }" :class="sourceClasses('a:' + copy.uid)"
+                  :card="catalog[copy.id]" minimal
+                  :level="player && cardByUid(player, copy.uid)?.level || 0"
+                  :quality="player ? cardByUid(player, copy.uid)?.quality : undefined"
+                  :stars="player ? cardByUid(player, copy.uid)?.stars : undefined"
+                  :combat-level="copy.level" :campaign-growth="run?.expedition?.campaignGrowth"
+                  :disabled="!run || Boolean(beforeStrike)"
+                  :selected="visibleBoard.selected.includes(copy.uid)"
+                  :select-order="selectionOrder(copy.uid)"
+                  :resonant="isResonant('a:' + copy.uid)"
+                  hold-details
+                  :matchup="phase === 'battle' ? elementMatchup(catalog[copy.id].element, enemy.element) : undefined"
+                  :score="scoringDisplay('a:' + copy.uid)?.text" :score-stat="scoringDisplay('a:' + copy.uid)?.stat" :score-tick="scoreIndex"
+                  :active-effects="preview?.activeEffects?.['a:' + copy.uid]"
+                  @select="onHandCardClick(copy.uid)" @detail="showCard(copy, $event)" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section v-if="player && preparing" class="end panel preparation">
+        <div class="section-line">
+          <h2>{{ phase === 'lost' ? '暂未破关 · 进度保留' : '战间整备' }}</h2>
+          <span>首通 {{ player.frontier }} 关</span>
+        </div>
+        <div v-if="phase === 'lost'" class="defeat-summary">
+          <p>距离破关还差 <strong>{{ shortNumber(String(hp)) }}</strong> 伤害。境界、卡牌、等级与已通关进度均完整保留。</p>
+          <p v-if="defeatReward && (defeatReward.cultivation || defeatReward.cardXp)" class="defeat-gains">
+            砥砺所得：修为 <strong>+{{ defeatReward.cultivation }}</strong> · 经验 <strong>+{{ defeatReward.cardXp }}</strong>
+            <template v-if="defeatReward.levelUps.length">
+              · 升级：<strong>{{ defeatReward.levelUps.map(u => `${u.name} Lv.${u.from}→Lv.${u.to}`).join('、') }}</strong>
+            </template>
+          </p>
+        </div>
+        <p v-else-if="nextEnemy && player.breakthrough === null" class="preparation-next">
+          下关：第{{ player.frontier + 1 }}关 · {{ nextEnemy.name }}<template v-if="nextEnemy.element">（{{ nextEnemy.element }}）</template>
+          <template v-if="nextEnemy.boss"> · {{ isBreakthroughStage(nextEnemy.stage) ? '破境首领' : '守境首领' }}</template>
+        </p>
+        <p class="prep-tip">点击左侧任意固定装备可弹出大卡面，进行详情查看、升级培养、选分支或换装对比。</p>
+        <div class="dao-art-picker" aria-label="本命道技选择">
+          <span>本命道技</span>
+          <div class="dao-art-options">
+            <button v-for="dao in daoArts" :key="dao.id" type="button" class="secondary"
+              :aria-pressed="player.daoArt === dao.id" :title="dao.summary" @click="pickDaoArt(dao.id)">
+              {{ dao.name }}<small>{{ dao.tag }}</small>
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Bottom combat action dock -->
+    <div v-if="player && preparing" class="combat-dock preparation-dock">
+      <div class="actions" :class="{ 'has-recovery': phase === 'lost', 'has-continue': phase === 'lost' && Boolean(resumeCost) }">
+        <button v-if="phase === 'lost'" class="secondary" @click="recovery">静心历练</button>
+        <button v-if="phase === 'lost' && resumeCost" class="dao-button is-ready continue-button" @click="resumeFight">
+          <span>燃元续战 +2招</span>
+          <small>耗 {{ resumeCost.kind === 'dust' ? '蕴灵砂×1' : '修为×5' }}</small>
+        </button>
+        <button v-if="player.breakthrough !== null" class="primary" @click="tab = 'cultivate'">前往修行突破</button>
+        <button v-else class="primary" @click="enter()">{{ phase === 'lost' ? '重战第 ' + (player.frontier + 1) + ' 关' : '挑战第 ' + (player.frontier + 1) + ' 关' }}</button>
+      </div>
+    </div>
+
+    <div v-if="phase === 'battle'" class="combat-dock">
+      <div class="actions battle-actions">
+        <button class="secondary redraw-btn"
+          :class="{ 'is-dispel': selectedCurseCount > 0 && board.redraws > 0, 'has-curse-target': handCurseUids.length > 0 && !selectedCurseCount && board.redraws > 0 }"
+          :disabled="!run || Boolean(beforeStrike) || !board.redraws || !visibleBoard.selected.length" @click="replaceCards">
+          <span>{{ selectedCurseCount > 0 ? '驱散弃牌' : '弃牌' }}</span>
+          <small>余 {{ board.redraws }}</small>
+        </button>
+        <button class="dao-button" :class="{ 'is-ready': daoReady, 'is-armed': daoArmed }"
+          :style="{ '--qi': currentQi + '%' }"
+          :disabled="!run || Boolean(beforeStrike) || (!daoReady && !daoArmed)"
+          :aria-pressed="daoArmed"
+          :title="`${activeDaoArt.name}（${activeDaoArt.summary}）`"
+          @click="activateDaoArt">
+          <span class="dao-button__fill" aria-hidden="true"></span>
+          <span class="dao-button__label">{{ daoArmed ? '已蓄势 · ' + activeDaoArt.name : activeDaoArt.name }}</span>
+          <small class="dao-button__meta">
+            <template v-if="daoArmed">点击取消</template>
+            <template v-else-if="daoReady">蓄满 · 点击释放</template>
+            <template v-else>{{ currentQi }}/{{ activeDaoArt.cost }}<template v-if="preview?.qiGain"> (+{{ preview.qiGain }})</template></template>
+          </small>
+        </button>
+        <button class="primary strike" :disabled="!run || Boolean(beforeStrike) || Boolean(settlement)" @click="strike">
+          <span class="strike-main">{{ beforeStrike || settlement ? '结算中…' : '出招' }}</span>
         </button>
       </div>
-      <button v-if="inspected" class="hand-detail" :class="sourceClasses('a:' + inspected.uid)" :disabled="Boolean(beforeStrike)" @click="cardDetail = inspected">
-        <strong>{{ catalog[inspected.id].name }}{{ inspected.level ? ' +' + inspected.level : '' }}</strong>
-        <span>{{ describe(catalog[inspected.id], inspected.level, run?.expedition?.campaignGrowth) }}</span><i aria-hidden="true">↗</i>
-      </button>
-      <div class="actions">
-        <button class="secondary" :disabled="!run || Boolean(beforeStrike) || !board.redraws || !visibleBoard.selected.length" @click="replaceCards">↻　弃牌 <small>{{ board.redraws }} / {{ board.redraws + board.usedRedraws }}</small></button>
-        <button class="primary strike" :disabled="!run || Boolean(beforeStrike)" @click="strike">{{ beforeStrike ? '结算中' : '⚔　出 招' }}</button>
-        <button v-if="result" class="text-button last" @click="ledger = true">上次结算 · {{ result.damage }}</button>
-      </div>
-    </section>
+    </div>
 
-    <section v-if="player && !beforeStrike && !player.pending && phase !== 'battle'" class="end panel">
-      <h2>{{ phase === 'lost' ? '试炼止步' : '继续修行' }}</h2>
-      <p>{{ phase === 'lost' ? '角色成长已保留' : '已累计首通 ' + player.frontier + ' 关' }}</p>
-      <button v-if="player.breakthrough !== null" class="primary" @click="tab = 'cultivate'">前往修行突破</button>
-      <button v-else class="primary" @click="enter()">{{ phase === 'lost' ? '继续挑战' : '挑战第 ' + (player.frontier + 1) + ' 关' }}</button>
-    </section>
+    <!-- Translucent floating score calculation popup right over the live battle page -->
+    <LiveSettlementBar v-if="settlement" :state="settlement" @skip="skipSettlement" @close="closeSettlement" />
   </main>
 
-  <CampaignPanel v-else :tab="tab" :player="player" @train="enter" @breakthrough="showBreakthrough" />
-  <nav class="campaign-nav" aria-label="修仙导航">
-    <button v-for="item in tabs" :key="item.id" :aria-current="tab === item.id ? 'page' : undefined" @click="tab = item.id"><i>{{ item.icon }}</i>{{ item.name }}<span v-if="item.id === 'battle' && player?.pending && !beforeStrike" class="pending-dot" aria-label="待领机缘"></span></button>
+  <CampaignPanel v-else :inert="Boolean(bossIntro || settlement || ceremony || rewardOpen)" :tab="tab" :player="player"
+    @train="enter" @trial="trial" @recovery="recovery" @challenge="enter()" @breakthrough="showBreakthrough" />
+
+  <nav class="campaign-nav" :inert="Boolean(bossIntro || settlement || victoryPending || ceremony || rewardOpen)" aria-label="修仙导航">
+    <button v-for="item in tabs" :key="item.id" :aria-current="tab === item.id ? 'page' : undefined" @click="tab = item.id">
+      <i>{{ item.icon }}</i>{{ item.name }}
+      <span v-if="item.id === 'battle' && player?.pending && !beforeStrike" class="pending-dot" aria-label="待领机缘"></span>
+      <span v-else-if="item.id === 'collection' && hasCollectionAlert" class="pending-dot" aria-label="待培养卡牌"></span>
+    </button>
   </nav>
 
-  <div v-if="help || ledger || equipmentDetail || cardDetail || chosenOpportunity || enemyDetail" class="backdrop" @click.self="closeDialog" @keydown.esc="closeDialog">
-    <section tabindex="-1" class="modal panel" role="dialog" aria-modal="true" :aria-label="chosenOpportunity ? '机缘详情' : enemyDetail ? '敌人词缀' : help ? '试炼规则' : ledger ? '伤害结算' : cardDetail ? catalog[cardDetail.id].name : equipmentDetail ? catalog[equipmentDetail].name : '试炼详情'">
-      <button class="close" aria-label="关闭" @click="closeDialog">×</button>
-      <template v-if="chosenOpportunity">
-        <h2>{{ rewardTitle(chosenOpportunity) }}</h2>
-        <p class="reward-quality-label" :data-quality="chosenOpportunity.quality">{{ qualityFor(chosenOpportunity.quality).name }}机缘</p>
-        <p>{{ rewardText(chosenOpportunity) }}</p>
-        <div class="collection-actions"><button class="secondary" @click="closeDialog">返回</button><button class="primary" @click="claimReward">领取机缘</button></div>
-      </template>
-      <template v-else-if="enemyDetail">
-        <h2>{{ enemy.name }}</h2>
-        <p>{{ enemy.title }}</p>
-        <ul><li v-for="affix in enemy.affixes" :key="affix.id">{{ affix.name }} · {{ affix.text }}</li></ul>
-      </template>
-      <template v-else-if="help">
-        <h2>试炼规则</h2>
-        <ul><li>每关最多出招四次。累计伤害达到目标即破关。</li><li>每手默认五张，最多选三张。出招后整手进入弃牌堆；弃牌则仅替换所选牌，每关默认两次。</li><li>仅所选辅助牌的属性参与共鸣。固定装备每次生效。</li><li>威力与普通倍率先相加，随后处理独立乘算、共鸣与敌人减伤。乘算保留四位小数并向下截断，最终伤害向下取整。</li><li>抽牌堆不足时洗回此前累积的弃牌。同一随机种子与操作顺序会得到相同结果。</li></ul>
-        <p class="badge-legend"><span data-effect="p">威力 +</span><span data-effect="m">倍率 +</span><span data-effect="x">倍率 ×</span><span data-effect="pierce">破甲</span></p>
-        <details><summary>共鸣图谱</summary><ul><li v-for="res in resonances" :key="res.name">{{ res.name }} · {{ (res.elements ?? res.cards?.map(id => catalog[id].name) ?? [...(res.tags ?? []), ...(res.weapon ? [res.weapon] : [])]).join(' + ') }} · R ×{{ res.factor / 100 }}</li></ul></details>
-      </template>
-      <template v-else-if="ledger">
-        <h2>伤害结算</h2>
-        <details v-if="preview" open><summary>本次预览 · {{ preview.damage }}</summary><ol><li v-for="(step, index) in preview.steps" :key="index">{{ step }}</li></ol></details>
-        <details open v-if="run?.last"><summary>上次出招 · {{ run.last.damage }}</summary><ol><li v-for="(step, index) in run.last.steps" :key="index" class="settlement-step" :style="{ animationDelay: Math.min(index, 18) * 38 + 'ms' }">{{ step }}</li></ol></details>
-      </template>
-      <template v-else-if="cardDetail">
-        <h2>{{ catalog[cardDetail.id].name }}{{ cardDetail.level ? ' +' + cardDetail.level : '' }}</h2>
-        <p>{{ catalog[cardDetail.id].element }}系 · {{ catalog[cardDetail.id].tags.join(' / ') }}</p>
-        <p>{{ describe(catalog[cardDetail.id], cardDetail.level, run?.expedition?.campaignGrowth) }}</p>
-      </template>
-      <template v-else-if="equipmentDetail">
-        <h2>{{ catalog[equipmentDetail].name }}</h2>
-        <p>{{ [catalog[equipmentDetail].slot, catalog[equipmentDetail].weapon, ...catalog[equipmentDetail].tags].filter(Boolean).join(' · ') }} · {{ describe(catalog[equipmentDetail], board.gearLevels[equipmentDetail] ?? 0, run?.expedition?.campaignGrowth) }}</p>
-      </template>
-    </section>
-  </div>
+  <Transition :css="false" @enter="(el, done) => transitionDetail(el, done, true)" @leave="(el, done) => transitionDetail(el, done, false)">
+    <div v-if="settingsDialog || resonanceDialog || ledger || equipmentDetail !== null || cardDetail || enemyDetail"
+      class="backdrop"
+      :class="{ 'card-detail-backdrop': cardDetail || equipmentDetail !== null, 'equipment-popover': equipmentDetail !== null }"
+      :inert="Boolean(bossIntro || settlement || ceremony || rewardOpen)"
+      @click.self="closeDialog" @keydown.esc="closeDialog">
+      <section tabindex="-1" class="modal panel" :class="{ 'modal--sheet': equipmentDetail !== null && Boolean(player && equippedDetail) }" role="dialog" aria-modal="true"
+        :aria-label="settingsDialog ? '系统设置' : resonanceDialog ? '共鸣详情' : enemyDetail ? '敌人详情' : ledger ? '伤害明细' : cardDetail ? catalog[cardDetail.id].name : equipmentDetail !== null ? catalog[gearIds[equipmentDetail]].name : '试炼详情'">
+        <button class="close" aria-label="关闭" @click="closeDialog">×</button>
+        <SettingsDialog v-if="settingsDialog" :player="player" v-model:layout="layoutPref" @replace="handleReplaceSave" @reset="handleResetSave" />
+        <ResonanceDialog v-else-if="resonanceDialog" :matches="resonanceMatches" :resonance-levels="board.resonanceLevels"
+          :gear-r="activeCalc?.gearR" :auxiliary-r="activeCalc?.auxiliaryR" :element-relation="activeCalc?.elementRelation" />
+        <EnemyDetailDialog v-else-if="enemyDetail" :enemy="enemy" :result="preview ?? result" :current-attack="currentAttack" />
+        <LedgerDialog v-else-if="ledger" :preview="preview" :last="run?.last" />
+        <CardDetailDialog v-else-if="cardDetail" :card-id="cardDetail.id" :combat-level="cardDetail.level"
+          :owned="player && cardDetail.uid !== undefined ? cardByUid(player, cardDetail.uid) : undefined"
+          :campaign-growth="run?.expedition?.campaignGrowth"
+          :enemy-element="enemy.element"
+          :active-effects="cardDetail.uid !== undefined ? preview?.activeEffects?.['a:' + cardDetail.uid] : undefined"
+          :active-resonance-ids="resonanceMatches.map(m => m.id)" />
+        <template v-else-if="equipmentDetail !== null">
+          <OwnedCardDetail v-if="player && equippedDetail" :player="player" :card="equippedDetail" :slot="equipmentDetail"
+            dismissible @dismiss="closeDialog" @upgraded="showTreasure('升星成功')" />
+          <template v-else>
+            <GameCard :card="catalog[gearIds[equipmentDetail]]" size="large" class="detail-portrait" aria-label="关闭装备详情" @select="closeDialog" />
+            <p>{{ formatCardText(describe(catalog[gearIds[equipmentDetail]])) }}</p>
+          </template>
+        </template>
+      </section>
+    </div>
+  </Transition>
+
+  <Teleport to="body">
+    <div v-if="daoBurst" :key="'dao-' + daoBurst.key" class="dao-art-burst" aria-hidden="true">
+      <div class="dao-art-burst__ring"></div>
+      <div class="dao-art-burst__sigil">
+        <span>本命道技 · {{ daoBurst.tag }}</span>
+        <strong>{{ daoBurst.name }}</strong>
+      </div>
+    </div>
+    <div v-if="tab === 'battle' && effectVisible && result" :key="effectKey" class="damage-display"
+      :data-hit="hitIntensity" :style="{ '--hit-duration': hitDuration + 'ms' }" role="status">
+      <span class="sr-only">本次伤害 {{ result.damage }}</span>
+      <strong aria-hidden="true">−{{ shortNumber(result.damage) }}</strong>
+    </div>
+  </Teleport>
+
+  <BossEntrance v-if="bossIntro" :name="enemy.name" :realm="enemy.realm" :health="shortNumber(enemy.target)" :artwork="art"
+    :major="isBreakthroughStage(enemy.stage)" @finish="bossIntro = false" />
+  <VictoryRitual v-if="ceremony" :summary="ceremony" :has-reward="Boolean(player?.pending)" @finish="finishVictory" />
+  <RewardDialog v-if="rewardOpen && player" :player="player" @claimed="onClaim" />
 </template>

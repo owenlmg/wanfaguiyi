@@ -8,16 +8,13 @@
     "圆满"
   ],
   "target": {
-    "base": 600,
-    "linear": 25,
-    "quadraticDivisor": 16,
-    "bossPercent": 148,
-    "cubicDivisor": 112,
-    "endlessStart": 180,
-    "endlessQuadraticDivisor": 3
+    "realmStarts": [1050, 8800, 40000, 98000, 175000, 265000, 370000, 520000, 710000, 940000, 1200000],
+    "bossProgressPercent": 98,
+    "endlessStep": 250000,
+    "endlessAcceleration": 12000
   },
   "deck": {
-    "min": 8,
+    "min": 5,
     "max": 16
   },
   "combat": {
@@ -49,6 +46,7 @@
   ],
   "normalXp": 10,
   "bossXp": 24,
+  "rankBossXp": 15,
   "levelXp": 24,
   "starCopies": [
     1,
@@ -70,5 +68,18 @@
     "rForce": 25,
     "echo": 30,
     "mPerRes": 18
-  }
+  },
+  "cultivation": {
+    "clear": 5,
+    "training": 5,
+    "required": 110,
+    "trialPercent": 118,
+    "practiceXp": 2
+  },
+  "enemyVariants": {
+    "firstStage": 5,
+    "chance": 13
+  },
+  "insightLimit": 24,
+  "recoveryTarget": 300
 }

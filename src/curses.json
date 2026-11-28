@@ -1,0 +1,153 @@
+[
+  {
+    "id": "curse-demon",
+    "name": "心魔缠身",
+    "slot": "辅助",
+    "element": "玄",
+    "icon": "✖",
+    "curse": true,
+    "tags": [
+      "负面",
+      "心魔"
+    ],
+    "effects": [
+      {
+        "op": "p",
+        "value": -22,
+        "inHand": true
+      }
+    ]
+  },
+  {
+    "id": "curse-stasis",
+    "name": "灵脉瘀滞",
+    "slot": "辅助",
+    "element": "土",
+    "icon": "✖",
+    "curse": true,
+    "tags": [
+      "负面",
+      "心魔"
+    ],
+    "effects": [
+      {
+        "op": "m",
+        "value": -28,
+        "inHand": true
+      }
+    ]
+  },
+  {
+    "id": "curse-blood",
+    "name": "燃血秘术",
+    "slot": "辅助",
+    "element": "火",
+    "icon": "❖",
+    "curse": true,
+    "tags": [
+      "双刃",
+      "负面",
+      "心魔"
+    ],
+    "effects": [
+      {
+        "op": "p",
+        "value": 42,
+        "upgrade": 8
+      },
+      {
+        "op": "pierce",
+        "value": 20,
+        "upgrade": 5
+      },
+      {
+        "op": "x",
+        "value": 85,
+        "inHand": true
+      }
+    ]
+  },
+  {
+    "id": "curse-greed",
+    "name": "贪狼魔印",
+    "slot": "辅助",
+    "element": "金",
+    "icon": "❖",
+    "curse": true,
+    "tags": [
+      "双刃",
+      "负面",
+      "心魔"
+    ],
+    "effects": [
+      {
+        "op": "m",
+        "value": 75,
+        "upgrade": 12
+      },
+      {
+        "op": "rForce",
+        "value": 78,
+        "inHand": true
+      }
+    ]
+  },
+  {
+    "id": "curse-inferno",
+    "name": "劫火焚心",
+    "slot": "辅助",
+    "element": "雷",
+    "icon": "❖",
+    "curse": true,
+    "tags": [
+      "双刃",
+      "负面",
+      "心魔"
+    ],
+    "effects": [
+      {
+        "op": "echo",
+        "value": 28,
+        "upgrade": 6
+      },
+      {
+        "op": "draw",
+        "value": 1
+      },
+      {
+        "op": "p",
+        "value": -20,
+        "inHand": true
+      }
+    ]
+  },
+  {
+    "id": "curse-lone",
+    "name": "天煞孤星",
+    "slot": "辅助",
+    "element": "风",
+    "icon": "❖",
+    "curse": true,
+    "tags": [
+      "双刃",
+      "负面",
+      "单牌"
+    ],
+    "effects": [
+      {
+        "op": "x",
+        "value": 145,
+        "when": {
+          "kind": "selected",
+          "value": 1
+        },
+        "upgrade": 10
+      },
+      {
+        "op": "echo",
+        "value": -16,
+        "inHand": true
+      }
+    ]
+  }
+]

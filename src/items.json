@@ -1,5 +1,9 @@
 [
   {"id":"dust","name":"蕴灵砂","description":"用于为卡牌注入经验"},
   {"id":"core","name":"破境玉","description":"用于大境界突破和升星"},
-  {"id":"essence","name":"星粹","description":"用于卡牌升星"}
+  {"id":"essence","name":"星粹","description":"用于卡牌升星"},
+  {"id":"spirit-pill","name":"凝灵丹","effect":{"kind":"xp","amount":45},"drop":{"kind":"material","minRealm":0,"minQuality":1,"weight":24}},
+  {"id":"dao-tea","name":"悟道茶","effect":{"kind":"cultivation","amount":12},"drop":{"kind":"material","minRealm":0,"minQuality":0,"weight":18}},
+  {"id":"star-sand","name":"星辉砂","effect":{"kind":"exchange","target":"essence","amount":2},"drop":{"kind":"advance","minRealm":1,"minQuality":1,"weight":23}},
+  {"id":"jade-marrow","name":"天罡玉髓","effect":{"kind":"exchange","target":"core","amount":2},"drop":{"kind":"advance","minRealm":1,"minQuality":2,"weight":16}}
 ]

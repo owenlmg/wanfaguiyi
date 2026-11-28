@@ -89,6 +89,28 @@
     "upgrade": 8
   },
   {
+    "name": "熔岩铸岳",
+    "elements": [
+      "火",
+      "土"
+    ],
+    "factor": 132,
+    "id": "aux-9",
+    "scope": "aux",
+    "upgrade": 8
+  },
+  {
+    "name": "寒泉淬锋",
+    "elements": [
+      "金",
+      "水"
+    ],
+    "factor": 132,
+    "id": "aux-10",
+    "scope": "aux",
+    "upgrade": 8
+  },
+  {
     "id": "gear-sword",
     "scope": "gear",
     "name": "铁剑破云",
@@ -286,6 +308,41 @@
     "cards": [
       "heaven-dharma",
       "world-seal"
+    ]
+  },
+  {
+    "id": "gear-five-elements",
+    "name": "五行流转",
+    "scope": "gear",
+    "factor": 115,
+    "upgrade": 6,
+    "tags": [
+      "五行",
+      "五行",
+      "五行",
+      "五行"
+    ]
+  },
+  {
+    "id": "gear-lone-way",
+    "name": "独步青冥",
+    "scope": "gear",
+    "factor": 114,
+    "upgrade": 6,
+    "tags": [
+      "单牌",
+      "单牌"
+    ]
+  },
+  {
+    "id": "gear-all-echo",
+    "name": "万籁齐鸣",
+    "scope": "gear",
+    "factor": 114,
+    "upgrade": 6,
+    "tags": [
+      "共鸣",
+      "共鸣"
     ]
   }
 ]

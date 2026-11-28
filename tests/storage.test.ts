@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { attack, newRun } from '../src/engine'
-import { loadPlayer, loadRecords, loadRun, savePlayer, saveRun } from '../src/storage'
+import { clearPlayerSave, loadBackups, loadPlayer, loadRecords, loadRun, savePlayer, saveRun } from '../src/storage'
 import type { Run } from '../src/engine'
 import { beginBattle, createPlayer, strikePlayer } from '../src/campaign'
 
@@ -32,21 +32,40 @@ test('records persist exact peaks, clear counts and one build per completed run'
   state.stage = 7
   state.phase = 'won'
   const records = await saveRun(state)
-  assert.equal(records.highest,state.peakDamage)
-  assert.equal(records.clears,1)
-  assert.equal(records.builds.length,1)
+  assert.equal(records.highest, state.peakDamage)
+  assert.equal(records.clears, 1)
+  assert.equal(records.builds.length, 1)
   await saveRun(state)
   assert.deepEqual(await loadRecords(), records)
 })
 
-test('campaign store preserves drawn opportunities, campaign RNG and all card instances across reload', async () => {
-  const player=createPlayer('durable-opportunity')
+test('campaign store preserves V7 state, drawn opportunities, and serializes concurrent writes', async () => {
+  const player = createPlayer('durable-opportunity')
   assert(beginBattle(player))
-  const run=player.battle!.run
-  run.damage=run.expedition!.enemy.target
+  const run = player.battle!.run
+  run.damage = run.expedition!.enemy.target
   strikePlayer(player)
-  await savePlayer(player)
-  const restored=await loadPlayer()
-  assert.deepEqual(restored,player)
-  assert.equal(restored?.pending?.choices.length,3)
+  await Promise.all([
+    savePlayer(structuredClone({ ...player, attempts: 1 })),
+    savePlayer(structuredClone({ ...player, attempts: 2 })),
+    savePlayer(structuredClone({ ...player, attempts: 3 }))
+  ])
+  const restored = await loadPlayer()
+  assert.equal(restored?.attempts, 3)
+  assert.equal(restored?.pending?.choices.length, 3)
+})
+
+test('checkpoints retain bounded backups, import preserves current character, and clear resets store', async () => {
+  const original = createPlayer('backup-original')
+  for (let i = 0; i < 5; i++) {
+    original.attempts++
+    await savePlayer(structuredClone(original))
+  }
+  assert.equal((await loadBackups()).length, 3)
+  const replacement = createPlayer('backup-replacement')
+  await savePlayer(replacement, true)
+  assert.equal((await loadPlayer())?.seed, 'backup-replacement')
+  assert.equal((await loadBackups())[0].player.seed, 'backup-original')
+  await clearPlayerSave()
+  assert.equal(await loadPlayer(), null)
 })

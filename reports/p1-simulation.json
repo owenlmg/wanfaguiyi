@@ -1,0 +1,1517 @@
+{
+  "samples": 42,
+  "limit": 260,
+  "reachedLimit": 42,
+  "ascended": 42,
+  "retries": 0,
+  "training": 1092,
+  "peak": "2039714",
+  "realms": [
+    {
+      "realm": "炼气",
+      "entered": 42,
+      "clears": 42,
+      "attempts": 840,
+      "wins": 840,
+      "sampleBossTarget": "2086",
+      "meanDamage": "2043",
+      "meanTarget": "950"
+    },
+    {
+      "realm": "筑基",
+      "entered": 42,
+      "clears": 42,
+      "attempts": 840,
+      "wins": 840,
+      "sampleBossTarget": "3803",
+      "meanDamage": "10055",
+      "meanTarget": "1982"
+    },
+    {
+      "realm": "金丹",
+      "entered": 42,
+      "clears": 42,
+      "attempts": 840,
+      "wins": 840,
+      "sampleBossTarget": "8591",
+      "meanDamage": "24860",
+      "meanTarget": "4002"
+    },
+    {
+      "realm": "元婴",
+      "entered": 42,
+      "clears": 42,
+      "attempts": 840,
+      "wins": 840,
+      "sampleBossTarget": "15939",
+      "meanDamage": "47935",
+      "meanTarget": "8055"
+    },
+    {
+      "realm": "化神",
+      "entered": 42,
+      "clears": 42,
+      "attempts": 840,
+      "wins": 840,
+      "sampleBossTarget": "24898",
+      "meanDamage": "71960",
+      "meanTarget": "14537"
+    },
+    {
+      "realm": "炼虚",
+      "entered": 42,
+      "clears": 42,
+      "attempts": 840,
+      "wins": 840,
+      "sampleBossTarget": "45735",
+      "meanDamage": "96619",
+      "meanTarget": "25717"
+    },
+    {
+      "realm": "合体",
+      "entered": 42,
+      "clears": 42,
+      "attempts": 840,
+      "wins": 840,
+      "sampleBossTarget": "83229",
+      "meanDamage": "143874",
+      "meanTarget": "41631"
+    },
+    {
+      "realm": "大乘",
+      "entered": 42,
+      "clears": 42,
+      "attempts": 840,
+      "wins": 840,
+      "sampleBossTarget": "112845",
+      "meanDamage": "197852",
+      "meanTarget": "65213"
+    },
+    {
+      "realm": "渡劫",
+      "entered": 42,
+      "clears": 42,
+      "attempts": 840,
+      "wins": 840,
+      "sampleBossTarget": "195740",
+      "meanDamage": "242368",
+      "meanTarget": "98585"
+    },
+    {
+      "realm": "仙界",
+      "entered": 42,
+      "clears": 42,
+      "attempts": 840,
+      "wins": 840,
+      "sampleBossTarget": "247084",
+      "meanDamage": "335178",
+      "meanTarget": "142738"
+    },
+    {
+      "realm": "仙界·2重天",
+      "entered": 42,
+      "clears": 42,
+      "attempts": 840,
+      "wins": 840,
+      "sampleBossTarget": "299178",
+      "meanDamage": "414909",
+      "meanTarget": "183236"
+    },
+    {
+      "realm": "仙界·3重天",
+      "entered": 42,
+      "clears": 42,
+      "attempts": 840,
+      "wins": 840,
+      "sampleBossTarget": "361244",
+      "meanDamage": "480572",
+      "meanTarget": "222971"
+    },
+    {
+      "realm": "仙界·4重天",
+      "entered": 42,
+      "clears": 42,
+      "attempts": 840,
+      "wins": 840,
+      "sampleBossTarget": "389212",
+      "meanDamage": "570085",
+      "meanTarget": "262987"
+    }
+  ],
+  "builds": [
+    {
+      "name": "通用",
+      "runs": 6,
+      "cleared": 6,
+      "checkpoints": [
+        {
+          "realm": "炼气",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 8.9,
+          "averagePermanentPower": "15"
+        },
+        {
+          "realm": "筑基",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 17.1,
+          "averagePermanentPower": "29"
+        },
+        {
+          "realm": "金丹",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 24.3,
+          "averagePermanentPower": "44"
+        },
+        {
+          "realm": "元婴",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 30.5,
+          "averagePermanentPower": "63"
+        },
+        {
+          "realm": "化神",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 36.5,
+          "averagePermanentPower": "89"
+        },
+        {
+          "realm": "炼虚",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 41.8,
+          "averagePermanentPower": "105"
+        },
+        {
+          "realm": "合体",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 46.9,
+          "averagePermanentPower": "118"
+        },
+        {
+          "realm": "大乘",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 51.9,
+          "averagePermanentPower": "133"
+        },
+        {
+          "realm": "渡劫",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 56.9,
+          "averagePermanentPower": "155"
+        },
+        {
+          "realm": "仙界",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 61.1,
+          "averagePermanentPower": "170"
+        },
+        {
+          "realm": "仙界·2重天",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 65.3,
+          "averagePermanentPower": "195"
+        },
+        {
+          "realm": "仙界·3重天",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 70,
+          "averagePermanentPower": "216"
+        },
+        {
+          "realm": "仙界·4重天",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 73.3,
+          "averagePermanentPower": "231"
+        }
+      ]
+    },
+    {
+      "name": "剑修",
+      "runs": 6,
+      "cleared": 6,
+      "checkpoints": [
+        {
+          "realm": "炼气",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 8.8,
+          "averagePermanentPower": "10"
+        },
+        {
+          "realm": "筑基",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 17,
+          "averagePermanentPower": "29"
+        },
+        {
+          "realm": "金丹",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 24.2,
+          "averagePermanentPower": "49"
+        },
+        {
+          "realm": "元婴",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 30.4,
+          "averagePermanentPower": "72"
+        },
+        {
+          "realm": "化神",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 36.5,
+          "averagePermanentPower": "87"
+        },
+        {
+          "realm": "炼虚",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 41.7,
+          "averagePermanentPower": "110"
+        },
+        {
+          "realm": "合体",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 46.9,
+          "averagePermanentPower": "123"
+        },
+        {
+          "realm": "大乘",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 51.9,
+          "averagePermanentPower": "150"
+        },
+        {
+          "realm": "渡劫",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 56.8,
+          "averagePermanentPower": "171"
+        },
+        {
+          "realm": "仙界",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 61.1,
+          "averagePermanentPower": "183"
+        },
+        {
+          "realm": "仙界·2重天",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 65.2,
+          "averagePermanentPower": "213"
+        },
+        {
+          "realm": "仙界·3重天",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 69.9,
+          "averagePermanentPower": "232"
+        },
+        {
+          "realm": "仙界·4重天",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 73.3,
+          "averagePermanentPower": "247"
+        }
+      ]
+    },
+    {
+      "name": "雷修",
+      "runs": 6,
+      "cleared": 6,
+      "checkpoints": [
+        {
+          "realm": "炼气",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 9.1,
+          "averagePermanentPower": "13"
+        },
+        {
+          "realm": "筑基",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 17.3,
+          "averagePermanentPower": "30"
+        },
+        {
+          "realm": "金丹",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 24.4,
+          "averagePermanentPower": "42"
+        },
+        {
+          "realm": "元婴",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 30.5,
+          "averagePermanentPower": "59"
+        },
+        {
+          "realm": "化神",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 36.6,
+          "averagePermanentPower": "80"
+        },
+        {
+          "realm": "炼虚",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 41.8,
+          "averagePermanentPower": "100"
+        },
+        {
+          "realm": "合体",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 47,
+          "averagePermanentPower": "119"
+        },
+        {
+          "realm": "大乘",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 52,
+          "averagePermanentPower": "129"
+        },
+        {
+          "realm": "渡劫",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 56.9,
+          "averagePermanentPower": "148"
+        },
+        {
+          "realm": "仙界",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 61.1,
+          "averagePermanentPower": "166"
+        },
+        {
+          "realm": "仙界·2重天",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 65.3,
+          "averagePermanentPower": "181"
+        },
+        {
+          "realm": "仙界·3重天",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 70.1,
+          "averagePermanentPower": "200"
+        },
+        {
+          "realm": "仙界·4重天",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 73.3,
+          "averagePermanentPower": "222"
+        }
+      ]
+    },
+    {
+      "name": "五行",
+      "runs": 6,
+      "cleared": 6,
+      "checkpoints": [
+        {
+          "realm": "炼气",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 9,
+          "averagePermanentPower": "19"
+        },
+        {
+          "realm": "筑基",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 17.2,
+          "averagePermanentPower": "36"
+        },
+        {
+          "realm": "金丹",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 24.4,
+          "averagePermanentPower": "52"
+        },
+        {
+          "realm": "元婴",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 30.6,
+          "averagePermanentPower": "74"
+        },
+        {
+          "realm": "化神",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 36.6,
+          "averagePermanentPower": "95"
+        },
+        {
+          "realm": "炼虚",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 41.8,
+          "averagePermanentPower": "108"
+        },
+        {
+          "realm": "合体",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 46.9,
+          "averagePermanentPower": "115"
+        },
+        {
+          "realm": "大乘",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 51.9,
+          "averagePermanentPower": "137"
+        },
+        {
+          "realm": "渡劫",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 56.9,
+          "averagePermanentPower": "155"
+        },
+        {
+          "realm": "仙界",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 61.1,
+          "averagePermanentPower": "166"
+        },
+        {
+          "realm": "仙界·2重天",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 65.3,
+          "averagePermanentPower": "176"
+        },
+        {
+          "realm": "仙界·3重天",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 70,
+          "averagePermanentPower": "192"
+        },
+        {
+          "realm": "仙界·4重天",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 73.3,
+          "averagePermanentPower": "215"
+        }
+      ]
+    },
+    {
+      "name": "单牌爆发",
+      "runs": 6,
+      "cleared": 6,
+      "checkpoints": [
+        {
+          "realm": "炼气",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 8.9,
+          "averagePermanentPower": "30"
+        },
+        {
+          "realm": "筑基",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 17.1,
+          "averagePermanentPower": "55"
+        },
+        {
+          "realm": "金丹",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 24.3,
+          "averagePermanentPower": "82"
+        },
+        {
+          "realm": "元婴",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 30.5,
+          "averagePermanentPower": "100"
+        },
+        {
+          "realm": "化神",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 36.5,
+          "averagePermanentPower": "117"
+        },
+        {
+          "realm": "炼虚",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 41.7,
+          "averagePermanentPower": "140"
+        },
+        {
+          "realm": "合体",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 46.8,
+          "averagePermanentPower": "167"
+        },
+        {
+          "realm": "大乘",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 51.9,
+          "averagePermanentPower": "189"
+        },
+        {
+          "realm": "渡劫",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 56.9,
+          "averagePermanentPower": "212"
+        },
+        {
+          "realm": "仙界",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 61,
+          "averagePermanentPower": "229"
+        },
+        {
+          "realm": "仙界·2重天",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 65.1,
+          "averagePermanentPower": "255"
+        },
+        {
+          "realm": "仙界·3重天",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 70.1,
+          "averagePermanentPower": "273"
+        },
+        {
+          "realm": "仙界·4重天",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 73.3,
+          "averagePermanentPower": "293"
+        }
+      ]
+    },
+    {
+      "name": "多牌共鸣",
+      "runs": 6,
+      "cleared": 6,
+      "checkpoints": [
+        {
+          "realm": "炼气",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 8.7,
+          "averagePermanentPower": "11"
+        },
+        {
+          "realm": "筑基",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 16.9,
+          "averagePermanentPower": "27"
+        },
+        {
+          "realm": "金丹",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 24.1,
+          "averagePermanentPower": "46"
+        },
+        {
+          "realm": "元婴",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 30.3,
+          "averagePermanentPower": "70"
+        },
+        {
+          "realm": "化神",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 36.4,
+          "averagePermanentPower": "89"
+        },
+        {
+          "realm": "炼虚",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 41.6,
+          "averagePermanentPower": "107"
+        },
+        {
+          "realm": "合体",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 46.8,
+          "averagePermanentPower": "127"
+        },
+        {
+          "realm": "大乘",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 51.8,
+          "averagePermanentPower": "138"
+        },
+        {
+          "realm": "渡劫",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 56.8,
+          "averagePermanentPower": "160"
+        },
+        {
+          "realm": "仙界",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 61,
+          "averagePermanentPower": "178"
+        },
+        {
+          "realm": "仙界·2重天",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 65.1,
+          "averagePermanentPower": "197"
+        },
+        {
+          "realm": "仙界·3重天",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 69.9,
+          "averagePermanentPower": "212"
+        },
+        {
+          "realm": "仙界·4重天",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 73.2,
+          "averagePermanentPower": "230"
+        }
+      ]
+    },
+    {
+      "name": "弃牌成长",
+      "runs": 6,
+      "cleared": 6,
+      "checkpoints": [
+        {
+          "realm": "炼气",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 9,
+          "averagePermanentPower": "20"
+        },
+        {
+          "realm": "筑基",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 17.2,
+          "averagePermanentPower": "38"
+        },
+        {
+          "realm": "金丹",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 24.3,
+          "averagePermanentPower": "46"
+        },
+        {
+          "realm": "元婴",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 30.5,
+          "averagePermanentPower": "64"
+        },
+        {
+          "realm": "化神",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 36.5,
+          "averagePermanentPower": "80"
+        },
+        {
+          "realm": "炼虚",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 41.8,
+          "averagePermanentPower": "99"
+        },
+        {
+          "realm": "合体",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 46.9,
+          "averagePermanentPower": "109"
+        },
+        {
+          "realm": "大乘",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 51.9,
+          "averagePermanentPower": "133"
+        },
+        {
+          "realm": "渡劫",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 56.9,
+          "averagePermanentPower": "148"
+        },
+        {
+          "realm": "仙界",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 61.1,
+          "averagePermanentPower": "160"
+        },
+        {
+          "realm": "仙界·2重天",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 65.3,
+          "averagePermanentPower": "184"
+        },
+        {
+          "realm": "仙界·3重天",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 70,
+          "averagePermanentPower": "210"
+        },
+        {
+          "realm": "仙界·4重天",
+          "wins": 120,
+          "attempts": 120,
+          "completed": 6,
+          "winRate": 100,
+          "averageGearLevel": 73.3,
+          "averagePermanentPower": "223"
+        }
+      ]
+    }
+  ],
+  "runs": [
+    {
+      "seed": "immortal--r4qa8f",
+      "path": "通用",
+      "frontier": 260,
+      "playerRealm": 13,
+      "retries": 0,
+      "training": 26,
+      "peak": "601471",
+      "collection": 216,
+      "stars": 0,
+      "gearLevel": 73.3
+    },
+    {
+      "seed": "immortal-grnhia",
+      "path": "剑修",
+      "frontier": 260,
+      "playerRealm": 13,
+      "retries": 0,
+      "training": 26,
+      "peak": "1102040",
+      "collection": 214,
+      "stars": 0,
+      "gearLevel": 73.3
+    },
+    {
+      "seed": "immortal--ad2sq5",
+      "path": "雷修",
+      "frontier": 260,
+      "playerRealm": 13,
+      "retries": 0,
+      "training": 26,
+      "peak": "461255",
+      "collection": 228,
+      "stars": 0,
+      "gearLevel": 73.3
+    },
+    {
+      "seed": "immortal-xjaz0k",
+      "path": "五行",
+      "frontier": 260,
+      "playerRealm": 13,
+      "retries": 0,
+      "training": 26,
+      "peak": "1972086",
+      "collection": 233,
+      "stars": 0,
+      "gearLevel": 73.3
+    },
+    {
+      "seed": "immortal-6ekos5",
+      "path": "单牌爆发",
+      "frontier": 260,
+      "playerRealm": 13,
+      "retries": 0,
+      "training": 26,
+      "peak": "235790",
+      "collection": 206,
+      "stars": 0,
+      "gearLevel": 73.3
+    },
+    {
+      "seed": "immortal--kq5lga",
+      "path": "多牌共鸣",
+      "frontier": 260,
+      "playerRealm": 13,
+      "retries": 0,
+      "training": 26,
+      "peak": "1501450",
+      "collection": 211,
+      "stars": 0,
+      "gearLevel": 73.3
+    },
+    {
+      "seed": "immortal-n686af",
+      "path": "弃牌成长",
+      "frontier": 260,
+      "playerRealm": 13,
+      "retries": 0,
+      "training": 26,
+      "peak": "487948",
+      "collection": 213,
+      "stars": 0,
+      "gearLevel": 73.2
+    },
+    {
+      "seed": "immortal--3yi3y0",
+      "path": "通用",
+      "frontier": 260,
+      "playerRealm": 13,
+      "retries": 0,
+      "training": 26,
+      "peak": "641761",
+      "collection": 203,
+      "stars": 0,
+      "gearLevel": 73.2
+    },
+    {
+      "seed": "immortal--v38e6f",
+      "path": "剑修",
+      "frontier": 260,
+      "playerRealm": 13,
+      "retries": 0,
+      "training": 26,
+      "peak": "1104940",
+      "collection": 213,
+      "stars": 0,
+      "gearLevel": 73.3
+    },
+    {
+      "seed": "immortal-ct5dka",
+      "path": "雷修",
+      "frontier": 260,
+      "playerRealm": 13,
+      "retries": 0,
+      "training": 26,
+      "peak": "537939",
+      "collection": 218,
+      "stars": 0,
+      "gearLevel": 73.3
+    },
+    {
+      "seed": "immortal--ebkwo5",
+      "path": "五行",
+      "frontier": 260,
+      "playerRealm": 13,
+      "retries": 0,
+      "training": 26,
+      "peak": "1875216",
+      "collection": 217,
+      "stars": 0,
+      "gearLevel": 73.3
+    },
+    {
+      "seed": "immortal-tksv2k",
+      "path": "单牌爆发",
+      "frontier": 260,
+      "playerRealm": 13,
+      "retries": 0,
+      "training": 26,
+      "peak": "574617",
+      "collection": 203,
+      "stars": 0,
+      "gearLevel": 73.2
+    },
+    {
+      "seed": "immortal-2g2ku5",
+      "path": "多牌共鸣",
+      "frontier": 260,
+      "playerRealm": 13,
+      "retries": 0,
+      "training": 26,
+      "peak": "1717756",
+      "collection": 208,
+      "stars": 0,
+      "gearLevel": 73
+    },
+    {
+      "seed": "immortal--oonpea",
+      "path": "弃牌成长",
+      "frontier": 260,
+      "playerRealm": 13,
+      "retries": 0,
+      "training": 26,
+      "peak": "358434",
+      "collection": 220,
+      "stars": 0,
+      "gearLevel": 73.3
+    },
+    {
+      "seed": "immortal-j7q2cf",
+      "path": "通用",
+      "frontier": 260,
+      "playerRealm": 13,
+      "retries": 0,
+      "training": 26,
+      "peak": "464897",
+      "collection": 207,
+      "stars": 0,
+      "gearLevel": 73.3
+    },
+    {
+      "seed": "immortal--7x07w0",
+      "path": "剑修",
+      "frontier": 260,
+      "playerRealm": 13,
+      "retries": 0,
+      "training": 26,
+      "peak": "997600",
+      "collection": 202,
+      "stars": 0,
+      "gearLevel": 73.2
+    },
+    {
+      "seed": "immortal--z1qi4f",
+      "path": "雷修",
+      "frontier": 260,
+      "playerRealm": 13,
+      "retries": 0,
+      "training": 26,
+      "peak": "462034",
+      "collection": 213,
+      "stars": 0,
+      "gearLevel": 73.2
+    },
+    {
+      "seed": "immortal-8un9ma",
+      "path": "五行",
+      "frontier": 260,
+      "playerRealm": 13,
+      "retries": 0,
+      "training": 26,
+      "peak": "1277959",
+      "collection": 226,
+      "stars": 0,
+      "gearLevel": 73.2
+    },
+    {
+      "seed": "immortal--ia30m5",
+      "path": "单牌爆发",
+      "frontier": 260,
+      "playerRealm": 13,
+      "retries": 0,
+      "training": 26,
+      "peak": "321809",
+      "collection": 215,
+      "stars": 0,
+      "gearLevel": 73.2
+    },
+    {
+      "seed": "immortal-pmar4k",
+      "path": "多牌共鸣",
+      "frontier": 260,
+      "playerRealm": 13,
+      "retries": 0,
+      "training": 26,
+      "peak": "963271",
+      "collection": 230,
+      "stars": 0,
+      "gearLevel": 73.3
+    },
+    {
+      "seed": "immortal--1ifj3v",
+      "path": "弃牌成长",
+      "frontier": 260,
+      "playerRealm": 13,
+      "retries": 0,
+      "training": 26,
+      "peak": "342167",
+      "collection": 217,
+      "stars": 0,
+      "gearLevel": 73.3
+    },
+    {
+      "seed": "immortal--sn5tca",
+      "path": "通用",
+      "frontier": 260,
+      "playerRealm": 13,
+      "retries": 0,
+      "training": 26,
+      "peak": "518293",
+      "collection": 208,
+      "stars": 0,
+      "gearLevel": 73.2
+    },
+    {
+      "seed": "immortal-f97yef",
+      "path": "剑修",
+      "frontier": 260,
+      "playerRealm": 13,
+      "retries": 0,
+      "training": 26,
+      "peak": "1385780",
+      "collection": 218,
+      "stars": 0,
+      "gearLevel": 73.3
+    },
+    {
+      "seed": "immortal--bvibu0",
+      "path": "雷修",
+      "frontier": 260,
+      "playerRealm": 13,
+      "retries": 0,
+      "training": 26,
+      "peak": "464019",
+      "collection": 214,
+      "stars": 0,
+      "gearLevel": 73.3
+    },
+    {
+      "seed": "immortal-w0vfwp",
+      "path": "五行",
+      "frontier": 260,
+      "playerRealm": 13,
+      "retries": 0,
+      "training": 26,
+      "peak": "1291404",
+      "collection": 231,
+      "stars": 0,
+      "gearLevel": 73.3
+    },
+    {
+      "seed": "immortal-4w55oa",
+      "path": "单牌爆发",
+      "frontier": 260,
+      "playerRealm": 13,
+      "retries": 0,
+      "training": 26,
+      "peak": "200552",
+      "collection": 209,
+      "stars": 0,
+      "gearLevel": 73.2
+    },
+    {
+      "seed": "immortal--m8l4k5",
+      "path": "多牌共鸣",
+      "frontier": 260,
+      "playerRealm": 13,
+      "retries": 0,
+      "training": 26,
+      "peak": "2039714",
+      "collection": 220,
+      "stars": 0,
+      "gearLevel": 73.2
+    },
+    {
+      "seed": "immortal-lnsn6k",
+      "path": "弃牌成长",
+      "frontier": 260,
+      "playerRealm": 13,
+      "retries": 0,
+      "training": 26,
+      "peak": "222026",
+      "collection": 225,
+      "stars": 0,
+      "gearLevel": 73.3
+    },
+    {
+      "seed": "immortal--5gxn1v",
+      "path": "通用",
+      "frontier": 260,
+      "playerRealm": 13,
+      "retries": 0,
+      "training": 26,
+      "peak": "477649",
+      "collection": 206,
+      "stars": 0,
+      "gearLevel": 73.3
+    },
+    {
+      "seed": "immortal--wlnxaa",
+      "path": "剑修",
+      "frontier": 260,
+      "playerRealm": 13,
+      "retries": 0,
+      "training": 26,
+      "peak": "725431",
+      "collection": 211,
+      "stars": 0,
+      "gearLevel": 73.2
+    },
+    {
+      "seed": "immortal-bapugf",
+      "path": "雷修",
+      "frontier": 260,
+      "playerRealm": 13,
+      "retries": 0,
+      "training": 26,
+      "peak": "672917",
+      "collection": 212,
+      "stars": 0,
+      "gearLevel": 73.3
+    },
+    {
+      "seed": "immortal--fu0fs0",
+      "path": "五行",
+      "frontier": 260,
+      "playerRealm": 13,
+      "retries": 0,
+      "training": 26,
+      "peak": "1285347",
+      "collection": 228,
+      "stars": 0,
+      "gearLevel": 73.3
+    },
+    {
+      "seed": "immortal-s2dbyp",
+      "path": "单牌爆发",
+      "frontier": 260,
+      "playerRealm": 13,
+      "retries": 0,
+      "training": 26,
+      "peak": "230920",
+      "collection": 208,
+      "stars": 0,
+      "gearLevel": 73.3
+    },
+    {
+      "seed": "immortal-xn1qa",
+      "path": "多牌共鸣",
+      "frontier": 260,
+      "playerRealm": 13,
+      "retries": 0,
+      "training": 26,
+      "peak": "1257507",
+      "collection": 214,
+      "stars": 0,
+      "gearLevel": 73.2
+    },
+    {
+      "seed": "immortal--q738i5",
+      "path": "弃牌成长",
+      "frontier": 260,
+      "playerRealm": 13,
+      "retries": 0,
+      "training": 26,
+      "peak": "251601",
+      "collection": 213,
+      "stars": 0,
+      "gearLevel": 73.3
+    },
+    {
+      "seed": "immortal-hpaj8k",
+      "path": "通用",
+      "frontier": 260,
+      "playerRealm": 13,
+      "retries": 0,
+      "training": 26,
+      "peak": "638828",
+      "collection": 206,
+      "stars": 0,
+      "gearLevel": 73.3
+    },
+    {
+      "seed": "immortal--9ffqzv",
+      "path": "剑修",
+      "frontier": 260,
+      "playerRealm": 13,
+      "retries": 0,
+      "training": 26,
+      "peak": "693575",
+      "collection": 198,
+      "stars": 2,
+      "gearLevel": 73.2
+    },
+    {
+      "seed": "immortal-ygy0qu",
+      "path": "雷修",
+      "frontier": 260,
+      "playerRealm": 13,
+      "retries": 0,
+      "training": 26,
+      "peak": "518230",
+      "collection": 213,
+      "stars": 0,
+      "gearLevel": 73.3
+    },
+    {
+      "seed": "immortal-7c7qif",
+      "path": "五行",
+      "frontier": 260,
+      "playerRealm": 13,
+      "retries": 0,
+      "training": 26,
+      "peak": "1330133",
+      "collection": 229,
+      "stars": 0,
+      "gearLevel": 73.3
+    },
+    {
+      "seed": "immortal--jsijq0",
+      "path": "单牌爆发",
+      "frontier": 260,
+      "playerRealm": 13,
+      "retries": 0,
+      "training": 26,
+      "peak": "231241",
+      "collection": 205,
+      "stars": 0,
+      "gearLevel": 73.3
+    },
+    {
+      "seed": "immortal-o3v80p",
+      "path": "多牌共鸣",
+      "frontier": 260,
+      "playerRealm": 13,
+      "retries": 0,
+      "training": 26,
+      "peak": "1335135",
+      "collection": 222,
+      "stars": 0,
+      "gearLevel": 73.3
+    },
+    {
+      "seed": "immortal--30v27q",
+      "path": "弃牌成长",
+      "frontier": 260,
+      "playerRealm": 13,
+      "retries": 0,
+      "training": 26,
+      "peak": "237033",
+      "collection": 224,
+      "stars": 0,
+      "gearLevel": 73.3
+    }
+  ]
+}

@@ -1005,6 +1005,11 @@
     "icon": "◎",
     "effects": [
       {
+        "op": "m",
+        "value": 8,
+        "upgrade": 2
+      },
+      {
         "op": "repeat",
         "value": 1,
         "when": {
@@ -3246,6 +3251,206 @@
           "kind": "gearResonance",
           "value": 2
         }
+      }
+    ]
+  },
+  {
+    "id": "path-of-stone",
+    "name": "磨石长经",
+    "slot": "主功法",
+    "element": "土",
+    "tags": [
+      "弃牌",
+      "五行"
+    ],
+    "icon": "▣",
+    "minRealm": 0,
+    "quality": 1,
+    "effects": [
+      {
+        "op": "p",
+        "value": 29,
+        "upgrade": 4
+      },
+      {
+        "op": "m",
+        "value": 92,
+        "upgrade": 6
+      },
+      {
+        "op": "insight",
+        "value": 2,
+        "upgrade": 0,
+        "when": {
+          "kind": "afterRedraw",
+          "value": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "heart-of-silence",
+    "name": "守一古诀",
+    "slot": "心法",
+    "element": "玄",
+    "tags": [
+      "单牌"
+    ],
+    "icon": "◈",
+    "minRealm": 1,
+    "quality": 1,
+    "effects": [
+      {
+        "op": "m",
+        "value": 24,
+        "upgrade": 5
+      },
+      {
+        "op": "insight",
+        "value": 2,
+        "upgrade": 0,
+        "when": {
+          "kind": "selected",
+          "value": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "resonant-jade",
+    "name": "万声璧",
+    "slot": "法宝",
+    "element": "雷",
+    "tags": [
+      "共鸣",
+      "雷修"
+    ],
+    "icon": "✦",
+    "minRealm": 2,
+    "quality": 2,
+    "effects": [
+      {
+        "op": "mPerRes",
+        "value": 10,
+        "upgrade": 2
+      },
+      {
+        "op": "insight",
+        "value": 3,
+        "upgrade": 0,
+        "when": {
+          "kind": "diverse",
+          "value": 3
+        }
+      }
+    ]
+  },
+  {
+    "id": "snow-marten",
+    "name": "踏雪貂符",
+    "slot": "辅助",
+    "element": "水",
+    "tags": [
+      "弃牌",
+      "五行"
+    ],
+    "icon": "❄",
+    "minRealm": 0,
+    "quality": 2,
+    "effects": [
+      {
+        "op": "repeat",
+        "value": 1,
+        "upgrade": 0,
+        "when": {
+          "kind": "afterRedraw",
+          "value": 1
+        }
+      },
+      {
+        "op": "draw",
+        "value": 1,
+        "upgrade": 0,
+        "when": {
+          "kind": "element",
+          "value": "木"
+        }
+      },
+      {
+        "op": "p",
+        "value": 16,
+        "upgrade": 4
+      }
+    ]
+  },
+  {
+    "id": "storm-crest",
+    "name": "雷冠纹",
+    "slot": "辅助",
+    "element": "雷",
+    "tags": [
+      "雷修",
+      "单牌"
+    ],
+    "icon": "✴",
+    "minRealm": 1,
+    "quality": 2,
+    "effects": [
+      {
+        "op": "echo",
+        "value": 29,
+        "upgrade": 2,
+        "when": {
+          "kind": "selected",
+          "value": 1
+        }
+      },
+      {
+        "op": "pierce",
+        "value": 15,
+        "upgrade": 2,
+        "when": {
+          "kind": "enemyWard",
+          "value": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "five-fold-leaf",
+    "name": "五色合叶",
+    "slot": "辅助",
+    "element": "木",
+    "tags": [
+      "五行",
+      "共鸣"
+    ],
+    "icon": "✤",
+    "minRealm": 2,
+    "quality": 2,
+    "effects": [
+      {
+        "op": "rForce",
+        "value": 132,
+        "upgrade": 2,
+        "when": {
+          "kind": "diverse",
+          "value": 3
+        }
+      },
+      {
+        "op": "repeat",
+        "value": 1,
+        "upgrade": 0,
+        "when": {
+          "kind": "gearResonance",
+          "value": 2
+        }
+      },
+      {
+        "op": "p",
+        "value": 10,
+        "upgrade": 3
       }
     ]
   }

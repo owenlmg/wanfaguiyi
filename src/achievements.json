@@ -1,0 +1,16 @@
+[
+  {"id":"road","name":"初踏仙途","metric":"clears","target":"1","text":"首次通过一关"},
+  {"id":"foundation","name":"筑基立命","metric":"realm","target":"1","text":"突破至筑基"},
+  {"id":"heavens","name":"叩开天门","metric":"realm","target":"9","text":"渡劫飞升"},
+  {"id":"second-heaven","name":"更上重天","metric":"realm","target":"10","text":"突破至仙界二重天"},
+  {"id":"thirty-cards","name":"百法入匣","metric":"discovery","target":"30","text":"收录三十种卡牌"},
+  {"id":"full-collection","name":"万法归藏","metric":"discovery","target":"116","text":"收录当前图鉴中的全部卡牌"},
+  {"id":"rare-trove","name":"珠玉满匣","metric":"rare","target":"10","text":"同时拥有十张玄品或仙品卡牌"},
+  {"id":"one-star","name":"引星入刃","metric":"stars","target":"1","text":"让任意卡牌升至一星"},
+  {"id":"four-stars","name":"四星曜灵","metric":"stars","target":"4","text":"让任意卡牌升至四星"},
+  {"id":"branch","name":"自成一脉","metric":"branches","target":"1","text":"选择首个培养分支"},
+  {"id":"variant","name":"异兽行踪","metric":"variant","target":"1","text":"首通稀有、精英或特殊敌人"},
+  {"id":"recovery","name":"折而复起","metric":"recovery","target":"1","text":"完成一次静心历练"},
+  {"id":"large-hit","name":"一击裂山","metric":"peak","target":"10000","text":"单次伤害达到一万"},
+  {"id":"immortal-hit","name":"力破九霄","metric":"peak","target":"1000000","text":"单次伤害达到一百万"}
+]

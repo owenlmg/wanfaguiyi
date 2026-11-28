@@ -1,0 +1,386 @@
+/* Bottom campaign navigation */
+.campaign-nav {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: 100%;
+  padding: 4px max(8px, calc((100% - 1050px) / 2)) max(4px, env(safe-area-inset-bottom));
+  background: #191210;
+  border-top: 1px solid #553729;
+}
+
+.campaign-nav button {
+  background: transparent;
+  border: 0;
+  color: #cab092;
+  padding: 5px 6px;
+  min-height: 32px;
+  font-size: 12px;
+}
+
+.campaign-nav button[aria-current] {
+  color: #ffdb9a;
+  background: #39221b;
+  border-radius: 4px;
+  box-shadow: 0 -2px 0 #a96545;
+}
+
+.campaign-nav i {
+  font-style: normal;
+  margin-right: 6px;
+  color: #d49a64;
+}
+
+.pending-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-left: 5px;
+  vertical-align: middle;
+  border-radius: 50%;
+  background: #ffc27d;
+  box-shadow: 0 0 6px #f8ad5c;
+}
+
+/* Campaign views */
+.campaign-page {
+  min-height: 0;
+}
+
+.campaign-view {
+  overflow: auto;
+  padding: 18px;
+  min-height: 0;
+  height: 100%;
+  overscroll-behavior: contain;
+}
+
+.campaign-view h1 {
+  font: 700 25px var(--serif);
+  color: #f5d0a2;
+  margin: 0 0 12px;
+}
+
+.campaign-view p {
+  color: #cebaa7;
+  font-size: 13px;
+}
+
+.cultivation-summary,
+.collection-toolbar,
+.collection-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  color: #d8bc9f;
+  font-size: 13px;
+}
+
+.cultivation-summary strong {
+  font-size: 19px;
+  color: #f5d0a2;
+}
+
+.cultivate-tabs {
+  margin-bottom: 10px;
+}
+
+.cultivate-tabs button[aria-pressed="true"],
+.chronicle-filters button[aria-pressed="true"] {
+  border-color: #d6aa72;
+  color: #f6d6ad;
+  background: #492d25;
+}
+
+.cultivation-section {
+  margin: 12px 0;
+  padding: 10px 12px;
+  border: 1px solid #624331;
+  border-radius: 5px;
+  background: #261a17;
+}
+
+.cultivation-section h2,
+.cultivation-section h3 {
+  font-family: var(--serif);
+  color: #eaca9f;
+  margin: 0 0 6px;
+}
+
+.cultivation-section progress {
+  accent-color: #c7854e;
+  width: 100%;
+  height: 6px;
+  margin-bottom: 8px;
+}
+
+.item-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.item-grid article {
+  padding: 9px;
+  background: #2b1c1b;
+  border: 1px solid #593d2f;
+  border-radius: 5px;
+}
+
+.item-grid small {
+  display: block;
+  color: #c5ab96;
+  font-size: 11px;
+  margin-top: 4px;
+}
+
+.item-grid .item-use {
+  margin-top: 7px;
+  min-height: 30px;
+  padding: 3px 9px;
+  font-size: 11px;
+}
+
+.realm-gains {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0;
+}
+
+.realm-gains span {
+  padding: 3px 8px;
+  border: 1px solid #805d45;
+  border-radius: 4px;
+  color: var(--stat-color, #ffdb9e);
+  background: #2b1b20;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.reward-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.reward-card {
+  padding: 10px;
+  background: #301e20;
+  border: 1px solid #644838;
+  border-radius: 4px;
+  text-align: center;
+}
+
+.reward-card:not(:disabled):hover,
+.reward-card.selected {
+  border-color: #e0af77;
+  background: #452926;
+}
+
+.reward-card > span,
+.reward-card strong,
+.reward-card small {
+  display: block;
+}
+
+.reward-card > span {
+  color: #edaa79;
+  font-size: 11px;
+}
+
+.reward-card strong {
+  font: 700 15px var(--serif);
+  margin: 4px 0;
+  color: #ffe2b4;
+}
+
+.reward-card small {
+  color: #cab6a4;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.branch-grid {
+  margin-top: 6px;
+}
+
+/* Quick training grid */
+.quick-training-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 6px;
+  margin: 8px 0 10px;
+}
+
+.quick-stage-btn {
+  display: grid;
+  gap: 2px;
+  text-align: left;
+  padding: 7px 9px;
+}
+
+.quick-stage-btn strong {
+  font-size: 12px;
+  color: #f4dbb6;
+}
+
+.quick-stage-btn small {
+  font-size: 10px;
+  color: #c3a488;
+}
+
+/* Collection & codex */
+.collection-toolbar {
+  margin: 10px 0;
+}
+
+.collection-toolbar input,
+.collection-toolbar select {
+  font-size: 12px;
+}
+
+.salvage-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0;
+  padding: 8px 10px;
+  border: 1px solid #7f573d;
+  border-radius: 5px;
+  background: #2f1f1b;
+  font-size: 12px;
+  color: #ebd0b1;
+}
+
+.salvage-bar b {
+  color: #ffd588;
+}
+
+.collection-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.collection-grid .game-card {
+  align-self: start;
+}
+
+.collection-card:hover {
+  filter: brightness(1.12);
+}
+
+.equipment-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(44%, 130px), 1fr));
+  align-items: start;
+  gap: 8px;
+}
+
+.equipment-choices .game-card {
+  max-width: 185px;
+}
+
+.reward-quality-label {
+  color: var(--quality-color, #d3b090);
+  font-weight: 700;
+}
+
+.quality-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.quality-stats span {
+  color: var(--quality-color, #d3b090);
+}
+
+.codex-item {
+  border-bottom: 1px solid #50382c;
+  padding: 7px 0;
+}
+
+.codex-item summary {
+  cursor: pointer;
+  color: #ead1b1;
+}
+
+/* Chronicle & achievements */
+.record-number {
+  display: block;
+  color: #ffc18d;
+  font: 700 clamp(26px, 6vw, 43px) Georgia, serif;
+  overflow-wrap: anywhere;
+}
+
+.achievement-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 6px;
+  margin-top: 7px;
+}
+
+.achievement-grid article {
+  padding: 7px;
+  border: 1px solid #644332;
+  border-radius: 4px;
+  color: #bfa38d;
+}
+
+.achievement-grid .unlocked {
+  border-color: #b58952;
+  background: #57402555;
+  color: #fbd7a4;
+}
+
+.achievement-grid small {
+  display: block;
+  margin-top: 2px;
+  font-size: 10px;
+}
+
+.chronicle-list {
+  list-style: none;
+  padding: 0;
+}
+
+.chronicle-list li {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  column-gap: 5px;
+  padding: 6px 0;
+  border-bottom: 1px solid #583a30;
+}
+
+.chronicle-list strong,
+.chronicle-list small {
+  overflow-wrap: anywhere;
+}
+
+.chronicle-list small {
+  grid-column: 2;
+  color: #c5ae9c;
+}
+
+.chronicle-kind {
+  color: #efbc91;
+  font-size: 11px;
+}
+
+@media (max-width: 610px) {
+  .campaign-view { padding: 12px; }
+  .campaign-view h1 { font-size: 21px; }
+  .campaign-nav button { font-size: 11px; }
+  .collection-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .reward-grid { grid-template-columns: minmax(0, 1fr); }
+  .achievement-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .chronicle-filters { gap: 4px; }
+  .chronicle-filters button { font-size: 11px; padding: 4px 6px; }
+}

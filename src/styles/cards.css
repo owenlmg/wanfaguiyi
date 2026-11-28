@@ -1,0 +1,1146 @@
+/* ============================================================================
+   Unified Card Visual System
+   Core Principle:
+     1. Quality Layer  -> Outer border, corner filigree, sheen, particles, grade text
+     2. Element Layer  -> Top-left totem icon + text ONLY (never border/background)
+     3. Artwork Layer  -> Neutral canvas, true original illustration colors (zero tint/filter)
+     4. Combat States  -> Motion, white outer glow, order badge, totem pulse, aura
+                          (NEVER overrides --q-border!)
+   ============================================================================ */
+
+/* --- Stat badges --- */
+.effect-badges {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+
+.effect-badge {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  padding: 1px 4px;
+  border: 1px solid color-mix(in srgb, var(--stat-color, #e8c195), transparent 48%);
+  border-radius: 3px;
+  background: rgba(15, 11, 16, 0.92);
+  color: var(--stat-color, #e8c195);
+  font: 700 11.5px/1.05 Georgia, serif;
+  letter-spacing: -.02em;
+}
+
+/* --- 1. Base Card Geometry & Quality Frame Layer --- */
+.game-card {
+  --card-pad: 7px;
+  position: relative;
+  isolation: isolate;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 2/3;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  background: #171316;
+  border: 1.5px solid var(--q-border, #b4bac4);
+  border-radius: 8px;
+  color: #f7ebda;
+  text-align: left;
+  box-shadow:
+    inset 0 0 0 1px rgba(10, 8, 12, 0.85),
+    0 4px 12px rgba(0, 0, 0, 0.52),
+    0 0 12px var(--q-glow, rgba(180, 186, 196, 0.16));
+  font-family: var(--serif);
+  transition: transform .18s cubic-bezier(.22, .78, .3, 1), box-shadow .18s ease;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Inner quality hairline */
+.game-card::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  z-index: 2;
+  border: 1px solid color-mix(in srgb, var(--q-border-inner, var(--q-border, #b4bac4)), transparent 42%);
+  border-radius: 5px;
+  pointer-events: none;
+}
+
+/* Progressive quality prestige (borders, double filigree, glow intensity) */
+.card-quality--common {
+  border-width: 1.5px;
+}
+
+.card-quality--fine {
+  border-width: 1.5px;
+}
+
+.card-quality--rare {
+  border-width: 2px;
+  box-shadow:
+    inset 0 0 0 1px rgba(12, 22, 36, 0.85),
+    0 4px 14px rgba(0, 0, 0, 0.58),
+    0 0 14px var(--q-glow);
+}
+
+.card-quality--earth,
+.card-quality--heaven {
+  border-width: 2px;
+  box-shadow:
+    inset 0 0 0 1px rgba(18, 12, 24, 0.88),
+    inset 0 0 12px color-mix(in srgb, var(--q-border), transparent 78%),
+    0 5px 16px rgba(0, 0, 0, 0.62),
+    0 0 16px var(--q-glow);
+}
+
+.card-quality--immortal,
+.card-quality--dao {
+  border-width: 2px;
+  box-shadow:
+    inset 0 0 0 1px rgba(24, 12, 8, 0.9),
+    inset 0 0 14px color-mix(in srgb, var(--q-border), transparent 72%),
+    0 5px 18px rgba(0, 0, 0, 0.66),
+    0 0 20px var(--q-glow);
+}
+
+.game-card--standard { --card-pad: 8px; }
+.game-card--large { --card-pad: 11px; }
+
+.game-card__surface {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  overflow: hidden;
+}
+
+/* High-quality corner filigree ornaments (玄品 / 地品 / 天品 / 仙品 / 道品) */
+.card-ornament {
+  position: absolute;
+  inset: 2px;
+  z-index: 3;
+  pointer-events: none;
+  border-radius: 5px;
+  background:
+    linear-gradient(var(--q-border), var(--q-border)) top left / 10px 2px no-repeat,
+    linear-gradient(var(--q-border), var(--q-border)) top left / 2px 10px no-repeat,
+    linear-gradient(var(--q-border), var(--q-border)) top right / 10px 2px no-repeat,
+    linear-gradient(var(--q-border), var(--q-border)) top right / 2px 10px no-repeat,
+    linear-gradient(var(--q-border), var(--q-border)) bottom left / 10px 2px no-repeat,
+    linear-gradient(var(--q-border), var(--q-border)) bottom left / 2px 10px no-repeat,
+    linear-gradient(var(--q-border), var(--q-border)) bottom right / 10px 2px no-repeat,
+    linear-gradient(var(--q-border), var(--q-border)) bottom right / 2px 10px no-repeat;
+  opacity: .92;
+}
+
+.card-quality--heaven .card-ornament,
+.card-quality--immortal .card-ornament,
+.card-quality--dao .card-ornament {
+  background:
+    linear-gradient(var(--q-border), var(--q-border)) top left / 14px 2.5px no-repeat,
+    linear-gradient(var(--q-border), var(--q-border)) top left / 2.5px 14px no-repeat,
+    linear-gradient(var(--q-border), var(--q-border)) top right / 14px 2.5px no-repeat,
+    linear-gradient(var(--q-border), var(--q-border)) top right / 2.5px 14px no-repeat,
+    linear-gradient(var(--q-border), var(--q-border)) bottom left / 14px 2.5px no-repeat,
+    linear-gradient(var(--q-border), var(--q-border)) bottom left / 2.5px 14px no-repeat,
+    linear-gradient(var(--q-border), var(--q-border)) bottom right / 14px 2.5px no-repeat,
+    linear-gradient(var(--q-border), var(--q-border)) bottom right / 2.5px 14px no-repeat,
+    radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--q-border), transparent 40%), transparent 56%);
+}
+
+/* Flowing diagonal luster sheen for high-quality cards */
+.card-sheen {
+  position: absolute;
+  inset: -40% -70%;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(112deg, transparent 42%, var(--q-sheen, rgba(255, 255, 255, .35)) 50%, transparent 58%);
+  animation: card-quality-sheen 4.8s ease-in-out infinite;
+  opacity: .65;
+}
+
+.card-quality--immortal .card-sheen,
+.card-quality--dao .card-sheen {
+  animation-duration: 3.2s;
+  opacity: .88;
+}
+
+@keyframes card-quality-sheen {
+  0%, 38% { transform: translateX(-52%); }
+  72%, 100% { transform: translateX(58%); }
+}
+
+/* Floating spirit particles for top-tier cards (天品 / 仙品 / 道品) */
+.card-particles {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.card-particles i {
+  position: absolute;
+  bottom: 14%;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--q-particle, #ffa354);
+  box-shadow: 0 0 7px 1px var(--q-particle, #ffa354);
+  opacity: 0;
+  animation: card-mote-rise 3.4s ease-in-out infinite;
+}
+
+.card-particles i:nth-child(1) { left: 16%; animation-delay: 0s; }
+.card-particles i:nth-child(2) { left: 36%; animation-delay: .8s; width: 2.5px; height: 2.5px; }
+.card-particles i:nth-child(3) { left: 58%; animation-delay: 1.5s; }
+.card-particles i:nth-child(4) { left: 76%; animation-delay: 2.2s; width: 2.5px; height: 2.5px; }
+.card-particles i:nth-child(5) { left: 86%; animation-delay: 2.9s; }
+
+@keyframes card-mote-rise {
+  0% { transform: translateY(8px) scale(.5); opacity: 0; }
+  22% { opacity: .9; }
+  75% { opacity: .65; }
+  100% { transform: translateY(-68px) scale(1.1); opacity: 0; }
+}
+
+/* --- 2. Artwork Layer: Neutral dark canvas, ZERO attribute tint/filter --- */
+.portrait-frame {
+  position: absolute;
+  inset: 3px;
+  overflow: hidden;
+  border-radius: 4px;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at 50% 38%, #262126, #181418 66%, #110e12);
+}
+
+/* Neutral bottom scrim strictly for text readability; upper artwork stays 100% true color */
+.portrait-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(0deg, rgba(13, 11, 14, 0.94) 0%, rgba(15, 12, 16, 0.72) 26%, rgba(16, 13, 17, 0.24) 44%, transparent 62%);
+}
+
+.portrait-frame img {
+  height: 100%;
+  width: 100%;
+  min-height: 0;
+  object-fit: cover;
+  object-position: 50% 35%;
+  filter: none;
+  pointer-events: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.portrait-placeholder {
+  position: absolute;
+  top: 28%;
+  left: 50%;
+  transform: translate(-50%, -10%);
+  width: 50%;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--q-border, #b4bac4), transparent 48%);
+  border-radius: 50%;
+  color: var(--q-text, #d8dde6);
+  font: 700 clamp(24px, 7vw, 52px)/1 var(--serif);
+  text-shadow: 0 0 12px var(--q-glow, rgba(255, 255, 255, .25));
+  box-shadow: inset 0 0 14px rgba(255, 255, 255, .08);
+}
+
+.game-card--large .portrait-placeholder {
+  font-size: clamp(33px, 8vw, 71px);
+}
+
+/* --- 3. Attribute Layer: Top-Left Totem + Text Badge ONLY --- */
+.game-card__ribbon {
+  position: absolute;
+  z-index: 4;
+  inset: var(--card-pad) var(--card-pad) auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 3px;
+}
+
+.el-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1.5px 5px 1.5px 3.5px;
+  background: var(--el-bg, rgba(24, 19, 28, 0.92));
+  border: 1px solid var(--el-border, #9a86a8);
+  border-radius: 4px;
+  color: var(--el-text, #efe0ff);
+  font: 700 10.5px/1.15 var(--serif);
+  white-space: nowrap;
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.65);
+  flex: none;
+}
+
+.el-badge__totem {
+  width: 11px;
+  height: 11px;
+  flex: none;
+  color: var(--el-color, #e0c8ff);
+  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--el-color, #e0c8ff), transparent 40%));
+}
+
+.el-badge__text {
+  line-height: 1;
+}
+
+.el-badge--compact {
+  padding: 1px 3.5px 1px 2.5px;
+  gap: 2px;
+  font-size: 9px;
+  border-radius: 3px;
+}
+
+.el-badge--compact .el-badge__totem {
+  width: 9.5px;
+  height: 9.5px;
+}
+
+/* Attribute totem pulse when resonance is active (replaces border color overwrite) */
+.el-badge--pulse {
+  animation: totem-pulse 1.35s ease-in-out infinite;
+}
+
+.el-badge--pulse .el-badge__totem {
+  animation: totem-icon-breathe 1.35s ease-in-out infinite;
+}
+
+@keyframes totem-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 1px var(--el-color, #fff), 0 0 8px var(--el-color, #fff);
+  }
+  50% {
+    box-shadow: 0 0 0 2.5px var(--el-color, #fff), 0 0 16px var(--el-color, #fff);
+  }
+}
+
+@keyframes totem-icon-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.2); }
+}
+
+.ribbon-neutral {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1.5px 5px;
+  background: rgba(24, 20, 24, 0.9);
+  border: 1px solid color-mix(in srgb, var(--q-border, #b4bac4), transparent 30%);
+  border-radius: 4px;
+  color: var(--q-text, #e0e4ec);
+  font: 700 10.5px/1.15 var(--serif);
+  white-space: nowrap;
+}
+
+.ribbon-neutral i {
+  font-style: normal;
+}
+
+.game-card .effect-badges {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+/* Matchup, alert, status & independent resonance beacon */
+.matchup-badge {
+  position: absolute;
+  z-index: 4;
+  top: 28px;
+  left: var(--card-pad);
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+  font: 700 9.5px/1 "Noto Sans SC", system-ui, sans-serif;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.65);
+}
+
+.matchup-badge--counter { background: linear-gradient(180deg, #1f6b42, #12452b); border: 1px solid #7ef2ad; color: #dcffe9; }
+.matchup-badge--assist { background: linear-gradient(180deg, #5d4616, #3b2a0c); border: 1px solid #f7cf6a; color: #fff0be; }
+.matchup-badge--resisted { background: linear-gradient(180deg, #6b2222, #421414); border: 1px solid #f08484; color: #ffd5d5; }
+.matchup-badge--thunder { background: linear-gradient(180deg, #4b2372, #2e1449); border: 1px solid #c78aff; color: #f0dfff; }
+.matchup-badge--wind { background: linear-gradient(180deg, #164f47, #0e342f); border: 1px solid #5ce0c3; color: #d0fff5; }
+.matchup-badge--xuan { background: linear-gradient(180deg, #4a2a59, #2b1836); border: 1px solid #d4b2eb; color: #f4e2ff; }
+
+.card-alert-badge {
+  position: absolute;
+  z-index: 4;
+  top: 28px;
+  left: var(--card-pad);
+  padding: 1px 5px;
+  border-radius: 3px;
+  border: 1px solid #ffcf7d;
+  background: rgba(124, 45, 35, 0.94);
+  color: #fff0c7;
+  font: 700 9px/1.3 "Noto Sans SC", system-ui, sans-serif;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+}
+
+.card-status-pill {
+  position: absolute;
+  z-index: 4;
+  top: 28px;
+  right: var(--card-pad);
+  padding: 1px 5px;
+  border-radius: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  background: rgba(20, 16, 22, 0.88);
+  color: #f3e4cf;
+  font: 600 9px/1.3 "Noto Sans SC", system-ui, sans-serif;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.55);
+}
+
+/* Independent resonance sigil (does NOT alter quality border) */
+.card-res-beacon {
+  position: absolute;
+  z-index: 4;
+  top: 28px;
+  right: var(--card-pad);
+  min-width: 18px;
+  height: 18px;
+  padding: 0 3px;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+  border: 1px solid var(--stat-r);
+  background: rgba(38, 18, 56, 0.94);
+  color: #f0d7ff;
+  font: 700 10px/1 var(--serif);
+  box-shadow: 0 0 10px rgba(192, 132, 252, 0.72);
+}
+
+/* Fixed-position in-card selection pill (✓ 1 / ✓ 2 / ✓ 3) */
+.card-select-pill {
+  position: absolute;
+  z-index: 5;
+  top: 25px;
+  right: var(--card-pad);
+  padding: 1.5px 6px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 248, 232, .9);
+  background: rgba(24, 18, 22, .94);
+  color: #fffaf0;
+  font: 800 10.5px/1.15 Georgia, system-ui, sans-serif;
+  white-space: nowrap;
+  box-shadow: 0 0 10px rgba(255, 246, 224, .58), 0 2px 6px rgba(0, 0, 0, .65);
+  pointer-events: none;
+  animation: score-pop .18s ease-out both;
+}
+
+/* Shift resonance beacon left of selection pill when both active on standard cards */
+.state-selected .card-res-beacon {
+  right: calc(var(--card-pad) + 38px);
+}
+
+/* Card bottom copy */
+.game-card__copy {
+  position: absolute;
+  z-index: 4;
+  inset: auto var(--card-pad) var(--card-pad);
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-shadow: 0 2px 3px rgba(10, 8, 12, 0.92);
+}
+
+.game-card__heading {
+  display: grid;
+  gap: 1px;
+}
+
+.game-card__title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  min-width: 0;
+}
+
+.game-card__title-row strong {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.game-card__copy strong {
+  font: 700 15px/1.15 var(--serif);
+  color: #fdf4e7;
+}
+
+.card-level-pill {
+  flex: none;
+  padding: 1px 4px;
+  border-radius: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(20, 17, 22, 0.9);
+  color: #f6ead4;
+  font: 700 9.5px/1.2 Georgia, "Noto Sans SC", serif;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-shadow: none;
+}
+
+.game-card__quality {
+  font: 700 10px/1.2 "Noto Sans SC", system-ui, sans-serif;
+  color: var(--q-text, #d8dde6);
+}
+
+.game-card__effect {
+  font: 400 11px/1.24 var(--serif);
+  color: #e4dad0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+
+.game-card__effect span[data-stat] {
+  color: var(--stat-color, #e4dad0);
+}
+
+/* Lit up when conditional effect is satisfied (text glow only, never changes quality border) */
+.game-card__effect .card-effect-on,
+.inspect-bar__desc .card-effect-on,
+.detail-condition-list .is-lit {
+  color: #fff6cc !important;
+  font-weight: 700;
+  text-shadow: 0 0 9px rgba(255, 226, 130, 0.82);
+  background: rgba(96, 68, 22, 0.45);
+  border-radius: 3px;
+  padding: 0 3px;
+}
+
+.card-effect-dim,
+.detail-condition-list .is-dim {
+  color: #b7aba0 !important;
+  opacity: .84;
+}
+
+.card-special-lit-tag {
+  flex: none;
+  padding: 0 4px;
+  border-radius: 3px;
+  border: 1px solid rgba(255, 232, 148, 0.72);
+  background: rgba(68, 44, 14, 0.9);
+  color: #fff3bd;
+  font: 700 8.5px/1.25 "Noto Sans SC", system-ui, sans-serif;
+  text-shadow: none;
+}
+
+.minimal-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px;
+  margin-top: 1px;
+}
+
+.minimal-meta-tags {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+}
+
+.minimal-micro-tag,
+.minimal-micro-res {
+  display: inline-grid;
+  place-items: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 3px;
+  border-radius: 3px;
+  font: 700 9px/1 "Noto Sans SC", system-ui, sans-serif;
+  text-shadow: none;
+}
+
+.minimal-micro-res {
+  border: 1px solid var(--stat-r);
+  background: rgba(38, 18, 56, 0.94);
+  color: #f0d7ff;
+}
+
+.game-card--minimal .portrait-frame::after {
+  background: linear-gradient(
+    0deg,
+    rgba(11, 9, 13, 0.96) 0%,
+    rgba(13, 10, 15, 0.84) 36%,
+    rgba(15, 12, 17, 0.34) 56%,
+    transparent 74%
+  );
+}
+
+.game-card--minimal .matchup-badge {
+  top: 25px;
+  min-width: 16px;
+  height: 16px;
+  font-size: 9px;
+}
+
+.game-card--minimal .card-res-beacon {
+  top: 25px;
+  left: var(--card-pad);
+  right: auto;
+  min-width: 16px;
+  height: 16px;
+  font-size: 9px;
+}
+
+.game-card--minimal .card-res-beacon.has-left-matchup {
+  left: calc(var(--card-pad) + 20px);
+}
+
+.game-card--minimal .game-card__ribbon {
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px;
+}
+
+.game-card--minimal .effect-badge {
+  font-size: 10px;
+  padding: 1px 3.5px;
+}
+
+.game-card--minimal .game-card__copy {
+  gap: 2px;
+}
+
+.game-card--minimal .game-card__copy strong {
+  font-size: clamp(12px, 3.2vw, 14px);
+  line-height: 1.15;
+}
+
+.game-card--minimal .card-level-pill {
+  font-size: 8.5px;
+  padding: 0.5px 3.5px;
+}
+
+.game-card--minimal .game-card__effect {
+  font-size: clamp(9.5px, 2.5vw, 11px);
+  line-height: 1.24;
+  color: #ebe0d4;
+  -webkit-line-clamp: 2;
+}
+
+@media (min-height: 780px) {
+  .game-card--minimal .game-card__effect {
+    -webkit-line-clamp: 3;
+  }
+}
+
+.game-card--standard .game-card__copy strong { font-size: 16px; }
+.game-card--large .game-card__copy strong { font-size: 21px; }
+.game-card--large .game-card__effect { font-size: 13px; }
+.game-card--large .game-card__quality,
+.game-card--standard .game-card__quality { font-size: 11px; }
+
+.game-card:disabled { opacity: .82; }
+.game-card:focus-visible { outline-offset: -3px; }
+
+/* --- 4. Combat State Layer (STRICTLY NEVER overrides border-color / --q-border!) --- */
+
+.game-card.is-pressing {
+  transform: scale(.965);
+}
+
+/* Selected state: soft warm-white outer glow ONLY; quality border stays 100% pure!
+   Hand cards lift smoothly via .hand-slot.is-selected (13px, zero scale) with external ✓ 1/2/3 top pill. */
+.game-card.state-selected,
+.game-card.game-card--selected {
+  transform: translateY(-4px) scale(1.02);
+  box-shadow:
+    inset 0 0 0 1px rgba(10, 8, 12, 0.85),
+    0 0 14px 2px rgba(255, 246, 224, 0.58),
+    0 10px 20px rgba(0, 0, 0, 0.62);
+}
+
+.hand-card.state-selected,
+.hand-card.game-card--selected {
+  transform: none;
+  box-shadow:
+    inset 0 0 0 1px rgba(10, 8, 12, 0.85),
+    0 0 14px 2px rgba(255, 248, 232, 0.62),
+    0 10px 20px rgba(0, 0, 0, 0.66);
+}
+
+/* Enemy ward counter: subtle outer halo, never overwrites quality border */
+.game-card.state-counter {
+  box-shadow:
+    inset 0 0 0 1px rgba(10, 8, 12, 0.85),
+    0 0 0 1.5px rgba(130, 232, 224, 0.7),
+    0 0 14px rgba(130, 232, 224, 0.4);
+}
+
+/* Settlement sequence highlight: luminous white-gold pulse halo + upward punch, quality border untouched */
+.game-card.state-scoring {
+  z-index: 8;
+  opacity: 1 !important;
+  animation: card-scoring-aura .22s ease-out infinite alternate !important;
+}
+
+.gear-card.state-scoring {
+  transform: translateY(-2px) scale(1.045);
+}
+
+@keyframes card-scoring-aura {
+  from {
+    filter: brightness(1.22);
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9), 0 0 16px rgba(255, 240, 188, 0.78);
+  }
+  to {
+    filter: brightness(1.48);
+    box-shadow: 0 0 0 3px rgba(255, 252, 232, 1), 0 0 26px rgba(255, 232, 160, 0.96);
+  }
+}
+
+/* Floating semantic gain popup during on-board strike resolution */
+.game-card__score {
+  display: block;
+  position: absolute;
+  z-index: 9;
+  left: 4px;
+  right: 4px;
+  top: 32%;
+  padding: 3px 5px;
+  border-radius: 5px;
+  background: rgba(14, 10, 16, 0.94);
+  border: 1.5px solid var(--stat-color, var(--stat-dmg));
+  text-align: center;
+  color: var(--stat-color, var(--stat-dmg));
+  font: 800 13.5px/1.15 Georgia, var(--serif);
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 10px color-mix(in srgb, var(--stat-color, var(--stat-dmg)), transparent 25%);
+  box-shadow:
+    0 0 14px color-mix(in srgb, var(--stat-color, var(--stat-dmg)), transparent 55%),
+    0 4px 12px rgba(0, 0, 0, 0.8);
+  pointer-events: none;
+  animation: card-score-float .28s cubic-bezier(.16, .84, .28, 1) both;
+}
+
+.gear-card .game-card__score {
+  top: 50%;
+  left: 3px;
+  right: 3px;
+  padding: 2px 3px;
+  font-size: 11.5px;
+  animation: gear-score-float .26s cubic-bezier(.16, .84, .28, 1) both;
+}
+
+.game-card__score[data-stat="ward"] {
+  --stat-color: #ff8e80;
+  background: rgba(54, 12, 16, 0.96);
+  border-color: #ef5350;
+}
+
+/* Negative Curse / Heart-Demon card visual identity */
+.game-card--curse {
+  border-color: #b83b46;
+  background: radial-gradient(ellipse at 50% 28%, #471422 0%, #240d15 62%, #14080d 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 110, 110, 0.25),
+    0 4px 14px rgba(140, 18, 28, 0.42);
+}
+
+.game-card--curse .portrait-frame {
+  background:
+    radial-gradient(circle at 50% 42%, rgba(220, 48, 62, 0.36), rgba(38, 10, 18, 0.92) 72%),
+    repeating-linear-gradient(135deg, rgba(255, 76, 86, 0.06) 0 6px, transparent 6px 14px);
+}
+
+.game-card--curse .portrait-placeholder {
+  color: #ff6b72;
+  border-color: rgba(255, 102, 110, 0.55);
+  background: radial-gradient(circle, rgba(132, 18, 28, 0.65), rgba(32, 8, 14, 0.92));
+  text-shadow: 0 0 14px rgba(255, 72, 72, 0.85);
+}
+
+.game-card--curse .effect-badge[data-negative="true"] {
+  border-color: rgba(244, 88, 92, 0.88);
+  background: rgba(74, 14, 20, 0.95);
+  color: #ffb8b2;
+}
+
+.game-card--curse.game-card--double-edged {
+  border-color: #d67a4e;
+  background: radial-gradient(ellipse at 50% 28%, #4b1d28 0%, #26121b 60%, #150a10 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 198, 128, 0.28),
+    0 4px 14px rgba(178, 62, 48, 0.42);
+}
+
+.game-card--curse.game-card--double-edged .portrait-placeholder {
+  color: #ffbd72;
+  border-color: rgba(255, 186, 108, 0.6);
+  background: radial-gradient(circle, rgba(140, 42, 28, 0.65), rgba(34, 12, 18, 0.92));
+  text-shadow: 0 0 14px rgba(255, 162, 72, 0.8);
+}
+
+.game-card--curse .game-card__copy strong {
+  color: #ffd6cc;
+}
+
+.game-card--curse .game-card__effect .card-effect-neg {
+  color: #ff9f96 !important;
+}
+
+.game-card--curse .game-card__effect .card-effect-on.card-effect-neg {
+  background: rgba(120, 20, 28, 0.56);
+  color: #ffd5cf !important;
+  text-shadow: 0 0 8px rgba(255, 86, 86, 0.65);
+}
+
+.card-curse-pill {
+  position: absolute;
+  z-index: 4;
+  top: 25px;
+  left: var(--card-pad);
+  padding: 1px 5px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 112, 112, 0.85);
+  background: linear-gradient(180deg, #8b1e28, #57111a);
+  color: #ffe2df;
+  font: 700 9.5px/1.25 "Noto Sans SC", system-ui, sans-serif;
+  box-shadow: 0 0 10px rgba(235, 62, 74, 0.65);
+  pointer-events: none;
+}
+
+.card-curse-pill.is-double-edged {
+  border-color: #f6b86a;
+  background: linear-gradient(135deg, #8b2824, #6b3818);
+  color: #ffefd2;
+  box-shadow: 0 0 10px rgba(246, 158, 72, 0.62);
+}
+
+@keyframes card-score-float {
+  0% { opacity: 0; transform: translateY(12px) scale(.82); }
+  45% { opacity: 1; transform: translateY(-6px) scale(1.12); }
+  100% { opacity: 1; transform: translateY(-2px) scale(1); }
+}
+
+@keyframes gear-score-float {
+  0% { opacity: 0; transform: translateY(-35%) scale(.82); }
+  48% { opacity: 1; transform: translateY(-56%) scale(1.1); }
+  100% { opacity: 1; transform: translateY(-50%) scale(1); }
+}
+
+/* --- 5. Fixed Equipment 3x2 Visual Card Layout (true artwork + zero overlap / clipping) --- */
+.gear-surface {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 3px 4px;
+}
+
+.gear-surface .portrait-frame {
+  position: absolute;
+  inset: 2px;
+  z-index: 0;
+  border-radius: 4px;
+}
+
+.gear-surface .portrait-frame::after {
+  background: linear-gradient(
+    180deg,
+    rgba(14, 11, 16, 0.62) 0%,
+    rgba(14, 11, 16, 0.14) 32%,
+    rgba(14, 11, 16, 0.22) 54%,
+    rgba(12, 10, 14, 0.92) 100%
+  );
+}
+
+.gear-surface .portrait-placeholder {
+  top: 48%;
+  transform: translate(-50%, -50%);
+  width: 44%;
+  font-size: 18px;
+}
+
+.gear-body {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2px;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.gear-row-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px;
+  min-width: 0;
+}
+
+.gear-row-top .effect-badges {
+  flex: none;
+  flex-wrap: nowrap;
+  gap: 2px;
+}
+
+.gear-row-top .effect-badge {
+  font-size: 9.5px;
+  padding: 0.5px 3px;
+}
+
+.gear-row-bot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 3px;
+  min-width: 0;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
+}
+
+.gear-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+
+.gear-title-wrap strong {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font: 700 11.5px/1.15 var(--serif);
+  color: #fdf2e2;
+}
+
+.gear-lit-dot {
+  flex: none;
+  color: #fff2a8;
+  font-size: 9px;
+  text-shadow: 0 0 6px rgba(255, 224, 120, 0.9);
+}
+
+.gear-lv {
+  flex: none;
+  color: var(--q-text, #e2e6ef);
+  font: 700 8.5px/1 Georgia, sans-serif;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Detail dialog metadata & structured condition list */
+.detail-meta-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  margin: 0 0 8px;
+  font-size: 12px;
+  color: #dac5b0;
+}
+
+.detail-tags {
+  color: #b49f8d;
+  font-size: 11px;
+}
+
+.detail-full-desc {
+  margin: 0 0 6px;
+  color: #f0dfd0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.detail-condition-list {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.detail-condition-list li {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 4px 6px;
+  border-radius: 4px;
+  background: rgba(20, 14, 18, 0.72);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.detail-cond-dot {
+  flex: none;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.detail-matchup-line {
+  margin: 0;
+}
+
+.matchup-inline {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.detail-res-on {
+  color: var(--stat-r);
+  font-weight: 700;
+}
+
+/* --- 6. Horizontal Full-Effect Card (Rewards / Equipment Swap / Purge) --- */
+.game-card--horizontal {
+  aspect-ratio: auto;
+  min-height: 122px;
+  padding: 10px;
+  --horizontal-art: 86px;
+}
+
+.game-card--horizontal .game-card__surface {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--horizontal-art) minmax(0, 1fr);
+  gap: 11px;
+  align-items: center;
+  min-height: inherit;
+  overflow: visible;
+}
+
+.game-card--horizontal .portrait-frame {
+  position: relative;
+  inset: auto;
+  aspect-ratio: 1;
+  border: 1px solid var(--q-border, #b4bac4);
+  box-shadow: 0 0 10px var(--q-glow, rgba(180, 186, 196, 0.25));
+}
+
+.game-card--horizontal .portrait-frame::after {
+  background: linear-gradient(180deg, rgba(16, 12, 18, 0.22), transparent 44%);
+}
+
+.game-card--horizontal .game-card__ribbon {
+  inset: calc(50% - var(--horizontal-art) / 2 + 4px) auto auto 4px;
+}
+
+.game-card--horizontal .game-card__copy {
+  position: static;
+  align-content: center;
+  gap: 4px;
+}
+
+.game-card--horizontal .game-card__copy strong {
+  font-size: 17px;
+  line-height: 1.15;
+}
+
+.game-card--horizontal .game-card__heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 7px;
+  row-gap: 1px;
+}
+
+.game-card--horizontal .game-card__title-row {
+  display: contents;
+}
+
+.game-card--horizontal .game-card__quality {
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.game-card--horizontal .effect-badges {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+}
+
+.game-card--horizontal .game-card__effect {
+  display: block;
+  overflow: visible;
+  -webkit-line-clamp: unset;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.horizontal-card-status {
+  justify-self: start;
+  padding: 2px 6px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 3px;
+  color: #fff6e0;
+  background: rgba(42, 32, 38, 0.9);
+  font: 600 10px/1.25 system-ui, sans-serif;
+}
+
+/* Detail portrait & zoom ghost */
+.detail-portrait {
+  width: min(72vw, 310px);
+  margin: 0 auto 12px;
+}
+
+.card-detail-backdrop .detail-portrait .portrait-frame img {
+  object-fit: contain;
+  object-position: center 25%;
+}
+
+.card-detail-backdrop .detail-portrait .game-card__effect {
+  -webkit-line-clamp: unset;
+}
+
+.equipment-popover .detail-portrait {
+  width: min(55vw, 28dvh, 190px);
+  cursor: zoom-out;
+}
+
+.detail-zoom-ghost {
+  position: fixed !important;
+  max-width: none !important;
+  margin: 0 !important;
+  z-index: 2;
+  pointer-events: none;
+}
+
+@media (max-width: 610px) {
+  .game-card--compact { --card-pad: 5px; }
+  .game-card--compact .game-card__copy strong { font-size: 13.5px; }
+  .game-card--compact .game-card__effect { font-size: 10px; }
+  .game-card--compact .game-card__quality { font-size: 9px; }
+  .el-badge { font-size: 9.5px; padding: 1px 4px 1px 3px; }
+  .el-badge__totem { width: 10px; height: 10px; }
+  .game-card .effect-badge { font-size: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-sheen,
+  .card-particles,
+  .el-badge--pulse,
+  .el-badge--pulse .el-badge__totem {
+    animation: none !important;
+  }
+  .card-particles {
+    display: none;
+  }
+}

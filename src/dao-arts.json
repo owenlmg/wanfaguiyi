@@ -1,0 +1,33 @@
+[
+  {
+    "id": "blade-surge",
+    "name": "太虚斩魄",
+    "tag": "爆发",
+    "summary": "本次出招倍率 ×1.35，破障 25%",
+    "cost": 100,
+    "effects": [
+      { "op": "x", "value": 135 },
+      { "op": "pierce", "value": 25 }
+    ]
+  },
+  {
+    "id": "harmony-burst",
+    "name": "万象归一",
+    "tag": "共鸣",
+    "summary": "已触发每项共鸣系数 +20 个百分点，追加 20% 基础伤害",
+    "cost": 100,
+    "effects": [
+      { "op": "resBoost", "value": 20 },
+      { "op": "echo", "value": 20 }
+    ]
+  },
+  {
+    "id": "cycle-shift",
+    "name": "返本归元",
+    "tag": "流转",
+    "summary": "立即补牌至上限、弃牌次数 +1、触发弃牌势且本场威力 +20",
+    "cost": 100,
+    "instant": true,
+    "effects": []
+  }
+]

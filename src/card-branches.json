@@ -1,0 +1,8 @@
+{
+  "levels":[10,25,45],
+  "choices":[
+    {"id":"iron","name":"凝锋","effects":[{"op":"p","value":12},{"op":"pierce","value":5}]},
+    {"id":"spark","name":"引灵","effects":[{"op":"m","value":22},{"op":"draw","value":1,"when":{"kind":"afterRedraw","value":1}}]},
+    {"id":"harmony","name":"合律","effects":[{"op":"mPerRes","value":8},{"op":"echo","value":6,"when":{"kind":"diverse","value":3}}]}
+  ]
+}

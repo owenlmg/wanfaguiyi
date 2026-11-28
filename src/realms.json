@@ -1,7 +1,6 @@
 [
   {
     "name": "炼气",
-    "scale": 100,
     "power": 0,
     "handBonus": 0,
     "redrawBonus": 0,
@@ -10,8 +9,7 @@
   },
   {
     "name": "筑基",
-    "scale": 103,
-    "power": 10,
+    "power": 25,
     "handBonus": 0,
     "redrawBonus": 0,
     "canStar": true,
@@ -19,8 +17,7 @@
   },
   {
     "name": "金丹",
-    "scale": 108,
-    "power": 22,
+    "power": 56,
     "handBonus": 1,
     "redrawBonus": 0,
     "canStar": true,
@@ -28,8 +25,7 @@
   },
   {
     "name": "元婴",
-    "scale": 114,
-    "power": 36,
+    "power": 93,
     "handBonus": 1,
     "redrawBonus": 1,
     "canStar": true,
@@ -37,8 +33,7 @@
   },
   {
     "name": "化神",
-    "scale": 120,
-    "power": 52,
+    "power": 136,
     "handBonus": 1,
     "redrawBonus": 1,
     "canStar": true,
@@ -46,8 +41,7 @@
   },
   {
     "name": "炼虚",
-    "scale": 127,
-    "power": 71,
+    "power": 185,
     "handBonus": 1,
     "redrawBonus": 1,
     "canStar": true,
@@ -55,8 +49,7 @@
   },
   {
     "name": "合体",
-    "scale": 135,
-    "power": 93,
+    "power": 240,
     "handBonus": 1,
     "redrawBonus": 1,
     "canStar": true,
@@ -64,8 +57,7 @@
   },
   {
     "name": "大乘",
-    "scale": 144,
-    "power": 118,
+    "power": 301,
     "handBonus": 1,
     "redrawBonus": 1,
     "canStar": true,
@@ -73,8 +65,7 @@
   },
   {
     "name": "渡劫",
-    "scale": 155,
-    "power": 146,
+    "power": 368,
     "handBonus": 1,
     "redrawBonus": 1,
     "canStar": true,
@@ -82,8 +73,7 @@
   },
   {
     "name": "仙界",
-    "scale": 165,
-    "power": 178,
+    "power": 441,
     "handBonus": 2,
     "redrawBonus": 1,
     "canStar": true,

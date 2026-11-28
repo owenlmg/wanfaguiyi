@@ -5,17 +5,8 @@ import {
 } from '../src/engine'
 import type { Reward, Run } from '../src/engine'
 
-export function combinations(hand: number[]): number[][] {
-  const choices: number[][] = [[]]
-  for (let i = 0; i < hand.length; i++) {
-    choices.push([hand[i]])
-    for (let j = i + 1; j < hand.length; j++) {
-      choices.push([hand[i], hand[j]])
-      for (let k = j + 1; k < hand.length; k++) choices.push([hand[i], hand[j], hand[k]])
-    }
-  }
-  return choices
-}
+import { combinations } from '../src/selection'
+export { combinations }
 
 const policies = [
   { id: 'general', name: '通用／即时最大伤害', tag: '' },

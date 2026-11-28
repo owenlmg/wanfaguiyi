@@ -1,0 +1,252 @@
+@font-face {
+  font-family: "Noto Sans SC";
+  src: url("/art/sans.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Noto Serif SC";
+  src: url("/art/serif.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 700 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Ma Shan Zheng";
+  src: url("/art/brush.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+:root {
+  font-family: "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+  color: #e9ded0;
+  background: #140f10;
+  color-scheme: dark;
+  font-synthesis: none;
+
+  --muted: #a89a8c;
+  --gold: #d8b982;
+  --line: #3d3029;
+  --red: #a93e30;
+  --serif: "Noto Serif SC", "Songti SC", SimSun, serif;
+  --brush: "Ma Shan Zheng", var(--serif);
+
+  /* ====== 1. 战斗数值语义色（独立层） ====== */
+  --stat-p: #4dabff;      /* 威力 P：蓝色 */
+  --stat-m: #ff6b6b;      /* 倍率 M：红色 */
+  --stat-r: #c084fc;      /* 共鸣 R：紫色 */
+  --stat-dmg: #fff4d2;    /* 最终伤害：金白色 */
+  --stat-dmg-glow: rgba(255, 224, 146, 0.56);
+}
+
+/* ====== 2. 品质视觉令牌（独立层：外边框、纹饰、流光、粒子、文字只由品质决定） ======
+   现有存档数值映射：0=凡品(common), 1=灵品(fine), 2=玄品(rare), 3=仙品(immortal)
+   完整七阶品质体系：凡品(灰白) / 灵品(绿) / 玄品(蓝) / 地品(紫) / 天品(金) / 仙品(橙) / 道品(赤红) */
+
+[data-quality="0"],
+[data-quality-tier="common"],
+.card-quality--common {
+  --q-border: #b4bac4;
+  --q-border-inner: #8e96a3;
+  --q-glow: rgba(180, 186, 196, 0.18);
+  --q-text: #d8dde6;
+  --q-sheen: rgba(235, 240, 248, 0.25);
+  --q-particle: #cfd5df;
+  --quality-color: var(--q-text);
+}
+
+[data-quality="1"],
+[data-quality-tier="fine"],
+.card-quality--fine {
+  --q-border: #3fc774;
+  --q-border-inner: #2b9454;
+  --q-glow: rgba(63, 199, 116, 0.28);
+  --q-text: #86efac;
+  --q-sheen: rgba(134, 239, 172, 0.34);
+  --q-particle: #6ee7a0;
+  --quality-color: var(--q-text);
+}
+
+[data-quality="2"],
+[data-quality-tier="rare"],
+.card-quality--rare {
+  --q-border: #48a8ff;
+  --q-border-inner: #2977cc;
+  --q-glow: rgba(72, 168, 255, 0.38);
+  --q-text: #93d2ff;
+  --q-sheen: rgba(147, 210, 255, 0.45);
+  --q-particle: #7cc4ff;
+  --quality-color: var(--q-text);
+}
+
+[data-quality="earth"],
+[data-quality-tier="earth"],
+.card-quality--earth {
+  --q-border: #b873ff;
+  --q-border-inner: #8441cc;
+  --q-glow: rgba(184, 115, 255, 0.44);
+  --q-text: #dfb8ff;
+  --q-sheen: rgba(223, 184, 255, 0.48);
+  --q-particle: #cfa0ff;
+  --quality-color: var(--q-text);
+}
+
+[data-quality="heaven"],
+[data-quality-tier="heaven"],
+.card-quality--heaven {
+  --q-border: #f4c44e;
+  --q-border-inner: #bf8b24;
+  --q-glow: rgba(244, 196, 78, 0.48);
+  --q-text: #ffe699;
+  --q-sheen: rgba(255, 235, 164, 0.56);
+  --q-particle: #ffd970;
+  --quality-color: var(--q-text);
+}
+
+[data-quality="3"],
+[data-quality-tier="immortal"],
+.card-quality--immortal {
+  --q-border: #fb8b36;
+  --q-border-inner: #c95c16;
+  --q-glow: rgba(251, 139, 54, 0.52);
+  --q-text: #ffc28a;
+  --q-sheen: rgba(255, 206, 148, 0.62);
+  --q-particle: #ffa354;
+  --quality-color: var(--q-text);
+}
+
+[data-quality="dao"],
+[data-quality-tier="dao"],
+.card-quality--dao {
+  --q-border: #ef4444;
+  --q-border-inner: #b81d24;
+  --q-glow: rgba(239, 68, 68, 0.58);
+  --q-text: #ffa4a4;
+  --q-sheen: rgba(255, 168, 168, 0.68);
+  --q-particle: #ff6b6b;
+  --quality-color: var(--q-text);
+}
+
+/* ====== 3. 属性标识令牌（独立层：仅作用于属性图腾标识、敌人印记与说明文字，严禁污染卡牌边框/背景） ====== */
+
+.el-badge[data-element],
+.enemy-element-seal[data-element],
+.el-inline[data-element] {
+  --el-color: #c8a2f0;
+  --el-bg: rgba(34, 22, 46, 0.9);
+  --el-border: #b384e6;
+  --el-text: #ecd8ff;
+}
+
+.el-badge[data-element="金"],
+.enemy-element-seal[data-element="金"],
+.el-inline[data-element="金"] {
+  --el-color: #f5d15b;
+  --el-bg: rgba(46, 36, 12, 0.92);
+  --el-border: #e8be42;
+  --el-text: #fff0b8;
+}
+
+.el-badge[data-element="木"],
+.enemy-element-seal[data-element="木"],
+.el-inline[data-element="木"] {
+  --el-color: #5ee07d;
+  --el-bg: rgba(15, 44, 24, 0.92);
+  --el-border: #48c968;
+  --el-text: #ccffd8;
+}
+
+.el-badge[data-element="水"],
+.enemy-element-seal[data-element="水"],
+.el-inline[data-element="水"] {
+  --el-color: #58c4f8;
+  --el-bg: rgba(14, 38, 56, 0.92);
+  --el-border: #44b1eb;
+  --el-text: #d0f0ff;
+}
+
+.el-badge[data-element="火"],
+.enemy-element-seal[data-element="火"],
+.el-inline[data-element="火"] {
+  --el-color: #ff6f4f;
+  --el-bg: rgba(58, 19, 14, 0.92);
+  --el-border: #f55f3d;
+  --el-text: #ffd8cf;
+}
+
+.el-badge[data-element="土"],
+.enemy-element-seal[data-element="土"],
+.el-inline[data-element="土"] {
+  --el-color: #de9e52;
+  --el-bg: rgba(50, 31, 14, 0.92);
+  --el-border: #cf8c3c;
+  --el-text: #ffe4bf;
+}
+
+.el-badge[data-element="雷"],
+.enemy-element-seal[data-element="雷"],
+.el-inline[data-element="雷"] {
+  --el-color: #c588ff;
+  --el-bg: rgba(40, 20, 62, 0.92);
+  --el-border: #b470fa;
+  --el-text: #edd6ff;
+}
+
+.el-badge[data-element="风"],
+.enemy-element-seal[data-element="风"],
+.el-inline[data-element="风"] {
+  --el-color: #54dec0;
+  --el-bg: rgba(14, 44, 40, 0.92);
+  --el-border: #3ecbb0;
+  --el-text: #cefff3;
+}
+
+.el-badge[data-element="玄"],
+.enemy-element-seal[data-element="玄"],
+.el-inline[data-element="玄"] {
+  --el-color: #d6b6f2;
+  --el-bg: rgba(34, 22, 48, 0.92);
+  --el-border: #be94e4;
+  --el-text: #f2e0ff;
+}
+
+/* ====== 4. 战斗数值属性映射 ====== */
+
+[data-stat="p"],
+[data-stat="pScale"],
+[data-effect="p"],
+[data-effect="pScale"],
+[data-effect="grow"],
+[data-effect="insight"] {
+  --stat-color: var(--stat-p);
+}
+
+[data-stat="m"],
+[data-stat="x"],
+[data-stat="mPerRes"],
+[data-effect="m"],
+[data-effect="x"],
+[data-effect="mPerRes"] {
+  --stat-color: var(--stat-m);
+}
+
+[data-stat="r"],
+[data-stat="rForce"],
+[data-stat="resBoost"],
+[data-effect="rForce"],
+[data-effect="resBoost"] {
+  --stat-color: var(--stat-r);
+}
+
+[data-stat="damage"] {
+  --stat-color: var(--stat-dmg);
+}
+
+[data-effect="pierce"],
+[data-stat="pierce"] {
+  --stat-color: #93d9f5;
+}
