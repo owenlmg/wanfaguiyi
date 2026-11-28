@@ -22,28 +22,29 @@ test('gear and auxiliary resonance are independent from enemy reduction while ex
   run.stage = 1
   run.selected = []
   const result = calculate(run)
-  assert.equal(result.rawR, '1.1448')
-  assert.equal(result.gearR, '1.1448')
+  assert.equal(result.rawR, '1.08')
+  assert.equal(result.gearR, '1.08')
   assert.equal(result.auxiliaryR, '1.00')
   assert.equal(result.cut, 20)
-  assert.equal(result.r, '0.9158')
-  assert.equal(formatMultiplier(result.rawR), '1.14')
+  assert.equal(result.r, '0.864')
+  assert.equal(formatMultiplier(result.rawR), '1.08')
   assert.equal(formatMultiplier('9007199254740993123.995'), '9007199254740993124.00')
 })
 
-test('V7 save format strictly validates imports, duplicate relics, rng=0, and rejects obsolete versions', () => {
-  const current = createPlayer('v7-validation')
+test('V8 save format strictly validates imports, treasure slot gating, rng=0, and rejects obsolete versions', () => {
+  const current = createPlayer('v8-validation')
+  assert.equal(current.version, 8)
   assert.deepEqual(decodeSave(JSON.parse(encodeSave(current))), current)
   assert.throws(() => decodeSave({ ...current, deck: [111] }))
   assert.throws(() => decodeSave({ ...current, power: '1e3' }))
   assert.throws(() => decodeSave({ ...current, version: 6 }))
   assert.throws(() => decodeSave({ ...current, daoArt: 'unknown-art' }))
 
-  // Reject duplicate relic card id across both relic slots
-  const dupRelic = structuredClone(current)
-  const cloneSeal = awardCard(dupRelic, 'seal')
-  dupRelic.gear[5] = cloneSeal.uid
-  assert.throws(() => decodeSave(dupRelic))
+  // Reject equipping a treasure when current manual does not unlock treasure slot
+  const illegalTreasure = structuredClone(current)
+  const seal = awardCard(illegalTreasure, 'seal')
+  illegalTreasure.treasure = seal.uid
+  assert.throws(() => decodeSave(illegalTreasure))
 
   // Reject battle snapshot with rng === 0
   const inBattle = createPlayer('rng-zero')
@@ -66,15 +67,15 @@ test('preparation preview is read-only and follows the persisted loadout into ba
   assert.deepEqual(player, snapshot)
   const uid = player.nextUid++
   player.collection.push({ uid, id: 'river-sword', level: 4, xp: 0, stars: 0, quality: 3 })
-  assert.equal(equipCard(player, 4, player.gear[5]), false)
-  assert.equal(equipCard(player, 2, uid), true)
+  assert.equal(equipCard(player, 3, player.gear[0]), false)
+  assert.equal(equipCard(player, 1, uid), true)
   const updated = previewLoadout(player, enemy)
   assert.notEqual(updated.damage, original.damage)
   const restored = decodeSave(JSON.parse(encodeSave(player)))
-  assert.equal(restored.gear[2], uid)
+  assert.equal(restored.gear[1], uid)
   assert.equal(beginBattle(restored), true)
   assert.equal(calculate(restored.battle!.run).damage, updated.damage)
-  assert.equal(equipCard(restored, 2, snapshot.gear[2]), false)
+  assert.equal(equipCard(restored, 1, snapshot.gear[1]), false)
 })
 
 test('new materials drop in the appropriate realms, scale with quality, persist and require explicit use', () => {

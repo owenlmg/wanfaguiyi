@@ -1,13 +1,19 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import type { ComputedRef, Ref } from 'vue'
-import { calculate, daoArtById, redraw, toggle, toggleDaoArt } from '../engine'
+import { calculate, canRedraw, canStrike, daoArtById, effectiveTurnLimits, playSlotCostFor, redraw, rulesForRun, selectedSlotCount, toggle, toggleDaoArt, validateStrike } from '../engine'
 import type { Encounter, Result, Run, ScoreStep } from '../engine'
-import { beginBattle, beginRecovery, beginTrial, strikePlayer } from '../campaign'
+import { beginBattle, beginTrial, strikePlayer } from '../campaign'
 import type { Player, VictorySummary } from '../campaign'
 import { formatMultiplier, formatScoreGain } from '../combat-ui'
 import { audioManager, playSettlementSound, playSound, stopSettlementSounds } from '../sound'
 
-export type BoardSnapshot = Pick<Run, 'hand' | 'selected' | 'damage' | 'draw' | 'discard' | 'banished' | 'shuffles'>
+export type BoardSnapshot = Pick<
+  Run,
+  'hand' | 'selected' | 'damage' | 'draw' | 'discard' | 'banished' | 'shuffles' |
+  'activeBacklashes' | 'curseStacks' | 'banishedCursesCount' | 'lastCurseNotice' |
+  'cardStatuses' | 'corruptionBudget' | 'corruptionsApplied' | 'corruptionShields' |
+  'lastCorruptedUids' | 'lastCorruptionNotice' | 'activeBoons'
+>
 
 export type SettlementCategory = 'gear' | 'aux' | 'element' | 'resonance' | 'ward' | 'special' | 'dao'
 
@@ -63,7 +69,8 @@ export function shortNumber(value: string | undefined) {
 
 function classifyStep(step: ScoreStep): { category: SettlementCategory; categoryLabel: string } {
   if (step.cue === 'ward') {
-    if (step.label.startsWith('劫煞')) return { category: 'ward', categoryLabel: '劫煞负效' }
+    if (step.label.startsWith('反噬') || step.label.includes('跨轮反噬') || step.label.includes('反噬')) return { category: 'ward', categoryLabel: '反噬代价' }
+    if (step.label.startsWith('滞手') || step.label.startsWith('劫煞')) return { category: 'ward', categoryLabel: '滞手负效' }
     return step.label.includes('五行')
       ? { category: 'element', categoryLabel: '五行受克' }
       : { category: 'ward', categoryLabel: '敌方护体' }
@@ -196,6 +203,8 @@ export function useBattleController(options: {
   const { player, run, board, enemy, tab, battleTable } = options
 
   const beforeStrike = ref<BoardSnapshot | null>(null)
+  const hpDeducted = ref(false)
+  const standaloneDamageVisible = ref(false)
   const settlement = ref<SettlementState | null>(null)
   const effectVisible = ref(false)
   const effectKey = ref(0)
@@ -204,6 +213,16 @@ export function useBattleController(options: {
   const ceremony = ref<VictorySummary | null>(null)
   const victoryPending = ref(false)
   const bossIntro = ref(false)
+  const opening = ref<'waiting' | 'deal' | null>(null)
+  const openingDeal = ref<number | null>(null)
+  const isOpeningHand = computed(() => openingDeal.value === deal.value)
+  const openingDealt = ref(new Set<number>())
+  const openingHits = ref(new Set<number>())
+  const openingFlyingUid = ref<number | null>(null)
+  const openingBoltUid = ref<number | null>(null)
+  const openingCardMs = 265
+  const concealOpeningCorruption = computed(() =>
+    (run.value?.lastCorruptedUids ?? []).some(isOpeningCorruptionHidden))
   const hitDuration = ref(0)
   const scoreIndex = ref(0)
   const daoBurst = ref<{ name: string; tag: string; key: number } | null>(null)
@@ -226,6 +245,7 @@ export function useBattleController(options: {
     killed: boolean
     lost: boolean
     intensity: 'normal' | 'heavy' | 'overwhelming'
+    impactPlayed: boolean
     completed: boolean
   }
 
@@ -234,6 +254,7 @@ export function useBattleController(options: {
   let scoreTimer: ReturnType<typeof setTimeout> | undefined
   let killTimer: ReturnType<typeof setTimeout> | undefined
   let daoBurstTimer: ReturnType<typeof setTimeout> | undefined
+  let openingTimer: ReturnType<typeof setTimeout> | undefined
   let daoBurstKey = 0
 
   const phase = computed(() => beforeStrike.value ? 'battle' : run.value?.phase ?? 'start')
@@ -256,18 +277,86 @@ export function useBattleController(options: {
 
   // If user switches tab away from battle during settlement, complete visual lock cleanly without losing committed state.
   watch(tab, nextTab => {
+    if (nextTab !== 'battle') finishOpening()
     if (nextTab !== 'battle' && activeStrike && !activeStrike.completed) {
       finishSettlement(true)
     }
   })
 
-  // Play a dedicated ready chime when Qi crosses from <cost to >=cost.
+  // Play a dedicated ready chime when Qi crosses from <cost to >=cost (respecting BattleRules).
   watch(() => run.value?.qi ?? 0, (nextQi, prevQi) => {
-    const cost = run.value?.daoArt ? daoArtById[run.value.daoArt].cost : 100
-    if (run.value?.phase === 'battle' && prevQi !== undefined && prevQi < cost && nextQi >= cost) {
+    if (!run.value || run.value.phase !== 'battle') return
+    const rules = rulesForRun(run.value)
+    if (!rules.allowSkill) return
+    const cost = rules.skillEnergyMax
+    if (prevQi !== undefined && prevQi < cost && nextQi >= cost) {
       playSound('dao-ready')
     }
   })
+
+  // Subtle audio cue when enemy applies fresh corruption status(es) to hand cards.
+  watch(() => (run.value?.lastCorruptedUids ?? []).join(','), (nextKey, prevKey) => {
+    if (!run.value || run.value.phase !== 'battle') return
+    if (!opening.value && nextKey && nextKey !== prevKey) {
+      playSound('ward')
+    }
+  })
+
+  function finishOpening() {
+    clearTimeout(openingTimer)
+    opening.value = null
+    openingDealt.value.clear()
+    openingHits.value.clear()
+    openingFlyingUid.value = null
+    openingBoltUid.value = null
+  }
+
+  function isOpeningCorruptionHidden(uid: number) {
+    return opening.value !== null && !openingHits.value.has(uid)
+  }
+
+  function showOpeningImpact(uid: number) {
+    if (openingBoltUid.value !== uid || openingHits.value.has(uid)) return
+    openingHits.value.add(uid)
+    playSound('ward')
+  }
+
+  function startOpeningDeal() {
+    if (opening.value !== 'waiting' || !run.value) return
+    const order = [...run.value.hand]
+    const corrupted = new Set(run.value.lastCorruptedUids ?? [])
+    const launchMs = 90
+    opening.value = 'deal'
+    playSound('draw')
+
+    function dealNext(index: number) {
+      if (index >= order.length) {
+        finishOpening()
+        return
+      }
+      const uid = order[index]
+      openingBoltUid.value = null
+      openingFlyingUid.value = uid
+      openingDealt.value.add(uid)
+      if (!corrupted.has(uid)) {
+        openingTimer = setTimeout(() => dealNext(index + 1), openingCardMs)
+        return
+      }
+      openingTimer = setTimeout(() => {
+        openingBoltUid.value = uid
+        openingTimer = setTimeout(() => {
+          showOpeningImpact(uid)
+          dealNext(index + 1)
+        }, openingCardMs - launchMs)
+      }, launchMs)
+    }
+    dealNext(0)
+  }
+
+  function finishBossIntro() {
+    bossIntro.value = false
+    startOpeningDeal()
+  }
 
   function triggerDaoBurst(name: string, tag: string) {
     clearTimeout(daoBurstTimer)
@@ -277,6 +366,7 @@ export function useBattleController(options: {
   }
 
   function clearAnimations() {
+    finishOpening()
     clearTimeout(scoreTimer)
     clearTimeout(effectTimer)
     clearTimeout(killTimer)
@@ -284,6 +374,8 @@ export function useBattleController(options: {
     stopSettlementSounds()
     activeStrike = null
     beforeStrike.value = null
+    hpDeducted.value = false
+    standaloneDamageVisible.value = false
     settlement.value = null
     ceremony.value = null
     victoryPending.value = false
@@ -295,6 +387,7 @@ export function useBattleController(options: {
   onBeforeUnmount(clearAnimations)
 
   function entered() {
+    finishOpening()
     clearTimeout(effectTimer)
     clearTimeout(scoreTimer)
     clearTimeout(killTimer)
@@ -302,6 +395,8 @@ export function useBattleController(options: {
     stopSettlementSounds()
     activeStrike = null
     beforeStrike.value = null
+    hpDeducted.value = false
+    standaloneDamageVisible.value = false
     settlement.value = null
     effectVisible.value = false
     daoBurst.value = null
@@ -310,6 +405,12 @@ export function useBattleController(options: {
     tab.value = 'battle'
     bossIntro.value = enemy.value.boss
     if (!bossIntro.value) playSound('start')
+    const reduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (!audioManager.settings.fast && !reduced) {
+      openingDeal.value = deal.value
+      opening.value = 'waiting'
+      if (!bossIntro.value) startOpeningDeal()
+    }
   }
 
   function enter(stage?: number) {
@@ -318,19 +419,19 @@ export function useBattleController(options: {
     return true
   }
 
-  function recovery() {
-    if (player.value && beginRecovery(player.value)) entered()
-  }
-
   function trial() {
     if (player.value && beginTrial(player.value)) entered()
   }
 
+  const turnLimits = computed(() => run.value ? effectiveTurnLimits(run.value) : null)
+  const strikeValidation = computed(() => run.value ? validateStrike(run.value) : { ok: false, qiCost: 0, redrawCost: 0, extraAttackCost: 0 })
+
   function chooseCard(uid: number): 'selected' | 'deselected' | 'limit' | 'ignored' {
-    if (!run.value || beforeStrike.value || settlement.value) return 'ignored'
+    if (!run.value || opening.value || beforeStrike.value || settlement.value) return 'ignored'
     effectVisible.value = false
+    const limits = effectiveTurnLimits(run.value)
     const wasSelected = run.value.selected.includes(uid)
-    if (!wasSelected && run.value.selected.length >= 3) {
+    if (!wasSelected && selectedSlotCount(run.value) + playSlotCostFor(run.value, uid) > limits.maxPlayCards) {
       playSound('inspect')
       return 'limit'
     }
@@ -347,14 +448,16 @@ export function useBattleController(options: {
   }
 
   function replaceCards() {
-    if (!run.value || beforeStrike.value || settlement.value || !run.value.redraws || !run.value.selected.length) return
+    if (!run.value || opening.value || beforeStrike.value || settlement.value || !canRedraw(run.value)) return
     effectVisible.value = false
     redraw(run.value)
     playSound('draw')
   }
 
   function activateDaoArt() {
-    if (!run.value || beforeStrike.value || settlement.value || !run.value.daoArt) return
+    if (!run.value || opening.value || beforeStrike.value || settlement.value || !run.value.daoArt) return
+    const rules = rulesForRun(run.value)
+    if (!rules.allowSkill) return
     const art = daoArtById[run.value.daoArt]
     const wasArmed = Boolean(run.value.daoArtArmed)
     if (!toggleDaoArt(run.value)) return
@@ -365,6 +468,31 @@ export function useBattleController(options: {
       playSound('dao')
       triggerDaoBurst(art.name, art.tag)
     }
+  }
+
+  function triggerEnemyImpact(pending: PendingStrike, showFloatingNumber: boolean) {
+    const reducedMotion = audioManager.settings.fast || (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+    hpDeducted.value = true
+    pending.impactPlayed = true
+    effectKey.value++
+    effectVisible.value = true
+    standaloneDamageVisible.value = showFloatingNumber
+    playSound(pending.intensity === 'normal' ? 'impact' : pending.intensity === 'heavy' ? 'surge' : 'cataclysm')
+    if (pending.killed) {
+      killTimer = setTimeout(() => playSound('kill'), reducedMotion ? 60 : 140)
+    }
+    hitDuration.value = reducedMotion
+      ? (pending.killed ? 720 : 620)
+      : (pending.killed ? 1250 : hitPresentation[pending.intensity].duration)
+    clearTimeout(effectTimer)
+    effectTimer = setTimeout(() => {
+      effectVisible.value = false
+      standaloneDamageVisible.value = false
+      if (showFloatingNumber) {
+        if (pending.summary) ceremony.value = pending.summary
+        victoryPending.value = false
+      }
+    }, hitDuration.value)
   }
 
   // Single idempotent completion funnel shared by full playback, fast playback, off mode, skip, and close.
@@ -379,36 +507,39 @@ export function useBattleController(options: {
 
     settlement.value = null
     beforeStrike.value = null
+    hpDeducted.value = false
     score.value.sources = []
     deal.value++
 
     if (silent) {
       effectVisible.value = false
+      standaloneDamageVisible.value = false
       victoryPending.value = false
       if (pending.summary) ceremony.value = pending.summary
       return
     }
 
-    const reducedMotion = audioManager.settings.fast || (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-    effectKey.value++
-    effectVisible.value = true
-    playSound(pending.intensity === 'normal' ? 'impact' : pending.intensity === 'heavy' ? 'surge' : 'cataclysm')
-    if (pending.killed) {
-      killTimer = setTimeout(() => playSound('kill'), reducedMotion ? 60 : 140)
+    // In full/fast mode, HP deduction & enemy hit VFX ALREADY played when score calculation finished!
+    // Do NOT show a duplicate standalone damage number after the popup closes.
+    if (pending.impactPlayed) {
+      standaloneDamageVisible.value = false
+      if (pending.lost) playSound('loss')
+      if (pending.summary) {
+        victoryPending.value = true
+        clearTimeout(effectTimer)
+        effectTimer = setTimeout(() => {
+          effectVisible.value = false
+          ceremony.value = pending.summary
+          victoryPending.value = false
+        }, 180)
+      }
+      return
     }
+
+    // Mode 'off' (no settlement popup was shown): directly apply hit VFX + brief standalone readout.
     if (pending.lost) playSound('loss')
-
     victoryPending.value = Boolean(pending.summary)
-    hitDuration.value = reducedMotion
-      ? (pending.killed ? 720 : 620)
-      : (pending.killed ? 1250 : hitPresentation[pending.intensity].duration)
-
-    clearTimeout(effectTimer)
-    effectTimer = setTimeout(() => {
-      effectVisible.value = false
-      if (pending.summary) ceremony.value = pending.summary
-      victoryPending.value = false
-    }, hitDuration.value)
+    triggerEnemyImpact(pending, true)
   }
 
   function enterHoldPhase(holdMs: number) {
@@ -424,7 +555,12 @@ export function useBattleController(options: {
     modal.activeIndex = modal.entries.length - 1
     modal.finalRevealed = true
     score.value.sources = []
-    playSound(modal.hitIntensity === 'overwhelming' ? 'cataclysm' : modal.hitIntensity === 'heavy' ? 'surge' : 'impact')
+    // Score calculation is done: immediately deduct enemy HP and fire impact VFX on the enemy banner!
+    if (activeStrike && !activeStrike.impactPlayed) {
+      triggerEnemyImpact(activeStrike, false)
+    } else {
+      playSound(modal.hitIntensity === 'overwhelming' ? 'cataclysm' : modal.hitIntensity === 'heavy' ? 'surge' : 'impact')
+    }
     if (modal.isNewRecord) playSound('rare')
     scoreTimer = setTimeout(() => finishSettlement(false), holdMs)
   }
@@ -440,17 +576,22 @@ export function useBattleController(options: {
   function closeSettlement() {
     clearTimeout(scoreTimer)
     stopSettlementSounds()
+    if (activeStrike && !activeStrike.impactPlayed) {
+      triggerEnemyImpact(activeStrike, false)
+    }
     finishSettlement(false)
   }
 
   function strike() {
     const state = run.value
-    if (!player.value || !state || ceremony.value || bossIntro.value || beforeStrike.value || settlement.value || state.phase !== 'battle') return
+    if (!player.value || !state || opening.value || ceremony.value || bossIntro.value || beforeStrike.value || settlement.value || !canStrike(state)) return
     const releasingDao = Boolean(state.daoArtArmed && state.daoArt)
     const art = state.daoArt ? daoArtById[state.daoArt] : undefined
     const targetBefore = enemy.value.target
     const previousPeak = BigInt(player.value.peak || '0')
 
+    hpDeducted.value = false
+    standaloneDamageVisible.value = false
     beforeStrike.value = {
       hand: [...state.hand],
       selected: [...state.selected],
@@ -458,7 +599,18 @@ export function useBattleController(options: {
       draw: [...state.draw],
       discard: [...state.discard],
       banished: [...(state.banished ?? [])],
-      shuffles: state.shuffles
+      shuffles: state.shuffles,
+      activeBacklashes: state.activeBacklashes ? state.activeBacklashes.map(b => ({ ...b })) : [],
+      curseStacks: state.curseStacks ? { ...state.curseStacks } : {},
+      banishedCursesCount: state.banishedCursesCount ?? 0,
+      lastCurseNotice: state.lastCurseNotice,
+      cardStatuses: state.cardStatuses ? Object.fromEntries(Object.entries(state.cardStatuses).map(([k, v]) => [k, { ...v }])) : {},
+      corruptionBudget: state.corruptionBudget,
+      corruptionsApplied: state.corruptionsApplied,
+      corruptionShields: state.corruptionShields,
+      lastCorruptedUids: [...(state.lastCorruptedUids ?? [])],
+      lastCorruptionNotice: state.lastCorruptionNotice,
+      activeBoons: state.activeBoons ? state.activeBoons.map(b => ({ ...b })) : []
     }
 
     const baseMultiplier = 100n + BigInt(state.expedition?.bonusM ?? '0')
@@ -501,6 +653,7 @@ export function useBattleController(options: {
       killed,
       lost,
       intensity,
+      impactPlayed: false,
       completed: false
     }
 
@@ -706,6 +859,8 @@ export function useBattleController(options: {
 
   return {
     beforeStrike,
+    hpDeducted,
+    standaloneDamageVisible,
     settlement,
     effectVisible,
     effectKey,
@@ -714,6 +869,16 @@ export function useBattleController(options: {
     ceremony,
     victoryPending,
     bossIntro,
+    opening,
+    isOpeningHand,
+    openingDealt,
+    openingFlyingUid,
+    openingBoltUid,
+    openingCardMs,
+    isOpeningCorruptionHidden,
+    showOpeningImpact,
+    concealOpeningCorruption,
+    finishBossIntro,
     hitDuration,
     hitIntensity,
     scoreIndex,
@@ -723,12 +888,13 @@ export function useBattleController(options: {
     visibleBoard,
     preview,
     result,
+    turnLimits,
+    strikeValidation,
     hand,
     handPages,
     shownHand,
     clearAnimations,
     enter,
-    recovery,
     trial,
     chooseCard,
     replaceCards,

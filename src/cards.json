@@ -8,39 +8,41 @@
     "effects": [
       {
         "op": "p",
-        "value": 28,
-        "upgrade": 5
+        "value": 34,
+        "upgrade": 6
       },
       {
         "op": "m",
         "value": 100,
-        "upgrade": 8
+        "upgrade": 9
       }
     ],
     "tags": [
       "五行"
-    ]
+    ],
+    "school": "均衡流",
+    "ultimateSkillId": "blade-surge"
   },
   {
     "id": "palm",
     "name": "破云掌",
-    "slot": "外功",
+    "slot": "招式",
     "element": "风",
     "icon": "✦",
     "effects": [
       {
-        "op": "p",
-        "value": 12,
-        "upgrade": 5
+        "op": "m",
+        "value": 30,
+        "upgrade": 9
       },
       {
         "op": "p",
-        "value": 12,
+        "value": 16,
         "when": {
           "kind": "selected",
           "value": 1
         },
-        "upgrade": 5
+        "upgrade": 6
       }
     ],
     "tags": [
@@ -50,14 +52,14 @@
   {
     "id": "sword",
     "name": "玄铁剑",
-    "slot": "武器",
+    "slot": "装备",
     "element": "金",
     "icon": "⚔",
     "effects": [
       {
         "op": "p",
-        "value": 17,
-        "upgrade": 5
+        "value": 26,
+        "upgrade": 7
       }
     ],
     "tags": [
@@ -68,18 +70,18 @@
   {
     "id": "heart",
     "name": "静心诀",
-    "slot": "心法",
+    "slot": "辅助",
     "element": "水",
     "icon": "◈",
     "effects": [
       {
         "op": "m",
-        "value": 30,
+        "value": 35,
         "when": {
           "kind": "minSelected",
           "value": 2
         },
-        "upgrade": 8
+        "upgrade": 10
       }
     ],
     "tags": [
@@ -95,7 +97,7 @@
     "effects": [
       {
         "op": "p",
-        "value": 8,
+        "value": 12,
         "upgrade": 5
       }
     ],
@@ -111,13 +113,9 @@
     "icon": "♨",
     "effects": [
       {
-        "op": "m",
-        "value": 25,
-        "when": {
-          "kind": "element",
-          "value": "火"
-        },
-        "upgrade": 8
+        "op": "p",
+        "value": 10,
+        "upgrade": 4
       }
     ],
     "tags": [
@@ -133,8 +131,8 @@
     "effects": [
       {
         "op": "p",
-        "value": 25,
-        "upgrade": 5
+        "value": 32,
+        "upgrade": 6
       },
       {
         "op": "m",
@@ -154,12 +152,14 @@
     "tags": [
       "五行",
       "共鸣"
-    ]
+    ],
+    "school": "五行生克流",
+    "ultimateSkillId": "harmony-burst"
   },
   {
     "id": "step",
     "name": "逐风步",
-    "slot": "外功",
+    "slot": "招式",
     "element": "风",
     "icon": "✧",
     "effects": [
@@ -174,7 +174,7 @@
       },
       {
         "op": "p",
-        "value": 9,
+        "value": 12,
         "upgrade": 5
       }
     ],
@@ -206,14 +206,14 @@
   {
     "id": "chime",
     "name": "惊雷钺",
-    "slot": "武器",
+    "slot": "装备",
     "element": "雷",
     "icon": "ϟ",
     "effects": [
       {
         "op": "p",
-        "value": 14,
-        "upgrade": 5
+        "value": 22,
+        "upgrade": 7
       },
       {
         "op": "m",
@@ -611,8 +611,8 @@
     "effects": [
       {
         "op": "p",
-        "value": 28,
-        "upgrade": 5
+        "value": 32,
+        "upgrade": 6
       },
       {
         "op": "m",
@@ -637,7 +637,9 @@
         },
         "upgrade": 6
       }
-    ]
+    ],
+    "school": "单牌爆发流",
+    "ultimateSkillId": "blade-surge"
   },
   {
     "id": "thunder-manual",
@@ -651,8 +653,8 @@
     "effects": [
       {
         "op": "p",
-        "value": 26,
-        "upgrade": 5
+        "value": 32,
+        "upgrade": 6
       },
       {
         "op": "m",
@@ -668,7 +670,9 @@
         },
         "upgrade": 5
       }
-    ]
+    ],
+    "school": "速攻流",
+    "ultimateSkillId": "blade-surge"
   },
   {
     "id": "cycle-manual",
@@ -683,8 +687,8 @@
     "effects": [
       {
         "op": "p",
-        "value": 28,
-        "upgrade": 5
+        "value": 32,
+        "upgrade": 6
       },
       {
         "op": "m",
@@ -700,7 +704,9 @@
         },
         "upgrade": 0
       }
-    ]
+    ],
+    "school": "五行生克流",
+    "ultimateSkillId": "harmony-burst"
   },
   {
     "id": "ash-manual",
@@ -714,8 +720,8 @@
     "effects": [
       {
         "op": "p",
-        "value": 28,
-        "upgrade": 5
+        "value": 32,
+        "upgrade": 6
       },
       {
         "op": "m",
@@ -731,12 +737,14 @@
         },
         "upgrade": 2
       }
-    ]
+    ],
+    "school": "弃牌运转流",
+    "ultimateSkillId": "cycle-shift"
   },
   {
     "id": "needle-form",
     "name": "一线穿云",
-    "slot": "外功",
+    "slot": "招式",
     "element": "金",
     "tags": [
       "剑修",
@@ -767,7 +775,7 @@
   {
     "id": "arc-form",
     "name": "引雷指",
-    "slot": "外功",
+    "slot": "招式",
     "element": "雷",
     "tags": [
       "雷修",
@@ -776,8 +784,13 @@
     "icon": "ϟ",
     "effects": [
       {
+        "op": "m",
+        "value": 24,
+        "upgrade": 8
+      },
+      {
         "op": "p",
-        "value": 11,
+        "value": 15,
         "upgrade": 5
       },
       {
@@ -794,7 +807,7 @@
   {
     "id": "five-form",
     "name": "地脉翻身",
-    "slot": "外功",
+    "slot": "招式",
     "element": "土",
     "tags": [
       "五行"
@@ -803,7 +816,7 @@
     "effects": [
       {
         "op": "p",
-        "value": 9,
+        "value": 12,
         "upgrade": 5
       },
       {
@@ -829,7 +842,7 @@
   {
     "id": "river-sword",
     "name": "听潮剑",
-    "slot": "武器",
+    "slot": "装备",
     "element": "水",
     "tags": [
       "剑修",
@@ -839,8 +852,8 @@
     "effects": [
       {
         "op": "p",
-        "value": 16,
-        "upgrade": 5
+        "value": 25,
+        "upgrade": 7
       },
       {
         "op": "x",
@@ -857,7 +870,7 @@
   {
     "id": "thunder-staff",
     "name": "鸣峡雷杖",
-    "slot": "武器",
+    "slot": "装备",
     "element": "雷",
     "tags": [
       "雷修"
@@ -866,8 +879,8 @@
     "effects": [
       {
         "op": "p",
-        "value": 12,
-        "upgrade": 5
+        "value": 19,
+        "upgrade": 7
       },
       {
         "op": "draw",
@@ -884,7 +897,7 @@
   {
     "id": "empty-saber",
     "name": "断念刀",
-    "slot": "武器",
+    "slot": "装备",
     "element": "金",
     "tags": [
       "单牌"
@@ -893,8 +906,8 @@
     "effects": [
       {
         "op": "p",
-        "value": 15,
-        "upgrade": 5
+        "value": 23,
+        "upgrade": 7
       },
       {
         "op": "echo",
@@ -911,13 +924,23 @@
   {
     "id": "clear-heart",
     "name": "澄剑心",
-    "slot": "心法",
+    "slot": "主功法",
     "element": "金",
     "tags": [
       "剑修"
     ],
     "icon": "◉",
     "effects": [
+      {
+        "op": "p",
+        "value": 30,
+        "upgrade": 6
+      },
+      {
+        "op": "m",
+        "value": 95,
+        "upgrade": 8
+      },
       {
         "op": "m",
         "value": 17,
@@ -936,12 +959,14 @@
         },
         "upgrade": 0
       }
-    ]
+    ],
+    "school": "单牌爆发流",
+    "ultimateSkillId": "blade-surge"
   },
   {
     "id": "ember-heart",
     "name": "焚余录",
-    "slot": "心法",
+    "slot": "辅助",
     "element": "火",
     "tags": [
       "弃牌"
@@ -967,7 +992,7 @@
   {
     "id": "star-heart",
     "name": "群星入怀",
-    "slot": "心法",
+    "slot": "辅助",
     "element": "玄",
     "tags": [
       "共鸣"
@@ -1636,8 +1661,8 @@
     "effects": [
       {
         "op": "p",
-        "value": 28,
-        "upgrade": 2
+        "value": 32,
+        "upgrade": 6
       },
       {
         "op": "m",
@@ -1653,7 +1678,9 @@
           "value": 3
         }
       }
-    ]
+    ],
+    "school": "多牌组合流",
+    "ultimateSkillId": "harmony-burst"
   },
   {
     "id": "jade-furnace",
@@ -1670,8 +1697,8 @@
     "effects": [
       {
         "op": "p",
-        "value": 31,
-        "upgrade": 2
+        "value": 32,
+        "upgrade": 6
       },
       {
         "op": "m",
@@ -1687,7 +1714,9 @@
           "value": 1
         }
       }
-    ]
+    ],
+    "school": "弃牌运转流",
+    "ultimateSkillId": "cycle-shift"
   },
   {
     "id": "moon-volume",
@@ -1704,7 +1733,7 @@
       {
         "op": "p",
         "value": 33,
-        "upgrade": 2
+        "upgrade": 6
       },
       {
         "op": "m",
@@ -1720,7 +1749,9 @@
           "value": 1
         }
       }
-    ]
+    ],
+    "school": "单牌爆发流",
+    "ultimateSkillId": "blade-surge"
   },
   {
     "id": "heaven-dharma",
@@ -1738,7 +1769,7 @@
       {
         "op": "p",
         "value": 36,
-        "upgrade": 2
+        "upgrade": 6
       },
       {
         "op": "m",
@@ -1754,12 +1785,14 @@
           "value": 1
         }
       }
-    ]
+    ],
+    "school": "均衡流",
+    "ultimateSkillId": "harmony-burst"
   },
   {
     "id": "iron-cut",
     "name": "断岳势",
-    "slot": "外功",
+    "slot": "招式",
     "element": "土",
     "tags": [
       "剑修",
@@ -1770,8 +1803,13 @@
     "quality": 1,
     "effects": [
       {
+        "op": "m",
+        "value": 24,
+        "upgrade": 8
+      },
+      {
         "op": "p",
-        "value": 15,
+        "value": 20,
         "upgrade": 2
       },
       {
@@ -1797,7 +1835,7 @@
   {
     "id": "rain-form",
     "name": "百川式",
-    "slot": "外功",
+    "slot": "招式",
     "element": "水",
     "tags": [
       "五行",
@@ -1826,7 +1864,7 @@
   {
     "id": "star-axe",
     "name": "巡星钺",
-    "slot": "武器",
+    "slot": "装备",
     "element": "玄",
     "tags": [
       "雷修",
@@ -1838,8 +1876,8 @@
     "effects": [
       {
         "op": "p",
-        "value": 20,
-        "upgrade": 2
+        "value": 31,
+        "upgrade": 7
       },
       {
         "op": "echo",
@@ -1856,7 +1894,7 @@
   {
     "id": "jade-brush",
     "name": "点化笔",
-    "slot": "武器",
+    "slot": "装备",
     "element": "木",
     "tags": [
       "五行",
@@ -1868,8 +1906,8 @@
     "effects": [
       {
         "op": "p",
-        "value": 16,
-        "upgrade": 2
+        "value": 25,
+        "upgrade": 7
       },
       {
         "op": "mPerRes",
@@ -1882,7 +1920,7 @@
   {
     "id": "dawn-sword",
     "name": "晓魄剑",
-    "slot": "武器",
+    "slot": "装备",
     "element": "金",
     "tags": [
       "剑修",
@@ -1894,8 +1932,8 @@
     "effects": [
       {
         "op": "p",
-        "value": 24,
-        "upgrade": 2
+        "value": 37,
+        "upgrade": 7
       },
       {
         "op": "pierce",
@@ -1921,7 +1959,7 @@
   {
     "id": "nine-hearts",
     "name": "九问心",
-    "slot": "心法",
+    "slot": "辅助",
     "element": "玄",
     "tags": [
       "弃牌",
@@ -1959,7 +1997,7 @@
   {
     "id": "stone-heart",
     "name": "抱石守中",
-    "slot": "心法",
+    "slot": "辅助",
     "element": "土",
     "tags": [
       "五行"
@@ -1987,7 +2025,7 @@
   {
     "id": "bell-heart",
     "name": "钟鸣无念",
-    "slot": "心法",
+    "slot": "主功法",
     "element": "雷",
     "tags": [
       "雷修",
@@ -1997,6 +2035,16 @@
     "minRealm": 7,
     "quality": 2,
     "effects": [
+      {
+        "op": "p",
+        "value": 30,
+        "upgrade": 6
+      },
+      {
+        "op": "m",
+        "value": 95,
+        "upgrade": 8
+      },
       {
         "op": "mPerRes",
         "value": 12,
@@ -2011,7 +2059,9 @@
           "value": "雷"
         }
       }
-    ]
+    ],
+    "school": "神通蓄力流",
+    "ultimateSkillId": "harmony-burst"
   },
   {
     "id": "wood-fish",
@@ -3269,8 +3319,8 @@
     "effects": [
       {
         "op": "p",
-        "value": 29,
-        "upgrade": 4
+        "value": 32,
+        "upgrade": 6
       },
       {
         "op": "m",
@@ -3286,12 +3336,14 @@
           "value": 1
         }
       }
-    ]
+    ],
+    "school": "持久战流",
+    "ultimateSkillId": "blade-surge"
   },
   {
     "id": "heart-of-silence",
     "name": "守一古诀",
-    "slot": "心法",
+    "slot": "主功法",
     "element": "玄",
     "tags": [
       "单牌"
@@ -3300,6 +3352,16 @@
     "minRealm": 1,
     "quality": 1,
     "effects": [
+      {
+        "op": "p",
+        "value": 30,
+        "upgrade": 6
+      },
+      {
+        "op": "m",
+        "value": 95,
+        "upgrade": 8
+      },
       {
         "op": "m",
         "value": 24,
@@ -3314,7 +3376,9 @@
           "value": 1
         }
       }
-    ]
+    ],
+    "school": "单牌爆发流",
+    "ultimateSkillId": "harmony-burst"
   },
   {
     "id": "resonant-jade",
@@ -3451,6 +3515,1323 @@
         "op": "p",
         "value": 10,
         "upgrade": 3
+      }
+    ]
+  },
+  {
+    "id": "hunyuan-qi",
+    "name": "混元一气功",
+    "slot": "主功法",
+    "element": "玄",
+    "icon": "◉",
+    "quality": 0,
+    "minRealm": 0,
+    "school": "均衡流",
+    "ultimateSkillId": "harmony-burst",
+    "tags": [
+      "五行",
+      "共鸣"
+    ],
+    "effects": [
+      {
+        "op": "p",
+        "value": 32,
+        "upgrade": 6
+      },
+      {
+        "op": "m",
+        "value": 96,
+        "upgrade": 9
+      }
+    ]
+  },
+  {
+    "id": "jiuzhuan-xuan",
+    "name": "九转玄功",
+    "slot": "主功法",
+    "element": "土",
+    "icon": "◎",
+    "quality": 1,
+    "minRealm": 0,
+    "school": "均衡流",
+    "ultimateSkillId": "blade-surge",
+    "tags": [
+      "均衡",
+      "持久"
+    ],
+    "effects": [
+      {
+        "op": "p",
+        "value": 34,
+        "upgrade": 6
+      },
+      {
+        "op": "m",
+        "value": 100,
+        "upgrade": 9
+      }
+    ]
+  },
+  {
+    "id": "baifa-tongxuan",
+    "name": "百法通玄诀",
+    "slot": "主功法",
+    "element": "风",
+    "icon": "✦",
+    "quality": 0,
+    "minRealm": 0,
+    "school": "多牌组合流",
+    "ultimateSkillId": "harmony-burst",
+    "tags": [
+      "多牌",
+      "共鸣"
+    ],
+    "effects": [
+      {
+        "op": "p",
+        "value": 30,
+        "upgrade": 6
+      },
+      {
+        "op": "m",
+        "value": 96,
+        "upgrade": 9
+      }
+    ]
+  },
+  {
+    "id": "wanxiang-tianshu",
+    "name": "万象天书",
+    "slot": "主功法",
+    "element": "玄",
+    "icon": "◈",
+    "quality": 1,
+    "minRealm": 1,
+    "school": "多牌组合流",
+    "ultimateSkillId": "harmony-burst",
+    "tags": [
+      "多牌",
+      "共鸣"
+    ],
+    "effects": [
+      {
+        "op": "p",
+        "value": 32,
+        "upgrade": 6
+      },
+      {
+        "op": "m",
+        "value": 98,
+        "upgrade": 9
+      }
+    ]
+  },
+  {
+    "id": "wanfa-guizong",
+    "name": "万法归宗经",
+    "slot": "主功法",
+    "element": "玄",
+    "icon": "萬",
+    "quality": 2,
+    "minRealm": 2,
+    "school": "多牌组合流",
+    "ultimateSkillId": "harmony-burst",
+    "tags": [
+      "多牌",
+      "共鸣"
+    ],
+    "effects": [
+      {
+        "op": "p",
+        "value": 34,
+        "upgrade": 6
+      },
+      {
+        "op": "m",
+        "value": 102,
+        "upgrade": 9
+      }
+    ]
+  },
+  {
+    "id": "dujian-wentian",
+    "name": "独剑问天诀",
+    "slot": "主功法",
+    "element": "金",
+    "icon": "⚔",
+    "quality": 1,
+    "minRealm": 0,
+    "school": "单牌爆发流",
+    "ultimateSkillId": "blade-surge",
+    "tags": [
+      "剑修",
+      "单牌"
+    ],
+    "effects": [
+      {
+        "op": "p",
+        "value": 34,
+        "upgrade": 6
+      },
+      {
+        "op": "m",
+        "value": 100,
+        "upgrade": 9
+      }
+    ]
+  },
+  {
+    "id": "jimie-mojing",
+    "name": "寂灭魔经",
+    "slot": "主功法",
+    "element": "火",
+    "icon": "✖",
+    "quality": 1,
+    "minRealm": 1,
+    "school": "单牌爆发流",
+    "ultimateSkillId": "blade-surge",
+    "tags": [
+      "单牌",
+      "爆发"
+    ],
+    "effects": [
+      {
+        "op": "p",
+        "value": 36,
+        "upgrade": 6
+      },
+      {
+        "op": "m",
+        "value": 102,
+        "upgrade": 9
+      }
+    ]
+  },
+  {
+    "id": "yinian-zhanxian",
+    "name": "一念斩仙诀",
+    "slot": "主功法",
+    "element": "金",
+    "icon": "✧",
+    "quality": 2,
+    "minRealm": 2,
+    "school": "单牌爆发流",
+    "ultimateSkillId": "blade-surge",
+    "tags": [
+      "剑修",
+      "单牌"
+    ],
+    "effects": [
+      {
+        "op": "p",
+        "value": 36,
+        "upgrade": 6
+      },
+      {
+        "op": "m",
+        "value": 104,
+        "upgrade": 9
+      }
+    ]
+  },
+  {
+    "id": "yubao-zhenjing",
+    "name": "御宝真经",
+    "slot": "主功法",
+    "element": "土",
+    "icon": "▣",
+    "quality": 0,
+    "minRealm": 0,
+    "school": "法宝御器流",
+    "ultimateSkillId": "harmony-burst",
+    "tags": [
+      "法宝",
+      "五行"
+    ],
+    "effects": [
+      {
+        "op": "p",
+        "value": 32,
+        "upgrade": 6
+      },
+      {
+        "op": "m",
+        "value": 98,
+        "upgrade": 9
+      }
+    ]
+  },
+  {
+    "id": "tiangong-lianqi",
+    "name": "天工炼器诀",
+    "slot": "主功法",
+    "element": "金",
+    "icon": "⚒",
+    "quality": 1,
+    "minRealm": 1,
+    "school": "法宝御器流",
+    "ultimateSkillId": "blade-surge",
+    "tags": [
+      "法宝",
+      "剑修"
+    ],
+    "effects": [
+      {
+        "op": "p",
+        "value": 33,
+        "upgrade": 6
+      },
+      {
+        "op": "m",
+        "value": 98,
+        "upgrade": 9
+      }
+    ]
+  },
+  {
+    "id": "wanqi-chaozong",
+    "name": "万器朝宗诀",
+    "slot": "主功法",
+    "element": "玄",
+    "icon": "❖",
+    "quality": 2,
+    "minRealm": 2,
+    "school": "法宝御器流",
+    "ultimateSkillId": "harmony-burst",
+    "tags": [
+      "法宝",
+      "共鸣"
+    ],
+    "effects": [
+      {
+        "op": "p",
+        "value": 34,
+        "upgrade": 6
+      },
+      {
+        "op": "m",
+        "value": 100,
+        "upgrade": 9
+      }
+    ]
+  },
+  {
+    "id": "lunhui-yantian",
+    "name": "轮回衍天诀",
+    "slot": "主功法",
+    "element": "风",
+    "icon": "↻",
+    "quality": 0,
+    "minRealm": 0,
+    "school": "弃牌运转流",
+    "ultimateSkillId": "cycle-shift",
+    "tags": [
+      "弃牌"
+    ],
+    "effects": [
+      {
+        "op": "p",
+        "value": 32,
+        "upgrade": 6
+      },
+      {
+        "op": "m",
+        "value": 96,
+        "upgrade": 9
+      }
+    ]
+  },
+  {
+    "id": "kurong-shengmie",
+    "name": "枯荣生灭功",
+    "slot": "主功法",
+    "element": "木",
+    "icon": "✤",
+    "quality": 1,
+    "minRealm": 0,
+    "school": "弃牌运转流",
+    "ultimateSkillId": "cycle-shift",
+    "tags": [
+      "弃牌",
+      "五行"
+    ],
+    "effects": [
+      {
+        "op": "p",
+        "value": 36,
+        "upgrade": 6
+      },
+      {
+        "op": "m",
+        "value": 98,
+        "upgrade": 9
+      }
+    ]
+  },
+  {
+    "id": "tianji-yishu",
+    "name": "天机易数诀",
+    "slot": "主功法",
+    "element": "玄",
+    "icon": "◇",
+    "quality": 1,
+    "minRealm": 1,
+    "school": "弃牌运转流",
+    "ultimateSkillId": "cycle-shift",
+    "tags": [
+      "弃牌",
+      "神通"
+    ],
+    "effects": [
+      {
+        "op": "p",
+        "value": 32,
+        "upgrade": 6
+      },
+      {
+        "op": "m",
+        "value": 98,
+        "upgrade": 9
+      }
+    ]
+  },
+  {
+    "id": "wuxing-lunzhuan",
+    "name": "五行轮转诀",
+    "slot": "主功法",
+    "element": "木",
+    "icon": "≋",
+    "quality": 0,
+    "minRealm": 0,
+    "school": "五行生克流",
+    "ultimateSkillId": "harmony-burst",
+    "tags": [
+      "五行",
+      "共鸣"
+    ],
+    "effects": [
+      {
+        "op": "p",
+        "value": 32,
+        "upgrade": 6
+      },
+      {
+        "op": "m",
+        "value": 96,
+        "upgrade": 9
+      }
+    ]
+  },
+  {
+    "id": "wuxing-poji",
+    "name": "五行破极经",
+    "slot": "主功法",
+    "element": "金",
+    "icon": "✴",
+    "quality": 1,
+    "minRealm": 1,
+    "school": "五行生克流",
+    "ultimateSkillId": "blade-surge",
+    "tags": [
+      "五行"
+    ],
+    "effects": [
+      {
+        "op": "p",
+        "value": 34,
+        "upgrade": 6
+      },
+      {
+        "op": "m",
+        "value": 100,
+        "upgrade": 9
+      }
+    ]
+  },
+  {
+    "id": "hundun-huasheng",
+    "name": "混沌化生诀",
+    "slot": "主功法",
+    "element": "玄",
+    "icon": "◉",
+    "quality": 2,
+    "minRealm": 2,
+    "school": "五行生克流",
+    "ultimateSkillId": "harmony-burst",
+    "tags": [
+      "五行",
+      "多牌"
+    ],
+    "effects": [
+      {
+        "op": "p",
+        "value": 34,
+        "upgrade": 6
+      },
+      {
+        "op": "m",
+        "value": 100,
+        "upgrade": 9
+      }
+    ]
+  },
+  {
+    "id": "jiujie-leidian",
+    "name": "九劫雷典",
+    "slot": "主功法",
+    "element": "雷",
+    "icon": "ϟ",
+    "quality": 1,
+    "minRealm": 0,
+    "school": "速攻流",
+    "ultimateSkillId": "blade-surge",
+    "tags": [
+      "雷修",
+      "速攻"
+    ],
+    "effects": [
+      {
+        "op": "p",
+        "value": 35,
+        "upgrade": 6
+      },
+      {
+        "op": "m",
+        "value": 102,
+        "upgrade": 9
+      }
+    ]
+  },
+  {
+    "id": "lieyang-fentian",
+    "name": "烈阳焚天诀",
+    "slot": "主功法",
+    "element": "火",
+    "icon": "☀",
+    "quality": 1,
+    "minRealm": 1,
+    "school": "速攻流",
+    "ultimateSkillId": "blade-surge",
+    "tags": [
+      "五行",
+      "速攻"
+    ],
+    "effects": [
+      {
+        "op": "p",
+        "value": 34,
+        "upgrade": 6
+      },
+      {
+        "op": "m",
+        "value": 100,
+        "upgrade": 9
+      }
+    ]
+  },
+  {
+    "id": "tianmo-jieti",
+    "name": "天魔解体经",
+    "slot": "主功法",
+    "element": "火",
+    "icon": "♨",
+    "quality": 2,
+    "minRealm": 2,
+    "school": "速攻流",
+    "ultimateSkillId": "blade-surge",
+    "tags": [
+      "速攻",
+      "爆发"
+    ],
+    "effects": [
+      {
+        "op": "p",
+        "value": 38,
+        "upgrade": 6
+      },
+      {
+        "op": "m",
+        "value": 106,
+        "upgrade": 9
+      }
+    ]
+  },
+  {
+    "id": "changsheng-bumie",
+    "name": "长生不灭经",
+    "slot": "主功法",
+    "element": "木",
+    "icon": "❧",
+    "quality": 0,
+    "minRealm": 0,
+    "school": "持久战流",
+    "ultimateSkillId": "harmony-burst",
+    "tags": [
+      "持久",
+      "五行"
+    ],
+    "effects": [
+      {
+        "op": "p",
+        "value": 32,
+        "upgrade": 6
+      },
+      {
+        "op": "m",
+        "value": 96,
+        "upgrade": 9
+      }
+    ]
+  },
+  {
+    "id": "dishui-chuanshi",
+    "name": "滴水穿石诀",
+    "slot": "主功法",
+    "element": "水",
+    "icon": "❄",
+    "quality": 1,
+    "minRealm": 0,
+    "school": "持久战流",
+    "ultimateSkillId": "harmony-burst",
+    "tags": [
+      "持久",
+      "五行"
+    ],
+    "effects": [
+      {
+        "op": "p",
+        "value": 33,
+        "upgrade": 6
+      },
+      {
+        "op": "m",
+        "value": 98,
+        "upgrade": 9
+      }
+    ]
+  },
+  {
+    "id": "shengsheng-zaohua",
+    "name": "生生造化经",
+    "slot": "主功法",
+    "element": "木",
+    "icon": "◈",
+    "quality": 1,
+    "minRealm": 1,
+    "school": "持久战流",
+    "ultimateSkillId": "cycle-shift",
+    "tags": [
+      "持久",
+      "弃牌"
+    ],
+    "effects": [
+      {
+        "op": "p",
+        "value": 33,
+        "upgrade": 6
+      },
+      {
+        "op": "m",
+        "value": 98,
+        "upgrade": 9
+      }
+    ]
+  },
+  {
+    "id": "juling-guiyuan",
+    "name": "聚灵归元诀",
+    "slot": "主功法",
+    "element": "水",
+    "icon": "◎",
+    "quality": 0,
+    "minRealm": 0,
+    "school": "神通蓄力流",
+    "ultimateSkillId": "blade-surge",
+    "tags": [
+      "神通"
+    ],
+    "effects": [
+      {
+        "op": "p",
+        "value": 33,
+        "upgrade": 6
+      },
+      {
+        "op": "m",
+        "value": 98,
+        "upgrade": 9
+      }
+    ]
+  },
+  {
+    "id": "taishang-wangqing",
+    "name": "太上忘情录",
+    "slot": "主功法",
+    "element": "玄",
+    "icon": "✧",
+    "quality": 1,
+    "minRealm": 1,
+    "school": "神通蓄力流",
+    "ultimateSkillId": "harmony-burst",
+    "tags": [
+      "神通",
+      "共鸣"
+    ],
+    "effects": [
+      {
+        "op": "p",
+        "value": 34,
+        "upgrade": 6
+      },
+      {
+        "op": "m",
+        "value": 100,
+        "upgrade": 9
+      }
+    ]
+  },
+  {
+    "id": "dadao-hongmeng",
+    "name": "大道鸿蒙经",
+    "slot": "主功法",
+    "element": "玄",
+    "icon": "◉",
+    "quality": 2,
+    "minRealm": 2,
+    "school": "神通蓄力流",
+    "ultimateSkillId": "blade-surge",
+    "tags": [
+      "神通",
+      "爆发"
+    ],
+    "effects": [
+      {
+        "op": "p",
+        "value": 36,
+        "upgrade": 6
+      },
+      {
+        "op": "m",
+        "value": 104,
+        "upgrade": 9
+      }
+    ]
+  },
+  {
+    "id": "wuxiang-xinjing",
+    "name": "无相心经",
+    "slot": "主功法",
+    "element": "玄",
+    "icon": "○",
+    "quality": 1,
+    "minRealm": 1,
+    "school": "特殊规则流",
+    "ultimateSkillId": "blade-surge",
+    "tags": [
+      "单牌",
+      "特殊"
+    ],
+    "effects": [
+      {
+        "op": "p",
+        "value": 38,
+        "upgrade": 6
+      },
+      {
+        "op": "m",
+        "value": 106,
+        "upgrade": 9
+      }
+    ]
+  },
+  {
+    "id": "yinyang-liangyi",
+    "name": "阴阳两仪诀",
+    "slot": "主功法",
+    "element": "水",
+    "icon": "☯",
+    "quality": 1,
+    "minRealm": 0,
+    "school": "特殊规则流",
+    "ultimateSkillId": "harmony-burst",
+    "tags": [
+      "共鸣",
+      "特殊"
+    ],
+    "effects": [
+      {
+        "op": "p",
+        "value": 33,
+        "upgrade": 6
+      },
+      {
+        "op": "m",
+        "value": 98,
+        "upgrade": 9
+      }
+    ]
+  },
+  {
+    "id": "tianyan-sijiu",
+    "name": "天衍四九经",
+    "slot": "主功法",
+    "element": "风",
+    "icon": "❖",
+    "quality": 2,
+    "minRealm": 2,
+    "school": "特殊规则流",
+    "ultimateSkillId": "harmony-burst",
+    "tags": [
+      "多牌",
+      "持久"
+    ],
+    "effects": [
+      {
+        "op": "p",
+        "value": 34,
+        "upgrade": 6
+      },
+      {
+        "op": "m",
+        "value": 100,
+        "upgrade": 9
+      }
+    ]
+  },
+  {
+    "id": "spirit-pearl",
+    "name": "聚灵珠",
+    "slot": "法宝",
+    "element": "水",
+    "icon": "◉",
+    "quality": 1,
+    "minRealm": 0,
+    "tags": [
+      "法宝",
+      "神通"
+    ],
+    "effects": [
+      {
+        "op": "p",
+        "value": 10,
+        "upgrade": 5
+      }
+    ]
+  },
+  {
+    "id": "qiankun-bag",
+    "name": "乾坤袋",
+    "slot": "法宝",
+    "element": "风",
+    "icon": "◇",
+    "quality": 1,
+    "minRealm": 0,
+    "tags": [
+      "法宝",
+      "多牌"
+    ],
+    "effects": [
+      {
+        "op": "p",
+        "value": 10,
+        "upgrade": 5
+      }
+    ]
+  },
+  {
+    "id": "tianji-plate",
+    "name": "天机盘",
+    "slot": "法宝",
+    "element": "玄",
+    "icon": "◎",
+    "quality": 1,
+    "minRealm": 0,
+    "tags": [
+      "法宝",
+      "弃牌"
+    ],
+    "effects": [
+      {
+        "op": "p",
+        "value": 10,
+        "upgrade": 5
+      }
+    ]
+  },
+  {
+    "id": "yinyang-mirror",
+    "name": "阴阳镜",
+    "slot": "法宝",
+    "element": "玄",
+    "icon": "☯",
+    "quality": 1,
+    "minRealm": 1,
+    "tags": [
+      "法宝",
+      "五行"
+    ],
+    "effects": [
+      {
+        "op": "p",
+        "value": 12,
+        "upgrade": 5
+      }
+    ]
+  },
+  {
+    "id": "xuanhuang-tower",
+    "name": "玄黄塔",
+    "slot": "法宝",
+    "element": "土",
+    "icon": "▣",
+    "quality": 1,
+    "minRealm": 1,
+    "tags": [
+      "法宝",
+      "破障"
+    ],
+    "effects": [
+      {
+        "op": "p",
+        "value": 12,
+        "upgrade": 5
+      }
+    ]
+  },
+  {
+    "id": "huitian-jade",
+    "name": "回天玉",
+    "slot": "法宝",
+    "element": "木",
+    "icon": "◈",
+    "quality": 1,
+    "minRealm": 1,
+    "tags": [
+      "法宝",
+      "持久"
+    ],
+    "effects": [
+      {
+        "op": "p",
+        "value": 12,
+        "upgrade": 5
+      }
+    ]
+  },
+  {
+    "id": "dinghai-pearl",
+    "name": "定海珠",
+    "slot": "法宝",
+    "element": "水",
+    "icon": "≋",
+    "quality": 1,
+    "minRealm": 1,
+    "tags": [
+      "法宝",
+      "五行"
+    ],
+    "effects": [
+      {
+        "op": "p",
+        "value": 12,
+        "upgrade": 5
+      }
+    ]
+  },
+  {
+    "id": "zijin-gourd",
+    "name": "紫金葫芦",
+    "slot": "法宝",
+    "element": "火",
+    "icon": "♨",
+    "quality": 2,
+    "minRealm": 1,
+    "tags": [
+      "法宝",
+      "弃牌"
+    ],
+    "effects": [
+      {
+        "op": "p",
+        "value": 14,
+        "upgrade": 5
+      }
+    ]
+  },
+  {
+    "id": "wanjian-box",
+    "name": "万剑匣",
+    "slot": "法宝",
+    "element": "金",
+    "icon": "⚔",
+    "quality": 2,
+    "minRealm": 1,
+    "tags": [
+      "法宝",
+      "剑修"
+    ],
+    "effects": [
+      {
+        "op": "p",
+        "value": 14,
+        "upgrade": 5
+      }
+    ]
+  },
+  {
+    "id": "hunyuan-cauldron",
+    "name": "混元鼎",
+    "slot": "法宝",
+    "element": "火",
+    "icon": "❖",
+    "quality": 2,
+    "minRealm": 2,
+    "tags": [
+      "法宝",
+      "共鸣"
+    ],
+    "effects": [
+      {
+        "op": "p",
+        "value": 14,
+        "upgrade": 5
+      }
+    ]
+  },
+  {
+    "id": "four-formations",
+    "name": "四象聚灵阵",
+    "slot": "辅助",
+    "element": "玄",
+    "icon": "◈",
+    "quality": 1,
+    "minRealm": 0,
+    "tags": [
+      "多牌",
+      "共鸣"
+    ],
+    "effects": [
+      {
+        "op": "p",
+        "value": 14,
+        "upgrade": 6
+      },
+      {
+        "op": "x",
+        "value": 145,
+        "when": {
+          "kind": "selected",
+          "value": 4
+        },
+        "upgrade": 10
+      }
+    ]
+  },
+  {
+    "id": "five-elements-seal",
+    "name": "五方归一印",
+    "slot": "辅助",
+    "element": "土",
+    "icon": "▣",
+    "quality": 2,
+    "minRealm": 1,
+    "tags": [
+      "多牌",
+      "五行"
+    ],
+    "effects": [
+      {
+        "op": "p",
+        "value": 18,
+        "upgrade": 7
+      },
+      {
+        "op": "x",
+        "value": 165,
+        "when": {
+          "kind": "selected",
+          "value": 5
+        },
+        "upgrade": 12
+      }
+    ]
+  },
+  {
+    "id": "solo-sword-heart",
+    "name": "孤锋独影",
+    "slot": "辅助",
+    "element": "金",
+    "icon": "⚔",
+    "quality": 1,
+    "minRealm": 0,
+    "tags": [
+      "剑修",
+      "单牌"
+    ],
+    "effects": [
+      {
+        "op": "p",
+        "value": 16,
+        "upgrade": 7
+      },
+      {
+        "op": "m",
+        "value": 55,
+        "when": {
+          "kind": "selected",
+          "value": 1
+        },
+        "upgrade": 12
+      }
+    ]
+  },
+  {
+    "id": "echo-element-chain",
+    "name": "连息同源诀",
+    "slot": "辅助",
+    "element": "水",
+    "icon": "≋",
+    "quality": 1,
+    "minRealm": 0,
+    "tags": [
+      "持久",
+      "五行"
+    ],
+    "effects": [
+      {
+        "op": "p",
+        "value": 14,
+        "upgrade": 6
+      },
+      {
+        "op": "m",
+        "value": 38,
+        "when": {
+          "kind": "samePrevElement",
+          "value": 1
+        },
+        "upgrade": 10
+      }
+    ]
+  },
+  {
+    "id": "discard-cinder-talisman",
+    "name": "余烬千叠符",
+    "slot": "辅助",
+    "element": "火",
+    "icon": "♨",
+    "quality": 1,
+    "minRealm": 0,
+    "tags": [
+      "弃牌"
+    ],
+    "effects": [
+      {
+        "op": "p",
+        "value": 10,
+        "upgrade": 5
+      },
+      {
+        "op": "pPerDiscard",
+        "value": 14,
+        "upgrade": 4
+      },
+      {
+        "op": "mPerDiscard",
+        "value": 12,
+        "upgrade": 3
+      }
+    ]
+  },
+  {
+    "id": "qi-surge-charm",
+    "name": "道韵盈霄符",
+    "slot": "辅助",
+    "element": "雷",
+    "icon": "ϟ",
+    "quality": 1,
+    "minRealm": 0,
+    "tags": [
+      "神通",
+      "雷修"
+    ],
+    "effects": [
+      {
+        "op": "p",
+        "value": 14,
+        "upgrade": 6
+      },
+      {
+        "op": "p",
+        "value": 34,
+        "when": {
+          "kind": "qiMin",
+          "value": 60
+        },
+        "upgrade": 8
+      },
+      {
+        "op": "m",
+        "value": 30,
+        "when": {
+          "kind": "qiMin",
+          "value": 60
+        },
+        "upgrade": 8
+      }
+    ]
+  },
+  {
+    "id": "treasure-resonance-seal",
+    "name": "御器灵符",
+    "slot": "辅助",
+    "element": "风",
+    "icon": "❖",
+    "quality": 1,
+    "minRealm": 0,
+    "tags": [
+      "法宝",
+      "共鸣"
+    ],
+    "effects": [
+      {
+        "op": "p",
+        "value": 14,
+        "upgrade": 6
+      },
+      {
+        "op": "x",
+        "value": 130,
+        "when": {
+          "kind": "hasTreasureSlot",
+          "value": 1
+        },
+        "upgrade": 8
+      },
+      {
+        "op": "pierce",
+        "value": 18,
+        "when": {
+          "kind": "hasTreasureSlot",
+          "value": 1
+        },
+        "upgrade": 5
+      }
+    ]
+  },
+  {
+    "id": "rainbow-harmony-charm",
+    "name": "杂灵合鸣印",
+    "slot": "辅助",
+    "element": "木",
+    "icon": "✦",
+    "quality": 1,
+    "minRealm": 0,
+    "tags": [
+      "五行",
+      "共鸣"
+    ],
+    "effects": [
+      {
+        "op": "p",
+        "value": 12,
+        "upgrade": 6
+      },
+      {
+        "op": "rForce",
+        "value": 128,
+        "when": {
+          "kind": "diverse",
+          "value": 3
+        },
+        "upgrade": 8
+      }
+    ]
+  },
+  {
+    "id": "tunmo-shitian",
+    "name": "吞魔噬天诀",
+    "slot": "主功法",
+    "element": "火",
+    "icon": "吞",
+    "artId": "curse-demon-manual",
+    "quality": 2,
+    "minRealm": 0,
+    "school": "魔修流",
+    "ultimateSkillId": "blade-surge",
+    "tags": [
+      "魔修",
+      "劫煞",
+      "弃牌"
+    ],
+    "effects": [
+      {
+        "op": "p",
+        "value": 34,
+        "upgrade": 6
+      },
+      {
+        "op": "m",
+        "value": 102,
+        "upgrade": 9
+      }
+    ]
+  },
+  {
+    "id": "jiujie-bumie",
+    "name": "九劫不灭经",
+    "slot": "主功法",
+    "element": "雷",
+    "icon": "劫",
+    "artId": "curse-demon-manual",
+    "quality": 2,
+    "minRealm": 1,
+    "school": "魔修流",
+    "ultimateSkillId": "harmony-burst",
+    "tags": [
+      "魔修",
+      "劫煞",
+      "雷修"
+    ],
+    "effects": [
+      {
+        "op": "p",
+        "value": 36,
+        "upgrade": 6
+      },
+      {
+        "op": "m",
+        "value": 100,
+        "upgrade": 9
+      }
+    ]
+  },
+  {
+    "id": "yimo-zhengdao",
+    "name": "以魔证道诀",
+    "slot": "主功法",
+    "element": "玄",
+    "icon": "魔",
+    "artId": "curse-demon-manual",
+    "quality": 3,
+    "minRealm": 1,
+    "school": "魔修流",
+    "ultimateSkillId": "blade-surge",
+    "tags": [
+      "魔修",
+      "劫煞",
+      "双刃"
+    ],
+    "effects": [
+      {
+        "op": "p",
+        "value": 38,
+        "upgrade": 7
+      },
+      {
+        "op": "m",
+        "value": 108,
+        "upgrade": 10
       }
     ]
   }

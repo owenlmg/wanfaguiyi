@@ -1,17 +1,51 @@
 /* Combat impact VFX */
 .slash {
   position: absolute;
-  z-index: 1;
+  z-index: 2;
   pointer-events: none;
-  left: 20%;
-  right: 12%;
+  left: 16%;
+  right: 10%;
   top: 46%;
-  height: 6px;
-  background: linear-gradient(90deg, transparent, #fff3cf 43%, #ffac7e 60%, transparent);
-  box-shadow: 0 0 19px 4px #e35839;
+  height: 7px;
+  background: linear-gradient(90deg, transparent, #fff6d8 42%, #ff9d5c 62%, transparent);
+  box-shadow: 0 0 22px 5px #e84e2e;
   border-radius: 50%;
-  rotate: -18deg;
-  animation: slash .38s ease-out both;
+  rotate: -17deg;
+  animation: slash .42s cubic-bezier(.18, .85, .24, 1) both;
+}
+
+.slash--secondary {
+  left: 22%;
+  right: 14%;
+  top: 48%;
+  height: 5px;
+  rotate: 16deg;
+  background: linear-gradient(90deg, transparent, #ffe8b0 46%, #ff6347 68%, transparent);
+  box-shadow: 0 0 18px 4px rgba(255, 114, 62, 0.85);
+  animation: slash .42s .07s cubic-bezier(.18, .85, .24, 1) both;
+}
+
+.arena__shockwave {
+  position: absolute;
+  z-index: 1;
+  left: 58%;
+  top: 50%;
+  width: 24px;
+  height: 24px;
+  margin: -12px 0 0 -12px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(255, 224, 146, 0.92);
+  box-shadow:
+    0 0 18px rgba(255, 118, 56, 0.85),
+    inset 0 0 14px rgba(255, 232, 168, 0.65);
+  pointer-events: none;
+  animation: arena-shockwave .66s cubic-bezier(.16, .78, .24, 1) both;
+}
+
+@keyframes arena-shockwave {
+  0% { transform: scale(.35); opacity: 1; }
+  45% { opacity: .82; }
+  100% { transform: scale(11.5); opacity: 0; }
 }
 
 @keyframes slash {
@@ -443,10 +477,12 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 14px;
+  gap: 8px;
   width: min(100%, 720px);
   min-height: 100dvh;
-  padding: max(16px, env(safe-area-inset-top)) clamp(12px, 4vw, 30px) max(12px, env(safe-area-inset-bottom));
+  max-height: 100dvh;
+  overflow-y: auto;
+  padding: max(10px, env(safe-area-inset-top)) clamp(8px, 3vw, 24px) max(10px, env(safe-area-inset-bottom));
   color: #f8e3ca;
   outline: none;
 }
@@ -456,12 +492,12 @@
   display: grid;
   justify-content: center;
   text-align: center;
-  padding: 4px 0 9px;
+  padding: 2px 0 5px;
 }
 
 .ritual-header::after {
   content: "";
-  width: min(220px, 65vw);
+  width: min(200px, 60vw);
   height: 1px;
   justify-self: center;
   background: linear-gradient(90deg, transparent, #dba365, transparent);
@@ -470,18 +506,18 @@
 .ritual-header p {
   display: inline-block;
   margin: 0;
-  padding: 4px 12px;
+  padding: 2px 10px;
   border: 1px solid #af765477;
   border-radius: 12px;
   background: #361c22;
   color: #d9a679;
-  font-size: 11px;
-  letter-spacing: .14em;
+  font-size: 10.5px;
+  letter-spacing: .12em;
 }
 
 .ritual-header h2 {
-  font: 400 clamp(44px, 12vw, 66px)/1.13 var(--brush);
-  margin: 7px 0 9px;
+  font: 400 clamp(28px, 8vw, 44px)/1.08 var(--brush);
+  margin: 3px 0 4px;
   color: #ffe0a2;
   text-shadow: 0 0 16px #e6a5597d, 0 3px 9px #251017;
 }
@@ -495,19 +531,20 @@
 }
 
 .reward-gift-box {
+  flex: none;
   display: grid;
-  gap: 6px;
-  padding: 9px 10px;
+  gap: 4px;
+  padding: 6px 8px;
   border-radius: 8px;
   border: 1px solid rgba(224, 178, 114, 0.55);
   background: linear-gradient(160deg, rgba(48, 30, 32, 0.92), rgba(24, 16, 22, 0.95));
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
 }
 
 .reward-gift-box.is-curse-gift {
   border-color: rgba(236, 98, 92, 0.78);
   background: linear-gradient(160deg, rgba(66, 20, 28, 0.92), rgba(28, 12, 18, 0.96));
-  box-shadow: 0 6px 20px rgba(132, 22, 32, 0.42);
+  box-shadow: 0 4px 16px rgba(132, 22, 32, 0.42);
 }
 
 .reward-gift-head {
@@ -515,16 +552,16 @@
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 4px 8px;
+  gap: 3px 6px;
 }
 
 .reward-gift-tag {
-  padding: 2px 8px;
+  padding: 1px 7px;
   border-radius: 10px;
   border: 1px solid rgba(242, 198, 128, 0.68);
   background: rgba(74, 46, 24, 0.88);
   color: #ffe5ad;
-  font: 700 11px/1.25 var(--serif);
+  font: 700 10.5px/1.25 var(--serif);
 }
 
 .reward-gift-box.is-curse-gift .reward-gift-tag {
@@ -535,46 +572,81 @@
 
 .reward-gift-head small {
   color: #d4b9a0;
-  font-size: 11px;
+  font-size: 10px;
 }
 
 .reward-gift-card {
   width: 100%;
-  --horizontal-art: 58px;
-  min-height: 78px;
-  padding: 6px 8px;
+  --horizontal-art: 48px;
+  min-height: 60px;
+  padding: 5px 7px;
 }
 
 .reward-rail-label {
+  flex: none;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
   padding: 0 2px;
 }
 
 .reward-rail-label span {
-  font: 700 13px/1.2 var(--serif);
+  font: 700 12.5px/1.2 var(--serif);
   color: #f5d69c;
   letter-spacing: .08em;
 }
 
 .reward-rail-label small {
   color: #bda48e;
-  font-size: 11px;
+  font-size: 10.5px;
 }
 
+/* 3 vertical portrait cards side-by-side so the entire reward screen fits cleanly in 1 mobile screen */
 .reward-card-rail {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 14px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
   flex: 1;
+  min-height: 0;
+  align-items: stretch;
   align-content: center;
+}
+
+/* 5-choice layout under 鸿运当头: 3 + 2 compact vertical cards fitting comfortably */
+.reward-card-rail--five {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-content: start;
+  overflow-y: auto;
+  padding-block: 4px;
+}
+
+.risk-boon-summary {
+  display: grid;
+  gap: 3px;
+  padding: 6px 9px;
+  border-radius: 6px;
+  border: 1px solid rgba(242, 134, 86, 0.72);
+  background: rgba(66, 20, 22, 0.9);
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+
+.risk-boon-summary__gain {
+  color: #a9f5d0;
+  font-weight: 700;
+}
+
+.risk-boon-summary__cost {
+  color: #ffaaa0;
+  font-weight: 700;
 }
 
 .reward-card-slot {
   position: relative;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
   perspective: 850px;
   transition: opacity .2s;
 }
@@ -584,13 +656,15 @@
 }
 
 .reward-card-slot .game-card {
+  width: 100%;
+  height: 100%;
   box-shadow: 0 8px 20px #090710d9, 0 0 14px var(--q-glow, rgba(180, 186, 196, 0.2));
 }
 
 .reward-card-slot .game-card.game-card--selected {
-  transform: translateY(-3px) scale(1.02);
+  transform: translateY(-4px);
   box-shadow:
-    0 0 0 2px rgba(255, 255, 255, 0.92),
+    0 0 0 2px rgba(255, 255, 255, 0.94),
     0 0 20px rgba(255, 255, 255, 0.52),
     0 10px 22px rgba(0, 0, 0, 0.6);
 }
@@ -598,7 +672,9 @@
 .ritual-card-back {
   display: grid;
   place-items: center;
-  min-height: clamp(136px, 17.8dvh, 155px);
+  width: 100%;
+  height: 100%;
+  min-height: clamp(190px, 34dvh, 270px);
   border: 1px solid #b37c50;
   border-radius: 8px;
   color: #f9c581;
@@ -608,7 +684,7 @@
 }
 
 .ritual-card-back i {
-  font: 400 clamp(24px, 7vw, 62px) var(--brush);
+  font: 400 clamp(26px, 7vw, 56px) var(--brush);
   font-style: normal;
   border: 1px solid #ba8155;
   padding: 3px 10px;
@@ -616,8 +692,34 @@
 }
 
 .ritual-reward-card {
-  min-height: clamp(116px, calc(17.8dvh - 22px), 133px);
+  width: 100%;
+  height: 100%;
+  min-height: clamp(190px, 34dvh, 270px);
+  aspect-ratio: auto;
   animation: reward-flip .40s cubic-bezier(.2, .71, .23, 1) both;
+}
+
+.ritual-reward-card .game-card__copy {
+  padding: 5px 5px 6px;
+  gap: 3px;
+}
+
+.ritual-reward-card .game-card__title-row strong {
+  font-size: clamp(11.5px, 3.1vw, 14px);
+}
+
+.ritual-reward-card .card-level-pill {
+  display: none;
+}
+
+.ritual-reward-card .game-card__quality {
+  font-size: 9.5px;
+}
+
+.ritual-reward-card .game-card__effect {
+  font-size: clamp(9.5px, 2.5vw, 11px);
+  line-height: 1.3;
+  -webkit-line-clamp: 4;
 }
 
 .reward-card-slot[data-quality="2"] .ritual-reward-card { animation-duration: .56s; }
@@ -673,14 +775,14 @@
 }
 
 .reward-skip {
-  min-height: 50px;
+  min-height: 44px;
   font-size: 13px;
 }
 
 .reward-confirm .reward-claim {
   width: 100%;
-  min-height: 50px;
-  font-size: 16px;
+  min-height: 44px;
+  font-size: 15px;
 }
 
 /* Full-screen spacious purge picker inside RewardDialog (replaces cramped 240px scrollbox) */

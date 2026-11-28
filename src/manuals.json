@@ -1,0 +1,2043 @@
+[
+  {
+    "id": "breath",
+    "name": "太虚引气诀",
+    "school": "均衡流",
+    "summary": "保持基础战斗规则（5手牌、3出牌、4出招、2弃牌、12牌组），无特殊限制，均衡全面。",
+    "ultimateSkillId": "blade-surge",
+    "ruleModifiers": [],
+    "mechanics": [],
+    "mastery": [
+      {
+        "stage": "入门",
+        "clears": 0,
+        "summary": "基础均衡规则"
+      },
+      {
+        "stage": "小成",
+        "clears": 10,
+        "summary": "独立伤害系数 +4%",
+        "ruleModifiers": [
+          {
+            "key": "finalDamageMultiplier",
+            "mode": "add",
+            "value": 0.04
+          }
+        ]
+      },
+      {
+        "stage": "大成",
+        "clears": 30,
+        "summary": "独立伤害系数 +8%",
+        "ruleModifiers": [
+          {
+            "key": "finalDamageMultiplier",
+            "mode": "add",
+            "value": 0.08
+          }
+        ]
+      },
+      {
+        "stage": "圆满",
+        "clears": 80,
+        "summary": "独立伤害系数 +12%，基础威力 +6%",
+        "ruleModifiers": [
+          {
+            "key": "finalDamageMultiplier",
+            "mode": "add",
+            "value": 0.12
+          },
+          {
+            "key": "basePowerMultiplier",
+            "mode": "add",
+            "value": 0.06
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hunyuan-qi",
+    "name": "混元一气功",
+    "school": "均衡流",
+    "summary": "每使用 1 种不同属性的辅助牌，倍率 M +0.15；受侵蚀牌滞手负面数值降低 30%。",
+    "ultimateSkillId": "harmony-burst",
+    "ruleModifiers": [],
+    "mechanics": [
+      {
+        "kind": "mPerDistinctElement",
+        "value": 15
+      },
+      {
+        "kind": "inHandCorruptionScale",
+        "scale": 0.7
+      }
+    ],
+    "mastery": [
+      {
+        "stage": "入门",
+        "clears": 0,
+        "summary": "每种不同属性倍率 +0.15"
+      },
+      {
+        "stage": "小成",
+        "clears": 10,
+        "summary": "每种不同属性倍率 +0.18",
+        "mechanicDelta": 3
+      },
+      {
+        "stage": "大成",
+        "clears": 30,
+        "summary": "每种不同属性倍率 +0.22",
+        "mechanicDelta": 7
+      },
+      {
+        "stage": "圆满",
+        "clears": 80,
+        "summary": "每种不同属性倍率 +0.26",
+        "mechanicDelta": 11
+      }
+    ]
+  },
+  {
+    "id": "jiuzhuan-xuan",
+    "name": "九转玄功",
+    "school": "均衡流",
+    "summary": "首次攻击伤害系数 0.85；每次出招后，本场后续攻击系数 +0.15（每场重置）。",
+    "ultimateSkillId": "blade-surge",
+    "ruleModifiers": [],
+    "mechanics": [
+      {
+        "kind": "rampAttackFactor",
+        "start": 0.85,
+        "step": 0.15
+      }
+    ],
+    "mastery": [
+      {
+        "stage": "入门",
+        "clears": 0,
+        "summary": "首招 0.85，每招 +0.15"
+      },
+      {
+        "stage": "小成",
+        "clears": 10,
+        "summary": "每招递进额外 +0.02（+0.17）",
+        "mechanicDelta": 0.02
+      },
+      {
+        "stage": "大成",
+        "clears": 30,
+        "summary": "每招递进额外 +0.04（+0.19）",
+        "mechanicDelta": 0.04
+      },
+      {
+        "stage": "圆满",
+        "clears": 80,
+        "summary": "每招递进额外 +0.06（+0.21）",
+        "mechanicDelta": 0.06
+      }
+    ]
+  },
+  {
+    "id": "baifa-tongxuan",
+    "name": "百法通玄诀",
+    "school": "多牌组合流",
+    "summary": "手牌 6 张，出牌上限 3 张，牌组容量 14 张，独立伤害系数 0.96。",
+    "restrictionHint": "手牌 6 · 容量 14 · 伤害×0.90",
+    "ultimateSkillId": "harmony-burst",
+    "ruleModifiers": [
+      {
+        "key": "handSize",
+        "mode": "set",
+        "value": 6
+      },
+      {
+        "key": "deckCapacity",
+        "mode": "set",
+        "value": 14
+      },
+      {
+        "key": "maxPlayCards",
+        "mode": "set",
+        "value": 3
+      },
+      {
+        "key": "finalDamageMultiplier",
+        "mode": "set",
+        "value": 0.96
+      }
+    ],
+    "mechanics": [],
+    "mastery": [
+      {
+        "stage": "入门",
+        "clears": 0,
+        "summary": "独立伤害系数 0.90"
+      },
+      {
+        "stage": "小成",
+        "clears": 10,
+        "summary": "独立伤害系数提升至 0.93",
+        "ruleModifiers": [
+          {
+            "key": "finalDamageMultiplier",
+            "mode": "add",
+            "value": 0.03
+          }
+        ]
+      },
+      {
+        "stage": "大成",
+        "clears": 30,
+        "summary": "独立伤害系数提升至 0.96",
+        "ruleModifiers": [
+          {
+            "key": "finalDamageMultiplier",
+            "mode": "add",
+            "value": 0.06
+          }
+        ]
+      },
+      {
+        "stage": "圆满",
+        "clears": 80,
+        "summary": "独立伤害系数提升至 1.00",
+        "ruleModifiers": [
+          {
+            "key": "finalDamageMultiplier",
+            "mode": "add",
+            "value": 0.1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "wanxiang-tianshu",
+    "name": "万象天书",
+    "school": "多牌组合流",
+    "summary": "手牌 7 张，出牌上限 4 张，牌组容量 14 张，独立伤害系数 0.65。",
+    "restrictionHint": "手牌 7 · 可选 4 张 · 伤害×0.75",
+    "ultimateSkillId": "harmony-burst",
+    "ruleModifiers": [
+      {
+        "key": "handSize",
+        "mode": "set",
+        "value": 7
+      },
+      {
+        "key": "maxPlayCards",
+        "mode": "set",
+        "value": 4
+      },
+      {
+        "key": "deckCapacity",
+        "mode": "set",
+        "value": 14
+      },
+      {
+        "key": "finalDamageMultiplier",
+        "mode": "set",
+        "value": 0.65
+      }
+    ],
+    "mechanics": [],
+    "mastery": [
+      {
+        "stage": "入门",
+        "clears": 0,
+        "summary": "独立伤害系数 0.75"
+      },
+      {
+        "stage": "小成",
+        "clears": 10,
+        "summary": "独立伤害系数提升至 0.78",
+        "ruleModifiers": [
+          {
+            "key": "finalDamageMultiplier",
+            "mode": "add",
+            "value": 0.03
+          }
+        ]
+      },
+      {
+        "stage": "大成",
+        "clears": 30,
+        "summary": "独立伤害系数提升至 0.82",
+        "ruleModifiers": [
+          {
+            "key": "finalDamageMultiplier",
+            "mode": "add",
+            "value": 0.07
+          }
+        ]
+      },
+      {
+        "stage": "圆满",
+        "clears": 80,
+        "summary": "独立伤害系数提升至 0.85",
+        "ruleModifiers": [
+          {
+            "key": "finalDamageMultiplier",
+            "mode": "add",
+            "value": 0.1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "wanfa-guizong",
+    "name": "万法归宗经",
+    "school": "多牌组合流",
+    "summary": "手牌 7 张，出牌上限 5 张，牌组容量 16 张，弃牌 1 次，独立伤害系数 0.34。",
+    "restrictionHint": "手牌 7 · 可选 5 张 · 弃牌 1 次",
+    "ultimateSkillId": "harmony-burst",
+    "ruleModifiers": [
+      {
+        "key": "handSize",
+        "mode": "set",
+        "value": 7
+      },
+      {
+        "key": "maxPlayCards",
+        "mode": "set",
+        "value": 5
+      },
+      {
+        "key": "deckCapacity",
+        "mode": "set",
+        "value": 16
+      },
+      {
+        "key": "maxDiscards",
+        "mode": "set",
+        "value": 1
+      },
+      {
+        "key": "finalDamageMultiplier",
+        "mode": "set",
+        "value": 0.34
+      }
+    ],
+    "mechanics": [],
+    "mastery": [
+      {
+        "stage": "入门",
+        "clears": 0,
+        "summary": "独立伤害系数 0.34"
+      },
+      {
+        "stage": "小成",
+        "clears": 10,
+        "summary": "独立伤害系数提升至 0.37",
+        "ruleModifiers": [
+          {
+            "key": "finalDamageMultiplier",
+            "mode": "add",
+            "value": 0.03
+          }
+        ]
+      },
+      {
+        "stage": "大成",
+        "clears": 30,
+        "summary": "独立伤害系数提升至 0.40",
+        "ruleModifiers": [
+          {
+            "key": "finalDamageMultiplier",
+            "mode": "add",
+            "value": 0.06
+          }
+        ]
+      },
+      {
+        "stage": "圆满",
+        "clears": 80,
+        "summary": "独立伤害系数提升至 0.44",
+        "ruleModifiers": [
+          {
+            "key": "finalDamageMultiplier",
+            "mode": "add",
+            "value": 0.1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dujian-wentian",
+    "name": "独剑问天诀",
+    "school": "单牌爆发流",
+    "summary": "手牌 5 张，出牌上限 1 张；仅装备「剑」类武器时享受独立伤害系数 2.65（非剑类武器不享受）。",
+    "restrictionHint": "仅可选 1 张 · 需装备剑类武器",
+    "ultimateSkillId": "blade-surge",
+    "ruleModifiers": [
+      {
+        "key": "handSize",
+        "mode": "set",
+        "value": 5
+      },
+      {
+        "key": "maxPlayCards",
+        "mode": "set",
+        "value": 1
+      }
+    ],
+    "mechanics": [
+      {
+        "kind": "weaponMatchFactor",
+        "weapon": "剑",
+        "factor": 2.65
+      }
+    ],
+    "mastery": [
+      {
+        "stage": "入门",
+        "clears": 0,
+        "summary": "剑类武器独立系数 2.0"
+      },
+      {
+        "stage": "小成",
+        "clears": 10,
+        "summary": "剑类武器独立系数 2.08",
+        "mechanicDelta": 0.08
+      },
+      {
+        "stage": "大成",
+        "clears": 30,
+        "summary": "剑类武器独立系数 2.16",
+        "mechanicDelta": 0.16
+      },
+      {
+        "stage": "圆满",
+        "clears": 80,
+        "summary": "剑类武器独立系数 2.25",
+        "mechanicDelta": 0.25
+      }
+    ]
+  },
+  {
+    "id": "jimie-mojing",
+    "name": "寂灭魔经",
+    "school": "单牌爆发流",
+    "summary": "手牌 3 张，出牌上限 1 张，独立伤害系数 3.10；受侵蚀牌的正面数值收益提高 20%。",
+    "restrictionHint": "手牌 3 张 · 仅可选 1 张 · 侵蚀正效+20%",
+    "ultimateSkillId": "blade-surge",
+    "ruleModifiers": [
+      {
+        "key": "handSize",
+        "mode": "set",
+        "value": 3
+      },
+      {
+        "key": "maxPlayCards",
+        "mode": "set",
+        "value": 1
+      },
+      {
+        "key": "finalDamageMultiplier",
+        "mode": "set",
+        "value": 3.1
+      }
+    ],
+    "mechanics": [
+      {
+        "kind": "corruptedPlayNumericPct",
+        "pct": 20
+      }
+    ],
+    "mastery": [
+      {
+        "stage": "入门",
+        "clears": 0,
+        "summary": "独立伤害系数 2.50"
+      },
+      {
+        "stage": "小成",
+        "clears": 10,
+        "summary": "独立伤害系数提升至 2.58",
+        "ruleModifiers": [
+          {
+            "key": "finalDamageMultiplier",
+            "mode": "add",
+            "value": 0.08
+          }
+        ]
+      },
+      {
+        "stage": "大成",
+        "clears": 30,
+        "summary": "独立伤害系数提升至 2.68",
+        "ruleModifiers": [
+          {
+            "key": "finalDamageMultiplier",
+            "mode": "add",
+            "value": 0.18
+          }
+        ]
+      },
+      {
+        "stage": "圆满",
+        "clears": 80,
+        "summary": "独立伤害系数提升至 2.78",
+        "ruleModifiers": [
+          {
+            "key": "finalDamageMultiplier",
+            "mode": "add",
+            "value": 0.28
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "yinian-zhanxian",
+    "name": "一念斩仙诀",
+    "school": "单牌爆发流",
+    "summary": "手牌 4 张，出牌上限 1 张，出招 3 次，牌组容量 8 张；仅出 1 张牌时独立伤害系数 3.50。",
+    "restrictionHint": "牌组上限 8 · 仅选 1 张 · 出招 3 次",
+    "ultimateSkillId": "blade-surge",
+    "ruleModifiers": [
+      {
+        "key": "handSize",
+        "mode": "set",
+        "value": 4
+      },
+      {
+        "key": "maxPlayCards",
+        "mode": "set",
+        "value": 1
+      },
+      {
+        "key": "maxAttacks",
+        "mode": "set",
+        "value": 3
+      },
+      {
+        "key": "deckCapacity",
+        "mode": "set",
+        "value": 8
+      }
+    ],
+    "mechanics": [
+      {
+        "kind": "exactSelectedFactor",
+        "count": 1,
+        "factor": 3.5,
+        "fallback": 1.0
+      }
+    ],
+    "mastery": [
+      {
+        "stage": "入门",
+        "clears": 0,
+        "summary": "恰选1张辅助伤害系数 2.80"
+      },
+      {
+        "stage": "小成",
+        "clears": 10,
+        "summary": "恰选1张辅助伤害系数 2.90",
+        "mechanicDelta": 0.1
+      },
+      {
+        "stage": "大成",
+        "clears": 30,
+        "summary": "恰选1张辅助伤害系数 3.00",
+        "mechanicDelta": 0.2
+      },
+      {
+        "stage": "圆满",
+        "clears": 80,
+        "summary": "恰选1张辅助伤害系数 3.12",
+        "mechanicDelta": 0.32
+      }
+    ]
+  },
+  {
+    "id": "yubao-zhenjing",
+    "name": "御宝真经",
+    "school": "法宝御器流",
+    "summary": "开放第 4 个条件性法宝槽，出牌上限 2 张，独立伤害系数 1.28。",
+    "restrictionHint": "开放法宝槽 · 可选 2 张",
+    "ultimateSkillId": "harmony-burst",
+    "ruleModifiers": [
+      {
+        "key": "treasureSlots",
+        "mode": "set",
+        "value": 1
+      },
+      {
+        "key": "maxPlayCards",
+        "mode": "set",
+        "value": 2
+      },
+      {
+        "key": "finalDamageMultiplier",
+        "mode": "set",
+        "value": 1.28
+      }
+    ],
+    "mechanics": [],
+    "mastery": [
+      {
+        "stage": "入门",
+        "clears": 0,
+        "summary": "开放 1 个法宝槽位"
+      },
+      {
+        "stage": "小成",
+        "clears": 10,
+        "summary": "法宝数值效果 +10%",
+        "ruleModifiers": [
+          {
+            "key": "treasureScaleBonus",
+            "mode": "add",
+            "value": 0.1
+          }
+        ]
+      },
+      {
+        "stage": "大成",
+        "clears": 30,
+        "summary": "法宝数值效果 +20%",
+        "ruleModifiers": [
+          {
+            "key": "treasureScaleBonus",
+            "mode": "add",
+            "value": 0.2
+          }
+        ]
+      },
+      {
+        "stage": "圆满",
+        "clears": 80,
+        "summary": "法宝数值效果 +30%，伤害 +5%",
+        "ruleModifiers": [
+          {
+            "key": "treasureScaleBonus",
+            "mode": "add",
+            "value": 0.3
+          },
+          {
+            "key": "finalDamageMultiplier",
+            "mode": "add",
+            "value": 0.05
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tiangong-lianqi",
+    "name": "天工炼器诀",
+    "school": "法宝御器流",
+    "summary": "开放 1 个法宝槽位，手牌 4 张，装备基础威力提高 40%。",
+    "restrictionHint": "开放法宝槽 · 手牌 4 张 · 装备威力+40%",
+    "ultimateSkillId": "blade-surge",
+    "ruleModifiers": [
+      {
+        "key": "treasureSlots",
+        "mode": "set",
+        "value": 1
+      },
+      {
+        "key": "handSize",
+        "mode": "set",
+        "value": 4
+      },
+      {
+        "key": "equipmentPowerBonus",
+        "mode": "add",
+        "value": 0.4
+      }
+    ],
+    "mechanics": [],
+    "mastery": [
+      {
+        "stage": "入门",
+        "clears": 0,
+        "summary": "装备基础威力 +40%"
+      },
+      {
+        "stage": "小成",
+        "clears": 10,
+        "summary": "装备基础威力 +48%",
+        "ruleModifiers": [
+          {
+            "key": "equipmentPowerBonus",
+            "mode": "add",
+            "value": 0.08
+          }
+        ]
+      },
+      {
+        "stage": "大成",
+        "clears": 30,
+        "summary": "装备基础威力 +56%",
+        "ruleModifiers": [
+          {
+            "key": "equipmentPowerBonus",
+            "mode": "add",
+            "value": 0.16
+          }
+        ]
+      },
+      {
+        "stage": "圆满",
+        "clears": 80,
+        "summary": "装备基础威力 +65%",
+        "ruleModifiers": [
+          {
+            "key": "equipmentPowerBonus",
+            "mode": "add",
+            "value": 0.25
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "wanqi-chaozong",
+    "name": "万器朝宗诀",
+    "school": "法宝御器流",
+    "summary": "开放第 4 个条件性法宝槽，法宝效果放大 +60%，出牌上限 2 张，独立伤害系数 1.55。",
+    "restrictionHint": "开放法宝槽 · 法宝数值+50% · 可选 2 张",
+    "ultimateSkillId": "harmony-burst",
+    "ruleModifiers": [
+      {
+        "key": "treasureSlots",
+        "mode": "set",
+        "value": 1
+      },
+      {
+        "key": "maxPlayCards",
+        "mode": "set",
+        "value": 2
+      },
+      {
+        "key": "treasureScaleBonus",
+        "mode": "add",
+        "value": 0.6
+      },
+      {
+        "key": "finalDamageMultiplier",
+        "mode": "set",
+        "value": 1.55
+      }
+    ],
+    "mechanics": [],
+    "mastery": [
+      {
+        "stage": "入门",
+        "clears": 0,
+        "summary": "法宝数值 +50%，系数 0.85"
+      },
+      {
+        "stage": "小成",
+        "clears": 10,
+        "summary": "独立伤害系数提升至 0.89",
+        "ruleModifiers": [
+          {
+            "key": "finalDamageMultiplier",
+            "mode": "add",
+            "value": 0.04
+          }
+        ]
+      },
+      {
+        "stage": "大成",
+        "clears": 30,
+        "summary": "独立伤害系数提升至 0.93，法宝数值 +60%",
+        "ruleModifiers": [
+          {
+            "key": "finalDamageMultiplier",
+            "mode": "add",
+            "value": 0.08
+          },
+          {
+            "key": "treasureScaleBonus",
+            "mode": "add",
+            "value": 0.1
+          }
+        ]
+      },
+      {
+        "stage": "圆满",
+        "clears": 80,
+        "summary": "独立伤害系数提升至 0.97，法宝数值 +70%",
+        "ruleModifiers": [
+          {
+            "key": "finalDamageMultiplier",
+            "mode": "add",
+            "value": 0.12
+          },
+          {
+            "key": "treasureScaleBonus",
+            "mode": "add",
+            "value": 0.2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "lunhui-yantian",
+    "name": "轮回衍天诀",
+    "school": "弃牌运转流",
+    "summary": "弃牌 4 次，独立伤害系数 1.35；每弃牌 1 次倍率 +0.80，弃掉受侵蚀牌额外倍率 +0.35。",
+    "restrictionHint": "弃牌 4 次 · 弃侵蚀牌额外叠倍率",
+    "ultimateSkillId": "cycle-shift",
+    "ruleModifiers": [
+      {
+        "key": "maxDiscards",
+        "mode": "set",
+        "value": 4
+      },
+      {
+        "key": "basePowerMultiplier",
+        "mode": "set",
+        "value": 1.0
+      },
+      {
+        "key": "finalDamageMultiplier",
+        "mode": "set",
+        "value": 1.35
+      }
+    ],
+    "mechanics": [
+      {
+        "kind": "discardStackM",
+        "perDiscard": 80
+      },
+      {
+        "kind": "discardCorruptedBonusM",
+        "value": 35
+      }
+    ],
+    "mastery": [
+      {
+        "stage": "入门",
+        "clears": 0,
+        "summary": "每次弃牌下招倍率 +0.35"
+      },
+      {
+        "stage": "小成",
+        "clears": 10,
+        "summary": "每次弃牌下招倍率 +0.40",
+        "mechanicDelta": 5
+      },
+      {
+        "stage": "大成",
+        "clears": 30,
+        "summary": "每次弃牌下招倍率 +0.45",
+        "mechanicDelta": 10
+      },
+      {
+        "stage": "圆满",
+        "clears": 80,
+        "summary": "每次弃牌下招倍率 +0.52",
+        "mechanicDelta": 17
+      }
+    ]
+  },
+  {
+    "id": "kurong-shengmie",
+    "name": "枯荣生灭功",
+    "school": "弃牌运转流",
+    "summary": "手牌 4 张，弃牌 3 次，独立伤害系数 1.12；每弃 1 张牌为下次出招提供基础威力 30% 的加成。",
+    "restrictionHint": "手牌 4 · 弃牌 3 次 · 弃牌叠威力",
+    "ultimateSkillId": "cycle-shift",
+    "ruleModifiers": [
+      {
+        "key": "handSize",
+        "mode": "set",
+        "value": 4
+      },
+      {
+        "key": "maxDiscards",
+        "mode": "set",
+        "value": 3
+      },
+      {
+        "key": "finalDamageMultiplier",
+        "mode": "set",
+        "value": 1.12
+      }
+    ],
+    "mechanics": [
+      {
+        "kind": "discardCardPowerPct",
+        "pct": 30
+      }
+    ],
+    "mastery": [
+      {
+        "stage": "入门",
+        "clears": 0,
+        "summary": "每弃 1 张获基础威力 15%"
+      },
+      {
+        "stage": "小成",
+        "clears": 10,
+        "summary": "每弃 1 张获基础威力 18%",
+        "mechanicDelta": 3
+      },
+      {
+        "stage": "大成",
+        "clears": 30,
+        "summary": "每弃 1 张获基础威力 21%",
+        "mechanicDelta": 6
+      },
+      {
+        "stage": "圆满",
+        "clears": 80,
+        "summary": "每弃 1 张获基础威力 25%",
+        "mechanicDelta": 10
+      }
+    ]
+  },
+  {
+    "id": "tianji-yishu",
+    "name": "天机易数诀",
+    "school": "弃牌运转流",
+    "summary": "手牌 6 张，出牌上限 2 张，弃牌 4 次；每次成功弃牌额外 +15 神通能量；独立伤害系数 1.85。",
+    "restrictionHint": "手牌 6 · 可选 2 · 弃牌 4 次蓄神通",
+    "ultimateSkillId": "harmony-burst",
+    "ruleModifiers": [
+      {
+        "key": "handSize",
+        "mode": "set",
+        "value": 6
+      },
+      {
+        "key": "maxPlayCards",
+        "mode": "set",
+        "value": 2
+      },
+      {
+        "key": "maxDiscards",
+        "mode": "set",
+        "value": 4
+      },
+      {
+        "key": "finalDamageMultiplier",
+        "mode": "set",
+        "value": 1.85
+      }
+    ],
+    "mechanics": [
+      {
+        "kind": "discardQiBonus",
+        "qi": 15
+      }
+    ],
+    "mastery": [
+      {
+        "stage": "入门",
+        "clears": 0,
+        "summary": "每次弃牌额外 +15 神通能量"
+      },
+      {
+        "stage": "小成",
+        "clears": 10,
+        "summary": "独立伤害系数提升至 0.94",
+        "ruleModifiers": [
+          {
+            "key": "finalDamageMultiplier",
+            "mode": "add",
+            "value": 0.04
+          }
+        ]
+      },
+      {
+        "stage": "大成",
+        "clears": 30,
+        "summary": "独立伤害系数提升至 0.98，弃牌能量 +18",
+        "ruleModifiers": [
+          {
+            "key": "finalDamageMultiplier",
+            "mode": "add",
+            "value": 0.08
+          }
+        ],
+        "mechanicDelta": 3
+      },
+      {
+        "stage": "圆满",
+        "clears": 80,
+        "summary": "独立伤害系数提升至 1.02，弃牌能量 +20",
+        "ruleModifiers": [
+          {
+            "key": "finalDamageMultiplier",
+            "mode": "add",
+            "value": 0.12
+          }
+        ],
+        "mechanicDelta": 5
+      }
+    ]
+  },
+  {
+    "id": "wuxing-lunzhuan",
+    "name": "五行轮转诀",
+    "school": "五行生克流",
+    "summary": "每次触发五行相生，共鸣倍率 R 额外 +0.20（每招最多触发 3 次）。",
+    "ultimateSkillId": "harmony-burst",
+    "ruleModifiers": [],
+    "mechanics": [
+      {
+        "kind": "fiveGenBonusR",
+        "perPair": 20,
+        "maxPairs": 3
+      }
+    ],
+    "mastery": [
+      {
+        "stage": "入门",
+        "clears": 0,
+        "summary": "每次五行相生共鸣 +0.20（至多3次）"
+      },
+      {
+        "stage": "小成",
+        "clears": 10,
+        "summary": "每次五行相生共鸣 +0.24",
+        "mechanicDelta": 4
+      },
+      {
+        "stage": "大成",
+        "clears": 30,
+        "summary": "每次五行相生共鸣 +0.28",
+        "mechanicDelta": 8
+      },
+      {
+        "stage": "圆满",
+        "clears": 80,
+        "summary": "每次五行相生共鸣 +0.33",
+        "mechanicDelta": 13
+      }
+    ]
+  },
+  {
+    "id": "wuxing-poji",
+    "name": "五行破极经",
+    "school": "五行生克流",
+    "summary": "属性克制时辅助牌收益 +70%，被克制时辅助牌收益 -35%。",
+    "restrictionHint": "克敌+50% · 受克-50%",
+    "ultimateSkillId": "blade-surge",
+    "ruleModifiers": [],
+    "mechanics": [
+      {
+        "kind": "counterAuxScale",
+        "counterBonus": 70,
+        "resistedPenalty": 35
+      }
+    ],
+    "mastery": [
+      {
+        "stage": "入门",
+        "clears": 0,
+        "summary": "克制增益 +50%，受克 -50%"
+      },
+      {
+        "stage": "小成",
+        "clears": 10,
+        "summary": "克制增益 +58%",
+        "mechanicDelta": 8
+      },
+      {
+        "stage": "大成",
+        "clears": 30,
+        "summary": "克制增益 +66%",
+        "mechanicDelta": 16
+      },
+      {
+        "stage": "圆满",
+        "clears": 80,
+        "summary": "克制增益 +75%",
+        "mechanicDelta": 25
+      }
+    ]
+  },
+  {
+    "id": "hundun-huasheng",
+    "name": "混沌化生诀",
+    "school": "五行生克流",
+    "summary": "手牌 6 张，出牌上限 4 张；恰选 4 种不同属性触发独立伤害系数 0.88，否则为 0.65。",
+    "restrictionHint": "手牌 6 · 可选 4 · 4异属性×1.8",
+    "ultimateSkillId": "harmony-burst",
+    "ruleModifiers": [
+      {
+        "key": "handSize",
+        "mode": "set",
+        "value": 6
+      },
+      {
+        "key": "maxPlayCards",
+        "mode": "set",
+        "value": 4
+      }
+    ],
+    "mechanics": [
+      {
+        "kind": "exactDistinctFactor",
+        "count": 4,
+        "factor": 0.88,
+        "fallback": 0.65
+      }
+    ],
+    "mastery": [
+      {
+        "stage": "入门",
+        "clears": 0,
+        "summary": "4种不同属性系数 1.80，未满 0.85"
+      },
+      {
+        "stage": "小成",
+        "clears": 10,
+        "summary": "4种不同属性系数 1.88",
+        "mechanicDelta": 0.08
+      },
+      {
+        "stage": "大成",
+        "clears": 30,
+        "summary": "4种不同属性系数 1.96",
+        "mechanicDelta": 0.16
+      },
+      {
+        "stage": "圆满",
+        "clears": 80,
+        "summary": "4种不同属性系数 2.06",
+        "mechanicDelta": 0.26
+      }
+    ]
+  },
+  {
+    "id": "jiujie-leidian",
+    "name": "九劫雷典",
+    "school": "速攻流",
+    "summary": "每场出招上限 2 次，独立伤害系数 2.2，雷系辅助牌数值增益 +20%。",
+    "restrictionHint": "本场出招上限 2 次 · 雷系+20%",
+    "ultimateSkillId": "blade-surge",
+    "ruleModifiers": [
+      {
+        "key": "maxAttacks",
+        "mode": "set",
+        "value": 2
+      },
+      {
+        "key": "finalDamageMultiplier",
+        "mode": "set",
+        "value": 2.2
+      }
+    ],
+    "mechanics": [
+      {
+        "kind": "elementAuxScale",
+        "element": "雷",
+        "bonus": 20
+      }
+    ],
+    "mastery": [
+      {
+        "stage": "入门",
+        "clears": 0,
+        "summary": "独立伤害系数 2.20，雷系 +20%"
+      },
+      {
+        "stage": "小成",
+        "clears": 10,
+        "summary": "独立伤害系数 2.28，雷系 +25%",
+        "ruleModifiers": [
+          {
+            "key": "finalDamageMultiplier",
+            "mode": "add",
+            "value": 0.08
+          }
+        ],
+        "mechanicDelta": 5
+      },
+      {
+        "stage": "大成",
+        "clears": 30,
+        "summary": "独立伤害系数 2.36，雷系 +30%",
+        "ruleModifiers": [
+          {
+            "key": "finalDamageMultiplier",
+            "mode": "add",
+            "value": 0.16
+          }
+        ],
+        "mechanicDelta": 10
+      },
+      {
+        "stage": "圆满",
+        "clears": 80,
+        "summary": "独立伤害系数 2.46，雷系 +35%",
+        "ruleModifiers": [
+          {
+            "key": "finalDamageMultiplier",
+            "mode": "add",
+            "value": 0.26
+          }
+        ],
+        "mechanicDelta": 15
+      }
+    ]
+  },
+  {
+    "id": "lieyang-fentian",
+    "name": "烈阳焚天诀",
+    "school": "速攻流",
+    "summary": "出招 3 次，禁止弃牌，独立伤害系数 1.42，火系辅助牌倍率收益 +50%。",
+    "restrictionHint": "出招 3 次 · 禁止弃牌 · 火系倍率+50%",
+    "ultimateSkillId": "blade-surge",
+    "ruleModifiers": [
+      {
+        "key": "maxAttacks",
+        "mode": "set",
+        "value": 3
+      },
+      {
+        "key": "maxDiscards",
+        "mode": "set",
+        "value": 0
+      },
+      {
+        "key": "finalDamageMultiplier",
+        "mode": "set",
+        "value": 1.42
+      }
+    ],
+    "mechanics": [
+      {
+        "kind": "elementAuxScale",
+        "element": "火",
+        "bonus": 50,
+        "onlyMult": true
+      }
+    ],
+    "mastery": [
+      {
+        "stage": "入门",
+        "clears": 0,
+        "summary": "火系倍率增益 +50%"
+      },
+      {
+        "stage": "小成",
+        "clears": 10,
+        "summary": "火系倍率增益 +60%，伤害 +5%",
+        "ruleModifiers": [
+          {
+            "key": "finalDamageMultiplier",
+            "mode": "add",
+            "value": 0.05
+          }
+        ],
+        "mechanicDelta": 10
+      },
+      {
+        "stage": "大成",
+        "clears": 30,
+        "summary": "火系倍率增益 +70%，伤害 +10%",
+        "ruleModifiers": [
+          {
+            "key": "finalDamageMultiplier",
+            "mode": "add",
+            "value": 0.1
+          }
+        ],
+        "mechanicDelta": 20
+      },
+      {
+        "stage": "圆满",
+        "clears": 80,
+        "summary": "火系倍率增益 +85%，伤害 +15%",
+        "ruleModifiers": [
+          {
+            "key": "finalDamageMultiplier",
+            "mode": "add",
+            "value": 0.15
+          }
+        ],
+        "mechanicDelta": 35
+      }
+    ]
+  },
+  {
+    "id": "tianmo-jieti",
+    "name": "天魔解体经",
+    "school": "速攻流",
+    "summary": "每场出招 2 次：首招伤害系数 3.0、次招伤害系数 2.0；禁止释放神通。",
+    "restrictionHint": "出招 2 次 · 神通禁用",
+    "ultimateSkillId": "blade-surge",
+    "ruleModifiers": [
+      {
+        "key": "maxAttacks",
+        "mode": "set",
+        "value": 2
+      },
+      {
+        "key": "allowSkill",
+        "mode": "set",
+        "value": false
+      }
+    ],
+    "mechanics": [
+      {
+        "kind": "attackScheduleFactor",
+        "factors": [
+          3.0,
+          2.0
+        ]
+      }
+    ],
+    "mastery": [
+      {
+        "stage": "入门",
+        "clears": 0,
+        "summary": "首招 3.0，次招 2.0，神通禁用"
+      },
+      {
+        "stage": "小成",
+        "clears": 10,
+        "summary": "各招系数 +0.10",
+        "mechanicDelta": 0.1
+      },
+      {
+        "stage": "大成",
+        "clears": 30,
+        "summary": "各招系数 +0.20",
+        "mechanicDelta": 0.2
+      },
+      {
+        "stage": "圆满",
+        "clears": 80,
+        "summary": "各招系数 +0.32",
+        "mechanicDelta": 0.32
+      }
+    ]
+  },
+  {
+    "id": "changsheng-bumie",
+    "name": "长生不灭经",
+    "school": "持久战流",
+    "summary": "每场出招 6 次，独立伤害系数 0.86；跨轮反噬惩罚减轻 30%。",
+    "restrictionHint": "出招 6 次 · 跨轮反噬减轻30%",
+    "ultimateSkillId": "harmony-burst",
+    "ruleModifiers": [
+      {
+        "key": "maxAttacks",
+        "mode": "set",
+        "value": 6
+      },
+      {
+        "key": "finalDamageMultiplier",
+        "mode": "set",
+        "value": 0.86
+      }
+    ],
+    "mechanics": [
+      {
+        "kind": "crossTurnBacklashReducePct",
+        "pct": 30
+      }
+    ],
+    "mastery": [
+      {
+        "stage": "入门",
+        "clears": 0,
+        "summary": "独立伤害系数 0.70"
+      },
+      {
+        "stage": "小成",
+        "clears": 10,
+        "summary": "独立伤害系数提升至 0.73",
+        "ruleModifiers": [
+          {
+            "key": "finalDamageMultiplier",
+            "mode": "add",
+            "value": 0.03
+          }
+        ]
+      },
+      {
+        "stage": "大成",
+        "clears": 30,
+        "summary": "独立伤害系数提升至 0.76",
+        "ruleModifiers": [
+          {
+            "key": "finalDamageMultiplier",
+            "mode": "add",
+            "value": 0.06
+          }
+        ]
+      },
+      {
+        "stage": "圆满",
+        "clears": 80,
+        "summary": "独立伤害系数提升至 0.80",
+        "ruleModifiers": [
+          {
+            "key": "finalDamageMultiplier",
+            "mode": "add",
+            "value": 0.1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dishui-chuanshi",
+    "name": "滴水穿石诀",
+    "school": "持久战流",
+    "summary": "每场出招 6 次；伤害系数从 0.78 起每次出招递增 +0.12（终招可达 1.38）。",
+    "restrictionHint": "出招 6 次 · 渐进增伤",
+    "ultimateSkillId": "harmony-burst",
+    "ruleModifiers": [
+      {
+        "key": "maxAttacks",
+        "mode": "set",
+        "value": 6
+      }
+    ],
+    "mechanics": [
+      {
+        "kind": "rampAttackFactor",
+        "start": 0.78,
+        "step": 0.12
+      }
+    ],
+    "mastery": [
+      {
+        "stage": "入门",
+        "clears": 0,
+        "summary": "首招 0.65，每招 +0.10"
+      },
+      {
+        "stage": "小成",
+        "clears": 10,
+        "summary": "每招递进 +0.115",
+        "mechanicDelta": 0.015
+      },
+      {
+        "stage": "大成",
+        "clears": 30,
+        "summary": "每招递进 +0.13",
+        "mechanicDelta": 0.03
+      },
+      {
+        "stage": "圆满",
+        "clears": 80,
+        "summary": "每招递进 +0.15",
+        "mechanicDelta": 0.05
+      }
+    ]
+  },
+  {
+    "id": "shengsheng-zaohua",
+    "name": "生生造化经",
+    "school": "持久战流",
+    "summary": "每场出招 5 次，出牌上限 2 张，独立伤害系数 1.52；主动补牌可额外洗回弃牌 1 次。",
+    "restrictionHint": "出招 5 次 · 可选 2 · 主动补牌回收 +1 次",
+    "ultimateSkillId": "harmony-burst",
+    "ruleModifiers": [
+      {
+        "key": "maxAttacks",
+        "mode": "set",
+        "value": 5
+      },
+      {
+        "key": "maxPlayCards",
+        "mode": "set",
+        "value": 2
+      },
+      {
+        "key": "finalDamageMultiplier",
+        "mode": "set",
+        "value": 1.52
+      },
+      {
+        "key": "extraRecycleCount",
+        "mode": "add",
+        "value": 1
+      }
+    ],
+    "mechanics": [],
+    "mastery": [
+      {
+        "stage": "入门",
+        "clears": 0,
+        "summary": "独立伤害系数 0.80，主动补牌回收 +1 次"
+      },
+      {
+        "stage": "小成",
+        "clears": 10,
+        "summary": "独立伤害系数提升至 0.84",
+        "ruleModifiers": [
+          {
+            "key": "finalDamageMultiplier",
+            "mode": "add",
+            "value": 0.04
+          }
+        ]
+      },
+      {
+        "stage": "大成",
+        "clears": 30,
+        "summary": "独立伤害系数提升至 0.88",
+        "ruleModifiers": [
+          {
+            "key": "finalDamageMultiplier",
+            "mode": "add",
+            "value": 0.08
+          }
+        ]
+      },
+      {
+        "stage": "圆满",
+        "clears": 80,
+        "summary": "独立伤害系数提升至 0.93",
+        "ruleModifiers": [
+          {
+            "key": "finalDamageMultiplier",
+            "mode": "add",
+            "value": 0.13
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "juling-guiyuan",
+    "name": "聚灵归元诀",
+    "school": "神通蓄力流",
+    "summary": "神通蓄力上限降至 70，神通威力 ×1.25，普通攻击伤害系数 0.95。",
+    "restrictionHint": "神通上限 70 · 普攻×0.85",
+    "ultimateSkillId": "blade-surge",
+    "ruleModifiers": [
+      {
+        "key": "skillEnergyMax",
+        "mode": "set",
+        "value": 70
+      },
+      {
+        "key": "skillPowerMultiplier",
+        "mode": "set",
+        "value": 1.25
+      }
+    ],
+    "mechanics": [
+      {
+        "kind": "normalAttackFactor",
+        "factor": 0.95
+      }
+    ],
+    "mastery": [
+      {
+        "stage": "入门",
+        "clears": 0,
+        "summary": "神通上限 70，普攻系数 0.85"
+      },
+      {
+        "stage": "小成",
+        "clears": 10,
+        "summary": "普攻系数提升至 0.89",
+        "mechanicDelta": 0.04
+      },
+      {
+        "stage": "大成",
+        "clears": 30,
+        "summary": "普攻系数提升至 0.93，神通强度 +8%",
+        "mechanicDelta": 0.08,
+        "ruleModifiers": [
+          {
+            "key": "skillPowerMultiplier",
+            "mode": "add",
+            "value": 0.08
+          }
+        ]
+      },
+      {
+        "stage": "圆满",
+        "clears": 80,
+        "summary": "普攻系数提升至 0.97，神通强度 +15%",
+        "mechanicDelta": 0.12,
+        "ruleModifiers": [
+          {
+            "key": "skillPowerMultiplier",
+            "mode": "add",
+            "value": 0.15
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "taishang-wangqing",
+    "name": "太上忘情录",
+    "school": "神通蓄力流",
+    "summary": "神通蓄力上限降至 60，神通威力 ×1.55，出牌上限 2 张；每场抵消第 1 次敌方侵蚀。",
+    "restrictionHint": "神通上限 60 · 抵消首次侵蚀",
+    "ultimateSkillId": "harmony-burst",
+    "ruleModifiers": [
+      {
+        "key": "skillEnergyMax",
+        "mode": "set",
+        "value": 60
+      },
+      {
+        "key": "skillPowerMultiplier",
+        "mode": "set",
+        "value": 1.55
+      },
+      {
+        "key": "maxPlayCards",
+        "mode": "set",
+        "value": 2
+      },
+      {
+        "key": "finalDamageMultiplier",
+        "mode": "set",
+        "value": 1.75
+      }
+    ],
+    "mechanics": [
+      {
+        "kind": "negateFirstCorruption",
+        "count": 1
+      }
+    ],
+    "mastery": [
+      {
+        "stage": "入门",
+        "clears": 0,
+        "summary": "神通上限 60，神通效果 +30%"
+      },
+      {
+        "stage": "小成",
+        "clears": 10,
+        "summary": "神通效果 +38%",
+        "ruleModifiers": [
+          {
+            "key": "skillPowerMultiplier",
+            "mode": "add",
+            "value": 0.08
+          }
+        ]
+      },
+      {
+        "stage": "大成",
+        "clears": 30,
+        "summary": "神通效果 +48%",
+        "ruleModifiers": [
+          {
+            "key": "skillPowerMultiplier",
+            "mode": "add",
+            "value": 0.18
+          }
+        ]
+      },
+      {
+        "stage": "圆满",
+        "clears": 80,
+        "summary": "神通效果 +60%",
+        "ruleModifiers": [
+          {
+            "key": "skillPowerMultiplier",
+            "mode": "add",
+            "value": 0.3
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dadao-hongmeng",
+    "name": "大道鸿蒙经",
+    "school": "神通蓄力流",
+    "summary": "神通蓄力上限 130，神通威力 ×2.50，普通攻击伤害系数 0.92。",
+    "restrictionHint": "神通上限 150 · 神通+120% · 普攻×0.80",
+    "ultimateSkillId": "blade-surge",
+    "ruleModifiers": [
+      {
+        "key": "skillEnergyMax",
+        "mode": "set",
+        "value": 130
+      },
+      {
+        "key": "skillPowerMultiplier",
+        "mode": "set",
+        "value": 2.5
+      }
+    ],
+    "mechanics": [
+      {
+        "kind": "normalAttackFactor",
+        "factor": 0.92
+      }
+    ],
+    "mastery": [
+      {
+        "stage": "入门",
+        "clears": 0,
+        "summary": "神通上限 150，神通效果 +120%"
+      },
+      {
+        "stage": "小成",
+        "clears": 10,
+        "summary": "普攻系数提升至 0.84",
+        "mechanicDelta": 0.04
+      },
+      {
+        "stage": "大成",
+        "clears": 30,
+        "summary": "普攻系数提升至 0.88，神通效果 +135%",
+        "mechanicDelta": 0.08,
+        "ruleModifiers": [
+          {
+            "key": "skillPowerMultiplier",
+            "mode": "add",
+            "value": 0.15
+          }
+        ]
+      },
+      {
+        "stage": "圆满",
+        "clears": 80,
+        "summary": "普攻系数提升至 0.92，神通效果 +150%",
+        "mechanicDelta": 0.12,
+        "ruleModifiers": [
+          {
+            "key": "skillPowerMultiplier",
+            "mode": "add",
+            "value": 0.3
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "wuxiang-xinjing",
+    "name": "无相心经",
+    "school": "特殊规则流",
+    "summary": "允许 0 张手牌出招：0 牌出招独立伤害系数 2.25，使用辅助牌出招系数 0.96。",
+    "restrictionHint": "可零辅助出招（×1.8） · 用牌×0.85",
+    "ultimateSkillId": "blade-surge",
+    "ruleModifiers": [
+      {
+        "key": "allowZeroCards",
+        "mode": "set",
+        "value": true
+      },
+      {
+        "key": "minPlayCards",
+        "mode": "set",
+        "value": 0
+      }
+    ],
+    "mechanics": [
+      {
+        "kind": "zeroAuxFactor",
+        "zeroFactor": 2.25,
+        "withAuxFactor": 0.96
+      }
+    ],
+    "mastery": [
+      {
+        "stage": "入门",
+        "clears": 0,
+        "summary": "零辅助出招系数 1.80，用牌 0.85"
+      },
+      {
+        "stage": "小成",
+        "clears": 10,
+        "summary": "零辅助出招系数 1.90",
+        "mechanicDelta": 0.1
+      },
+      {
+        "stage": "大成",
+        "clears": 30,
+        "summary": "零辅助出招系数 2.00",
+        "mechanicDelta": 0.2
+      },
+      {
+        "stage": "圆满",
+        "clears": 80,
+        "summary": "零辅助出招系数 2.15",
+        "mechanicDelta": 0.35
+      }
+    ]
+  },
+  {
+    "id": "yinyang-liangyi",
+    "name": "阴阳两仪诀",
+    "school": "特殊规则流",
+    "summary": "出牌上限 2 张；所选 2 张为不同属性时触发独立伤害系数 2.15，否则为 1.15。",
+    "restrictionHint": "可选 2 张 · 2异属性×1.8",
+    "ultimateSkillId": "harmony-burst",
+    "ruleModifiers": [
+      {
+        "key": "maxPlayCards",
+        "mode": "set",
+        "value": 2
+      }
+    ],
+    "mechanics": [
+      {
+        "kind": "exactDistinctFactor",
+        "count": 2,
+        "factor": 2.15,
+        "fallback": 1.15
+      }
+    ],
+    "mastery": [
+      {
+        "stage": "入门",
+        "clears": 0,
+        "summary": "2张不同属性系数 1.80"
+      },
+      {
+        "stage": "小成",
+        "clears": 10,
+        "summary": "2张不同属性系数 1.88",
+        "mechanicDelta": 0.08
+      },
+      {
+        "stage": "大成",
+        "clears": 30,
+        "summary": "2张不同属性系数 1.96",
+        "mechanicDelta": 0.16
+      },
+      {
+        "stage": "圆满",
+        "clears": 80,
+        "summary": "2张不同属性系数 2.06",
+        "mechanicDelta": 0.26
+      }
+    ]
+  },
+  {
+    "id": "tianyan-sijiu",
+    "name": "天衍四九经",
+    "school": "特殊规则流",
+    "summary": "手牌 7 张，出牌上限 4 张，出招 5 次，禁止弃牌，独立伤害系数 0.66。",
+    "restrictionHint": "手7 · 出4 · 招5 · 禁弃牌",
+    "ultimateSkillId": "harmony-burst",
+    "ruleModifiers": [
+      {
+        "key": "handSize",
+        "mode": "set",
+        "value": 7
+      },
+      {
+        "key": "maxPlayCards",
+        "mode": "set",
+        "value": 4
+      },
+      {
+        "key": "maxAttacks",
+        "mode": "set",
+        "value": 5
+      },
+      {
+        "key": "maxDiscards",
+        "mode": "set",
+        "value": 0
+      },
+      {
+        "key": "finalDamageMultiplier",
+        "mode": "set",
+        "value": 0.66
+      }
+    ],
+    "mechanics": [],
+    "mastery": [
+      {
+        "stage": "入门",
+        "clears": 0,
+        "summary": "独立伤害系数 0.60"
+      },
+      {
+        "stage": "小成",
+        "clears": 10,
+        "summary": "独立伤害系数提升至 0.63",
+        "ruleModifiers": [
+          {
+            "key": "finalDamageMultiplier",
+            "mode": "add",
+            "value": 0.03
+          }
+        ]
+      },
+      {
+        "stage": "大成",
+        "clears": 30,
+        "summary": "独立伤害系数提升至 0.66",
+        "ruleModifiers": [
+          {
+            "key": "finalDamageMultiplier",
+            "mode": "add",
+            "value": 0.06
+          }
+        ]
+      },
+      {
+        "stage": "圆满",
+        "clears": 80,
+        "summary": "独立伤害系数提升至 0.70",
+        "ruleModifiers": [
+          {
+            "key": "finalDamageMultiplier",
+            "mode": "add",
+            "value": 0.1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tunmo-shitian",
+    "name": "吞魔噬天诀",
+    "school": "魔修流",
+    "summary": "弃牌 3 次；每场主动增加 2 次侵蚀，每放逐 1 张受侵蚀牌，本场后续伤害 +15%（最多累计 5 次）。",
+    "restrictionHint": "侵蚀+2 · 放逐受侵蚀牌伤+15%×5",
+    "ultimateSkillId": "blade-surge",
+    "ruleModifiers": [
+      {
+        "key": "maxDiscards",
+        "mode": "set",
+        "value": 3
+      }
+    ],
+    "mechanics": [
+      {
+        "kind": "extraCorruptionBudget",
+        "count": 2
+      },
+      {
+        "kind": "banishCurseDamagePct",
+        "perBanish": 15,
+        "maxStacks": 5
+      }
+    ],
+    "mastery": [
+      {
+        "stage": "入门",
+        "clears": 0,
+        "summary": "每放逐 1 张受侵蚀牌后续伤害 +15%（最多 5 次）"
+      },
+      {
+        "stage": "小成",
+        "clears": 10,
+        "summary": "每放逐 1 张受侵蚀牌后续伤害 +17%（最多 5 次）",
+        "mechanicDelta": 2
+      },
+      {
+        "stage": "大成",
+        "clears": 30,
+        "summary": "每放逐 1 张受侵蚀牌后续伤害 +19%（最多 5 次）",
+        "mechanicDelta": 4
+      },
+      {
+        "stage": "圆满",
+        "clears": 80,
+        "summary": "每放逐 1 张受侵蚀牌后续伤害 +21%（最多 5 次）",
+        "mechanicDelta": 6
+      }
+    ]
+  },
+  {
+    "id": "jiujie-bumie",
+    "name": "九劫不灭经",
+    "school": "魔修流",
+    "summary": "手牌中每留存 1 张未打出的受侵蚀牌提供 +35% 独立伤害增益（最多计 3 张）；滞手负面数值提高 50%。",
+    "restrictionHint": "留侵蚀牌伤+35%×3 · 滞手惩罚+50%",
+    "ultimateSkillId": "harmony-burst",
+    "ruleModifiers": [],
+    "mechanics": [
+      {
+        "kind": "unplayedCurseBonus",
+        "pctPerCard": 35,
+        "maxCards": 3,
+        "inHandPenaltyScale": 1.5
+      }
+    ],
+    "mastery": [
+      {
+        "stage": "入门",
+        "clears": 0,
+        "summary": "每张留手受侵蚀牌 +35% 独立伤害（上限 3 张）"
+      },
+      {
+        "stage": "小成",
+        "clears": 10,
+        "summary": "每张留手受侵蚀牌 +38% 独立伤害（上限 3 张）",
+        "mechanicDelta": 3
+      },
+      {
+        "stage": "大成",
+        "clears": 30,
+        "summary": "每张留手受侵蚀牌 +41% 独立伤害（上限 3 张）",
+        "mechanicDelta": 6
+      },
+      {
+        "stage": "圆满",
+        "clears": 80,
+        "summary": "每张留手受侵蚀牌 +45% 独立伤害（上限 3 张）",
+        "mechanicDelta": 10
+      }
+    ]
+  },
+  {
+    "id": "yimo-zhengdao",
+    "name": "以魔证道诀",
+    "school": "魔修流",
+    "summary": "出牌上限 2 张；主动增加 2 次侵蚀（优先双刃状态），强化双刃状态正面数值收益 +60%。",
+    "restrictionHint": "可选 2 张 · 侵蚀+2 · 双刃正效+60%",
+    "ultimateSkillId": "blade-surge",
+    "ruleModifiers": [
+      {
+        "key": "maxPlayCards",
+        "mode": "set",
+        "value": 2
+      }
+    ],
+    "mechanics": [
+      {
+        "kind": "cursePlayNumericScale",
+        "bonusPct": 60
+      },
+      {
+        "kind": "extraCorruptionBudget",
+        "count": 2
+      }
+    ],
+    "mastery": [
+      {
+        "stage": "入门",
+        "clears": 0,
+        "summary": "双刃侵蚀正面数值收益 +60%"
+      },
+      {
+        "stage": "小成",
+        "clears": 10,
+        "summary": "双刃侵蚀正面数值收益 +66%",
+        "mechanicDelta": 6
+      },
+      {
+        "stage": "大成",
+        "clears": 30,
+        "summary": "双刃侵蚀正面数值收益 +72%",
+        "mechanicDelta": 12
+      },
+      {
+        "stage": "圆满",
+        "clears": 80,
+        "summary": "双刃侵蚀正面数值收益 +80%",
+        "mechanicDelta": 20
+      }
+    ]
+  }
+]

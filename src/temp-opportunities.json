@@ -1,0 +1,231 @@
+{
+  "tempBoons": [
+    {
+      "id": "clear-jade",
+      "name": "清心玉符",
+      "badge": "灵物",
+      "icon": "玉",
+      "duration": "nextBattle",
+      "charges": 1,
+      "summary": "下一场抵消前 2 次敌方侵蚀",
+      "effects": { "negateCorruptions": 2 }
+    },
+    {
+      "id": "spirit-elixir",
+      "name": "聚灵仙丹",
+      "badge": "灵物",
+      "icon": "丹",
+      "duration": "nextBattle",
+      "charges": 1,
+      "summary": "下一场初始神通能量 +50",
+      "requires": { "allowSkill": true },
+      "effects": { "startQi": 50 }
+    },
+    {
+      "id": "heaven-eye",
+      "name": "天眼通明",
+      "badge": "赐福",
+      "icon": "眼",
+      "duration": "nextBattle",
+      "charges": 1,
+      "summary": "下一场手牌数量 +2（上限 7 张）",
+      "effects": { "handSizeBonus": 2 }
+    },
+    {
+      "id": "myriad-talisman",
+      "name": "万法灵符",
+      "badge": "灵物",
+      "icon": "符",
+      "duration": "nextBattle",
+      "charges": 1,
+      "summary": "下一场出牌上限 +1（上限 5 张）",
+      "effects": { "maxPlayBonus": 1 }
+    },
+    {
+      "id": "qiankun-art",
+      "name": "乾坤妙法",
+      "badge": "赐福",
+      "icon": "坤",
+      "duration": "nextBattle",
+      "charges": 1,
+      "summary": "下一场弃牌次数 +2（上限 4 次）",
+      "requires": { "allowDiscard": true },
+      "effects": { "discardBonus": 2 }
+    },
+    {
+      "id": "huitian-elixir",
+      "name": "回天仙丹",
+      "badge": "灵物",
+      "icon": "回",
+      "duration": "nextBattle",
+      "charges": 1,
+      "summary": "下一场额外获得 1 次出招机会（上限 6 次）",
+      "effects": { "attackBonus": 1 }
+    },
+    {
+      "id": "sun-blessing",
+      "name": "烈阳赐福",
+      "badge": "赐福",
+      "icon": "阳",
+      "duration": "nextBattle",
+      "charges": 1,
+      "summary": "下一场火系牌数值型正面效果 +50%",
+      "effects": { "elementNumericPct": { "element": "火", "pct": 50 } }
+    },
+    {
+      "id": "thunder-blessing",
+      "name": "雷神赐福",
+      "badge": "赐福",
+      "icon": "雷",
+      "duration": "nextBattle",
+      "charges": 1,
+      "summary": "下一场雷系牌数值型正面效果 +50%",
+      "effects": { "elementNumericPct": { "element": "雷", "pct": 50 } }
+    },
+    {
+      "id": "five-blessing",
+      "name": "五行赐福",
+      "badge": "赐福",
+      "icon": "行",
+      "duration": "nextBattle",
+      "charges": 1,
+      "summary": "下一场属性相生与共鸣增益 +50%",
+      "effects": { "resonanceGainPct": 50 }
+    },
+    {
+      "id": "innate-sword",
+      "name": "先天剑意",
+      "badge": "赐福",
+      "icon": "剑",
+      "duration": "nextBattle",
+      "charges": 1,
+      "summary": "下一场首次攻击伤害 ×2.0",
+      "effects": { "firstAttackFactor": 2.0 }
+    },
+    {
+      "id": "immortal-guide",
+      "name": "仙人指路",
+      "badge": "灵物",
+      "icon": "指",
+      "duration": "nextReward",
+      "charges": 1,
+      "summary": "下一次胜利至少出现 1 个稀有机缘",
+      "effects": { "guaranteeRareReward": true }
+    },
+    {
+      "id": "great-fortune",
+      "name": "鸿运当头",
+      "badge": "赐福",
+      "icon": "运",
+      "duration": "nextReward",
+      "charges": 1,
+      "summary": "下一次胜利奖励由三选一变为五选一",
+      "effects": { "rewardChoiceCount": 5 }
+    },
+    {
+      "id": "enlightenment-tea",
+      "name": "悟道灵茶",
+      "badge": "灵物",
+      "icon": "茶",
+      "duration": "nextClears",
+      "charges": 3,
+      "summary": "接下来 3 次有效通关获得双倍卡牌经验",
+      "effects": { "doubleCardXp": true }
+    }
+  ],
+  "riskBoons": [
+    {
+      "id": "demon-legacy",
+      "name": "魔道传承",
+      "badge": "试炼",
+      "icon": "魔",
+      "duration": "nextBattle",
+      "charges": 1,
+      "benefitText": "下一场最终伤害 +80%",
+      "costText": "下一场额外承受 3 次敌方侵蚀",
+      "effects": { "damageFactor": 1.8, "extraCorruptions": 3 }
+    },
+    {
+      "id": "heaven-trial",
+      "name": "天道试炼",
+      "badge": "试炼",
+      "icon": "劫",
+      "duration": "nextBattle",
+      "charges": 1,
+      "benefitText": "下一场胜出后额外获得 1 次独立三选一机缘",
+      "costText": "下一场敌人最大生命 +50%",
+      "effects": { "enemyHpPct": 50, "bonusRewardOnWin": true }
+    },
+    {
+      "id": "burn-life-dao",
+      "name": "燃命证道",
+      "badge": "试炼",
+      "icon": "命",
+      "duration": "nextBattle",
+      "charges": 1,
+      "benefitText": "下一场出牌上限 +2",
+      "costText": "下一场出招次数 -1",
+      "requires": { "minAttacks": 3 },
+      "effects": { "maxPlayBonus": 2, "attackMod": -1 }
+    },
+    {
+      "id": "desperate-rise",
+      "name": "绝处逢生",
+      "badge": "试炼",
+      "icon": "绝",
+      "duration": "nextBattle",
+      "charges": 1,
+      "benefitText": "下一场最终伤害 ×2.0",
+      "costText": "下一场无法弃牌",
+      "requires": { "allowDiscard": true },
+      "effects": { "damageFactor": 2.0, "disableDiscard": true }
+    },
+    {
+      "id": "steal-fortune",
+      "name": "逆天夺运",
+      "badge": "试炼",
+      "icon": "夺",
+      "duration": "nextBattle",
+      "charges": 1,
+      "benefitText": "立即获得 1 张符合条件的稀有新卡牌",
+      "costText": "下一场手牌数量 -2",
+      "requires": { "minHandSize": 5 },
+      "effects": { "immediateRareCard": true, "handSizeMod": -2 }
+    },
+    {
+      "id": "burn-boats",
+      "name": "破釜沉舟",
+      "badge": "试炼",
+      "icon": "釜",
+      "duration": "nextBattle",
+      "charges": 1,
+      "benefitText": "下一场基础威力 +100%",
+      "costText": "下一场无法释放神通",
+      "requires": { "allowSkill": true },
+      "effects": { "basePowerPct": 100, "disableSkill": true }
+    },
+    {
+      "id": "demon-temper",
+      "name": "心魔炼道",
+      "badge": "试炼",
+      "icon": "炼",
+      "duration": "nextBattle",
+      "charges": 1,
+      "benefitText": "下一场每打出 1 张受侵蚀牌，本场伤害 +15%（最多 5 层）",
+      "costText": "下一场敌方侵蚀预算 +3 张",
+      "effects": { "playCorruptedDamagePct": 15, "playCorruptedCap": 5, "extraCorruptions": 3 }
+    },
+    {
+      "id": "all-in-strike",
+      "name": "孤注一掷",
+      "badge": "试炼",
+      "icon": "孤",
+      "duration": "nextBattle",
+      "charges": 1,
+      "benefitText": "下一场第 1 次攻击伤害 ×3.0",
+      "costText": "下一场后续攻击伤害 ×0.70",
+      "requires": { "minAttacks": 2 },
+      "effects": { "firstAttackFactor": 3.0, "afterFirstAttackFactor": 0.7 }
+    }
+  ]
+}

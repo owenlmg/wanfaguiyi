@@ -4,12 +4,12 @@
     "name": "剑修",
     "tag": "剑修",
     "gear": {
-      "breath": "sword-manual",
-      "heart": "clear-heart"
+      "breath": "dujian-wentian",
+      "palm": "needle-form"
     },
     "deck": {
       "stone": "sword-root",
-      "spark": "cut-tide",
+      "spark": "solo-sword-heart",
       "dust": "sword-step"
     }
   },
@@ -18,8 +18,9 @@
     "name": "雷修",
     "tag": "雷修",
     "gear": {
-      "breath": "thunder-manual",
-      "sword": "thunder-staff"
+      "breath": "jiujie-leidian",
+      "sword": "thunder-staff",
+      "palm": "arc-form"
     },
     "deck": {
       "stone": "lightning-net",
@@ -32,8 +33,8 @@
     "name": "五行",
     "tag": "五行",
     "gear": {
-      "breath": "cycle-manual",
-      "seal": "wood-tripod"
+      "breath": "wuxing-lunzhuan",
+      "palm": "five-form"
     },
     "deck": {
       "spark": "earth-ember",
@@ -46,9 +47,9 @@
     "name": "单牌爆发",
     "tag": "单牌",
     "gear": {
-      "palm": "needle-form",
+      "breath": "jimie-mojing",
       "sword": "empty-saber",
-      "heart": "clear-heart"
+      "palm": "needle-form"
     },
     "deck": {
       "stone": "lone-moon",
@@ -59,30 +60,29 @@
   },
   {
     "id": "chorus",
-    "name": "多牌共鸣",
+    "name": "多牌组合",
     "tag": "共鸣",
     "gear": {
-      "heart": "star-heart",
-      "seal": "bronze-bell"
+      "breath": "baifa-tongxuan",
+      "palm": "five-form"
     },
     "deck": {
       "stone": "three-stars",
       "ice": "water-glass",
-      "dust": "empty-note"
+      "dust": "rainbow-harmony-charm"
     }
   },
   {
     "id": "discard",
-    "name": "弃牌成长",
+    "name": "弃牌运转",
     "tag": "弃牌",
     "gear": {
-      "breath": "ash-manual",
-      "heart": "ember-heart",
+      "breath": "lunhui-yantian",
       "palm": "step"
     },
     "deck": {
       "stone": "ash-water",
-      "leaf": "lightning-jar",
+      "leaf": "discard-cinder-talisman",
       "blade": "ash-gold"
     }
   }

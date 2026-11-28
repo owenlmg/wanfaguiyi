@@ -1,21 +1,22 @@
 import { writeFileSync } from 'node:fs'
 import {
-  beginBattle, beginRecovery, beginTrial, breakRealm, breakthroughReady,
-  chooseBranch, createPlayer, cultivateCard, editDeck, equipCard,
-  pendingBranches, raiseStar, redundantCommonUids, salvageCards,
+  applyDeckTrim, beginBattle, beginTrial, breakRealm, breakthroughReady,
+  chooseBranch, createPlayer, cultivateCard, deckCapacityFor, editDeck, equipCard,
+  isDeckOverCapacity, pendingBranches, raiseStar, recommendDeckUids,
   starPlan, strikePlayer, takeOpportunity, trainingRemaining
 } from '../src/campaign'
 import type { Player } from '../src/campaign'
-import { calculate, catalog, currentEnemyPhase, daoArtById, gearSlots, paths, redraw, toggleDaoArt } from '../src/engine'
+import { calculate, canRedraw, catalog, currentEnemyPhase, daoArtById, gearSlots, paths, redraw, rulesForRun, toggleDaoArt } from '../src/engine'
 import { chapterFor, encounterFor, realmName } from '../src/world'
 import { combinations } from '../src/selection'
 
 function best(player: Player, aggressive: boolean) {
   const run = player.battle!.run
+  const rules = rulesForRun(run)
   let value = -1n
   let damage = 0n
   let selected: number[] = []
-  for (const combo of combinations(run.hand)) {
+  for (const combo of combinations(run.hand, rules.maxPlayCards, rules.allowZeroCards)) {
     run.selected = combo
     const result = calculate(run, false)
     const hit = BigInt(result.damage)
@@ -30,15 +31,17 @@ function best(player: Player, aggressive: boolean) {
   return damage
 }
 
-function fight(player: Player, stage: number, aggressive: boolean, mode: 'battle' | 'trial' | 'recovery' = 'battle') {
-  if (!(mode === 'trial' ? beginTrial(player) : mode === 'recovery' ? beginRecovery(player) : beginBattle(player, stage))) {
+function fight(player: Player, stage: number, aggressive: boolean, mode: 'battle' | 'trial' = 'battle') {
+  if (isDeckOverCapacity(player)) applyDeckTrim(player, recommendDeckUids(player))
+  if (!(mode === 'trial' ? beginTrial(player) : beginBattle(player, stage))) {
     throw new Error('Invalid simulation battle')
   }
   const run = player.battle!.run
+  const rules = rulesForRun(run)
   while (run.phase === 'battle') {
     const phase = currentEnemyPhase(run)
     const art = run.daoArt ? daoArtById[run.daoArt] : undefined
-    if (art && (run.qi ?? 0) >= art.cost && !run.daoArtArmed) {
+    if (rules.allowSkill && art && (run.qi ?? 0) >= rules.skillEnergyMax && !run.daoArtArmed) {
       if (art.instant || phase?.kind === 'expose' || run.attacks <= 2) {
         toggleDaoArt(run)
       }
@@ -47,21 +50,23 @@ function fight(player: Player, stage: number, aggressive: boolean, mode: 'battle
       const copy = run.deck.find(c => c.uid === uid)
       return Boolean(copy && catalog[copy.id]?.curse)
     })
-    if (run.redraws && curseUids.length) {
-      run.selected = curseUids.slice(0, 3)
-      redraw(run)
+    if (curseUids.length) {
+      run.selected = curseUids.slice(0, rules.maxPlayCards)
+      if (canRedraw(run)) redraw(run)
     }
     const bestDamage = best(player, aggressive)
     const remaining = BigInt(run.expedition!.enemy.target) - BigInt(run.damage)
-    if (run.redraws && bestDamage * BigInt(run.attacks) < remaining * 11n / 10n) {
+    if (bestDamage * BigInt(run.attacks) < remaining * 11n / 10n) {
       const keep = run.selected
-      const rejects = run.hand.filter(uid => !keep.includes(uid)).slice(0, 3)
+      const rejects = run.hand.filter(uid => !keep.includes(uid)).slice(0, rules.maxPlayCards)
       run.selected = rejects.length ? rejects : run.hand.slice(0, 1)
-      redraw(run)
-      if (art && !art.instant && (run.qi ?? 0) >= art.cost && !run.daoArtArmed && (phase?.kind === 'expose' || run.attacks <= 2)) {
-        toggleDaoArt(run)
+      if (canRedraw(run)) {
+        redraw(run)
+        if (rules.allowSkill && art && !art.instant && (run.qi ?? 0) >= rules.skillEnergyMax && !run.daoArtArmed && (phase?.kind === 'expose' || run.attacks <= 2)) {
+          toggleDaoArt(run)
+        }
+        best(player, aggressive)
       }
-      best(player, aggressive)
     }
     strikePlayer(player, false)
   }
@@ -71,19 +76,28 @@ function fight(player: Player, stage: number, aggressive: boolean, mode: 'battle
 function camp(player: Player, affinity: string) {
   const available = player.pending?.choices
   if (available) {
-    const weights = { blessing: 29, purge: 22, material: 19, gear: 16, relic: 15, aux: 13, resonance: 12, advance: 6, curse: 0 }
+    const weights: Record<string, number> = {
+      blessing: 29, purge: 22, forget: 20, material: 19, gear: 16, relic: 15, aux: 13,
+      resonance: 12, advance: 6, curse: 0, 'level-pick': 28, 'star-up': 26, 'quality-up': 25,
+      'manual-enlighten': 24, 'gear-forge': 23, 'xp-random': 21, 'dupe-convert': 20,
+      'cultivation-pill': 18, 'xp-transfer': 15, 'unlock-manual': 26, 'unlock-treasure': 24,
+      'unlock-card': 14, 'temp-boon': 19, 'risk-boon': 14
+    }
     const pick = available.map((item, index) => ({
       item,
       index,
-      weight: weights[item.kind] + item.quality * 3 + (catalog[item.id]?.tags.includes(affinity) ? 8 : 0)
+      weight: (weights[item.kind] ?? 12) + item.quality * 3 + (catalog[item.id]?.tags.includes(affinity) ? 8 : 0)
     })).sort((a, b) => b.weight - a.weight)[0]
     const previous = player.nextUid
-    const purgeTarget = pick.item.kind === 'purge'
+    const purgeTarget = (pick.item.kind === 'purge' || pick.item.kind === 'forget')
       ? player.collection.filter(item => player.deck.includes(item.uid)).sort((a, b) =>
         (a.level + a.quality * 2 + Number(catalog[a.id].tags.includes(affinity)) * 4) -
         (b.level + b.quality * 2 + Number(catalog[b.id].tags.includes(affinity)) * 4))[0]?.uid
       : undefined
-    takeOpportunity(player, pick.index, purgeTarget)
+    const levelTarget = pick.item.kind === 'level-pick'
+      ? player.collection.filter(c => player.gear.includes(c.uid) || player.deck.includes(c.uid)).sort((a, b) => b.quality - a.quality || a.level - b.level)[0]?.uid
+      : undefined
+    takeOpportunity(player, pick.index, purgeTarget ?? levelTarget)
     if (player.nextUid > previous) {
       const card = player.collection[player.collection.length - 1]
       const options = player.gear.map((uid, index) => ({ card: player.collection.find(item => item.uid === uid)!, index }))
@@ -96,17 +110,17 @@ function camp(player: Player, affinity: string) {
           equipCard(player, weakest.index, card.uid)
         }
       } else if (catalog[card.id].slot === '辅助' && (catalog[card.id].tags.includes(affinity) || card.quality >= 2)) {
-        if (player.deck.length >= 12) {
-          const weakest = player.collection.filter(item => player.deck.includes(item.uid)).sort((a, b) =>
+        const cap = deckCapacityFor(player)
+        if (player.deck.length >= cap) {
+          const weakest = player.collection.filter(item => player.deck.includes(item.uid) && !catalog[item.id].curse).sort((a, b) =>
             a.level + Number(catalog[a.id].tags.includes(affinity)) * 3 - b.level - Number(catalog[b.id].tags.includes(affinity)) * 3)[0]
-          if (weakest.level <= card.quality + 2) editDeck(player, weakest.uid)
+          if (weakest && weakest.level <= card.quality + 2) editDeck(player, weakest.uid)
         }
-        if (player.deck.length < 12) editDeck(player, card.uid)
+        if (player.deck.length < cap) editDeck(player, card.uid)
       }
     }
+    if (isDeckOverCapacity(player)) applyDeckTrim(player, recommendDeckUids(player))
   }
-  const redundant = redundantCommonUids(player)
-  if (redundant.length >= 4) salvageCards(player, redundant)
   if (player.items.dust >= 2) {
     const slot = player.items.dust % 2 === 0 ? 0 : 2
     cultivateCard(player, player.gear[slot], Math.min(4, player.items.dust))
@@ -162,7 +176,7 @@ export function simulateCampaign(samples: number, limit: number) {
               const trial = fight(player, stage, true, 'trial')
               if (trial.phase !== 'reward') {
                 retries++
-                fight(player, stage, true, 'recovery')
+                fight(player, Math.max(0, stage - 1), true)
                 training++
                 camp(player, path?.tag ?? '')
               }
@@ -185,10 +199,6 @@ export function simulateCampaign(samples: number, limit: number) {
         const available = Array.from({ length: Math.min(stage, 10) }, (_, idx) => stage - idx - 1).find(s => trainingRemaining(player, s) > 0)
         if (available !== undefined) {
           fight(player, available, true)
-          training++
-          camp(player, path?.tag ?? '')
-        } else {
-          fight(player, stage, true, 'recovery')
           training++
           camp(player, path?.tag ?? '')
         }

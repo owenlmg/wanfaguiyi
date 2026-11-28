@@ -31,9 +31,9 @@ const navItems: { id: 'display' | 'audio' | 'save' | 'rules'; name: string }[] =
 ]
 
 const layoutOptions: { id: LayoutPreference; name: string; desc: string }[] = [
-  { id: 'auto', name: '自动适配', desc: '手机竖屏采用3×2装备+单排手牌；宽屏横屏自动切换左右分栏' },
-  { id: 'stacked', name: '上下布局', desc: '固定装备3×2网格在上，辅助手牌单排重叠在下' },
-  { id: 'side', name: '宽屏左右分栏', desc: '仅桌面与平板横屏生效，左侧装备列、右侧手牌区' }
+  { id: 'auto', name: '自动适配', desc: '手机铺满牌桌，宽屏自动居中' },
+  { id: 'stacked', name: '上下布局', desc: '装备、敌人、手牌从上到下排列，牌桌铺满可用宽度' },
+  { id: 'side', name: '宽屏居中', desc: '仅宽屏生效，装备、敌人和手牌在同一列居中排列' }
 ]
 
 const settlementOptions: { id: SettlementMode; name: string; desc: string }[] = [

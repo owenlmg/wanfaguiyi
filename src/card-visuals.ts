@@ -1,6 +1,7 @@
 import { catalog } from './engine'
-import { qualityFor, rewardText, rewardTitle } from './campaign'
-import type { Opportunity } from './campaign'
+import { opportunityBadge, qualityFor, rewardText, rewardTitle } from './campaign'
+import type { Opportunity, Player } from './campaign'
+import { riskBoonById, tempBoonById } from './corruptions'
 
 export type QualityTier = 'common' | 'fine' | 'rare' | 'earth' | 'heaven' | 'immortal' | 'dao'
 
@@ -40,26 +41,34 @@ export function hasQualityParticles(tier: QualityTier): boolean {
   return QUALITY_TIER_INFO[tier].rank >= 4
 }
 
-export function opportunityFace(reward: Opportunity) {
+export function opportunityFace(reward: Opportunity, player?: Player) {
   const card = catalog[reward.id]
+  const badge = opportunityBadge(reward)
+  const owned = player && reward.targetUid !== undefined
+    ? player.collection.find(c => c.uid === reward.targetUid)
+    : player && card
+      ? player.collection.find(c => c.id === card.id)
+      : undefined
+  const isCardUnlock = reward.kind === 'unlock-card' || reward.kind === 'unlock-manual' || reward.kind === 'unlock-treasure' || reward.kind === 'aux' || reward.kind === 'gear' || reward.kind === 'relic'
+  const icon =
+    reward.kind === 'forget' || reward.kind === 'purge' ? '忘' :
+    reward.kind === 'level-pick' ? '悟' :
+    reward.kind === 'xp-transfer' ? '传' :
+    reward.kind === 'cultivation-pill' ? '丹' :
+    reward.kind === 'temp-boon' ? (tempBoonById[reward.id]?.icon ?? '符') :
+    reward.kind === 'risk-boon' ? (riskBoonById[reward.id]?.icon ?? '劫') :
+    reward.kind === 'resonance' ? '✧' : '◈'
   return {
     card,
-    name: rewardTitle(reward),
+    name: rewardTitle(reward, player),
     quality: reward.quality,
-    label: card
-      ? undefined
-      : reward.kind === 'purge'
-        ? '精简'
-        : reward.kind === 'resonance'
-          ? '共鸣'
-          : reward.kind === 'blessing'
-            ? '增益'
-            : '道具',
-    icon: reward.kind === 'purge' ? '✂' : reward.kind === 'resonance' ? '✧' : '◈',
-    level: card ? 0 : undefined,
-    stars: card ? 0 : undefined,
-    combatLevel: card ? qualityFor(reward.quality).power : undefined,
+    label: badge,
+    badgeText: badge,
+    icon,
+    level: card ? (owned ? owned.level : 0) : undefined,
+    stars: card ? (owned ? owned.stars : 0) : undefined,
+    combatLevel: card ? (owned ? owned.level + owned.stars * 2 + qualityFor(owned.quality).power : qualityFor(reward.quality).power) : undefined,
     campaignGrowth: true,
-    text: card ? undefined : rewardText(reward)
+    text: isCardUnlock && card ? undefined : rewardText(reward, player)
   }
 }

@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { cardFace, describe, isDoubleEdgedCard } from './engine'
-import type { Card } from './engine'
+import type { Card, CardBattleStatus, ElementType } from './engine'
+import { corruptionById, describeCorruptionStatus, formatCorruptionBadge } from './corruptions'
 import type { ElementMatchup } from './world'
 import artwork from './card-art.json'
 import EffectBadges from './EffectBadges.vue'
@@ -42,6 +43,10 @@ const props = withDefaults(defineProps<{
   activeEffects?: number[]
   score?: string
   scoreStat?: string
+  curseStacks?: number
+  temporary?: boolean
+  corruption?: CardBattleStatus
+  justCorrupted?: boolean
 }>(), { size: 'standard', interactive: true })
 
 const emit = defineEmits<{ select: [event: MouseEvent]; detail: [origin: HTMLElement] }>()
@@ -51,7 +56,12 @@ const grade = computed(() => qualityLabel(rawQuality.value))
 const ornate = computed(() => isOrnateQuality(tier.value))
 const sheen = computed(() => hasQualitySheen(tier.value))
 const particles = computed(() => hasQualityParticles(tier.value))
-const face = computed(() => props.card ? cardFace(props.card, props.combatLevel ?? props.level ?? 0, props.campaignGrowth) : null)
+const face = computed(() => props.card ? cardFace(props.card, props.combatLevel ?? props.level ?? 0, props.campaignGrowth, props.corruption) : null)
+const corruptionDef = computed(() => props.corruption ? corruptionById[props.corruption.id] : undefined)
+const corruptionBadge = computed(() => props.corruption ? formatCorruptionBadge(props.corruption) : '')
+const corruptionTitle = computed(() => props.corruption ? describeCorruptionStatus(props.corruption) : '')
+const isCorrupted = computed(() => Boolean(props.corruption && corruptionDef.value))
+const isDoubleCorrupted = computed(() => corruptionDef.value?.category === 'doubleEdged')
 
 const orderedSpecial = computed(() => {
   if (!face.value) return []
@@ -68,6 +78,15 @@ const hasLitSpecial = computed(() =>
 )
 
 const doubleEdged = computed(() => isDoubleEdgedCard(props.card))
+const curseCategoryLabel = computed(() =>
+  props.card?.curseMeta?.category ?? (doubleEdged.value ? '双刃' : '劫煞')
+)
+const hasInHandPenalty = computed(() => Boolean(
+  props.card?.curse && (
+    props.card.curseMeta?.inHandRules?.length ||
+    props.card.effects.some(e => e.inHand)
+  )
+))
 const miniStats = computed(() => {
   if ((!props.thumbnail && !props.horizontal && !props.minimal) || !face.value) return []
   if (props.card?.curse) {
@@ -77,7 +96,7 @@ const miniStats = computed(() => {
       .filter(effect => !effect.negative)
       .flatMap(effect => {
         const value = effect.description.split('：').at(-1)?.split('时，').at(-1) ?? ''
-        const amount = value.match(/\d+/)?.[0]
+        const amount = value.match(/\d+(?:\.\d+)?/)?.[0]
         const label = value.match(/[+×]\d+(?:\.\d+)?/)?.[0] ?? (amount
           ? effect.op === 'pierce' ? '破' + amount : effect.op === 'echo' ? '追' + amount + '%' :
             effect.op === 'draw' ? '抽+' + amount : undefined
@@ -89,7 +108,7 @@ const miniStats = computed(() => {
   }
   const summary = orderedSpecial.value.flatMap(effect => {
     const value = effect.description.split('时，').at(-1) ?? ''
-    const amount = value.match(/\d+/)?.[0]
+    const amount = value.match(/\d+(?:\.\d+)?/)?.[0]
     const label = value.match(/[+\-×]\d+(?:\.\d+)?/)?.[0] ?? (amount
       ? effect.op === 'pierce' ? '破' + amount : effect.op === 'echo' ? '追' + amount + '%' :
         effect.op === 'repeat' ? '重' + amount : undefined
@@ -113,9 +132,23 @@ const matchupMeta: Record<ElementMatchup, { text: string; title: string }> = {
 
 const failed = ref(false)
 const pressing = ref(false)
-const path = computed(() => props.card && artwork.includes(props.card.id) && !failed.value
-  ? import.meta.env.BASE_URL + 'cards/' + props.card.id + '.webp' : undefined)
-watch(() => props.card?.id, () => { failed.value = false })
+const artKey = computed(() => props.card?.artId ?? props.card?.id)
+const elementArt: Record<ElementType, string> = {
+  金: 'metal',
+  木: 'wood',
+  水: 'water',
+  火: 'fire',
+  土: 'earth',
+  雷: 'thunder',
+  风: 'wind',
+  玄: 'xuan'
+}
+const dedicatedArt = computed(() => artKey.value && artwork.includes(artKey.value) ? artKey.value : undefined)
+const backdrop = computed(() => props.card && !dedicatedArt.value ? elementArt[props.card.element] : undefined)
+const artSource = computed(() => dedicatedArt.value ? `cards/ink/${dedicatedArt.value}.webp`
+  : backdrop.value ? `cards/elements/${backdrop.value}.webp` : undefined)
+const path = computed(() => artSource.value && !failed.value ? import.meta.env.BASE_URL + artSource.value : undefined)
+watch(artSource, () => { failed.value = false })
 
 let timer: ReturnType<typeof setTimeout> | undefined
 let pressTimer: ReturnType<typeof setTimeout> | undefined
@@ -181,6 +214,9 @@ onBeforeUnmount(cancel)
         'game-card--minimal': minimal,
         'game-card--curse': Boolean(card?.curse),
         'game-card--double-edged': doubleEdged,
+        'game-card--corrupted': isCorrupted,
+        'game-card--corrupted-double': isDoubleCorrupted,
+        'is-just-corrupted': Boolean(justCorrupted),
         'is-pressing': pressing
       }
     ]"
@@ -192,15 +228,17 @@ onBeforeUnmount(cancel)
     @click="click" @pointerdown="pointerDown" @pointermove="pointerMove" @pointerup="cancel" @pointerleave="cancel"
     @pointercancel="cancel" @contextmenu="contextMenu">
 
-    <!-- 3x2 / Side fixed equipment card: retains true artwork + quality border + clean non-overlapping overlay -->
-    <span v-if="thumbnail" class="game-card__surface gear-surface">
+    <span class="game-card__surface" :class="{ 'gear-surface': thumbnail, 'game-card__surface--portrait': !thumbnail && !horizontal }">
       <span v-if="ornate" class="card-ornament" aria-hidden="true"></span>
       <span v-if="sheen" class="card-sheen" aria-hidden="true"></span>
+      <span v-if="particles && !thumbnail" class="card-particles" aria-hidden="true">
+        <i></i><i></i><i></i><i></i><i></i>
+      </span>
       <span class="portrait-frame" aria-hidden="true">
-        <img v-if="path" :src="path" alt="" draggable="false" loading="lazy" @error="failed = true">
+        <img v-if="path" :src="path" alt="" draggable="false" :loading="thumbnail || size === 'compact' ? 'lazy' : undefined" @error="failed = true">
         <span v-else class="portrait-placeholder">{{ icon ?? card?.icon ?? '◈' }}</span>
       </span>
-      <span class="gear-body">
+      <span v-if="thumbnail" class="gear-body">
         <span class="gear-row-top">
           <ElementTotem v-if="card" :element="card.element" compact :pulsing="resonant" />
           <EffectBadges :badges="miniStats" />
@@ -213,61 +251,77 @@ onBeforeUnmount(cancel)
           <span v-if="level !== undefined" class="gear-lv">Lv.{{ level + 1 }}<template v-if="stars">★{{ stars }}</template></span>
         </span>
       </span>
-      <span v-if="score" :key="scoreTick ?? score" class="game-card__score" :data-stat="scoreStat" aria-hidden="true">{{ score }}</span>
-    </span>
-
-    <!-- Standard / Large / Horizontal / Minimal-Battle unified card layout -->
-    <span v-else class="game-card__surface">
-      <span v-if="ornate" class="card-ornament" aria-hidden="true"></span>
-      <span v-if="sheen" class="card-sheen" aria-hidden="true"></span>
-      <span v-if="particles" class="card-particles" aria-hidden="true">
-        <i></i><i></i><i></i><i></i><i></i>
-      </span>
-      <span class="portrait-frame" aria-hidden="true">
-        <img v-if="path" :src="path" alt="" draggable="false" :loading="size === 'compact' ? 'lazy' : undefined" @error="failed = true">
-        <span v-else class="portrait-placeholder">{{ icon ?? card?.icon ?? '◈' }}</span>
-      </span>
-      <span class="game-card__ribbon">
-        <ElementTotem v-if="card" :element="card.element" :compact="minimal" :pulsing="resonant" />
-        <span v-else class="ribbon-neutral">
-          <i v-if="icon" aria-hidden="true">{{ icon }}</i>{{ label ?? grade }}
+      <template v-else>
+        <span class="game-card__header">
+          <span class="game-card__ribbon">
+            <ElementTotem v-if="card" :element="card.element" :compact="minimal" :pulsing="resonant" />
+            <span v-else class="ribbon-neutral">
+              <i v-if="icon" aria-hidden="true">{{ icon }}</i>{{ label ?? grade }}
+            </span>
+            <EffectBadges v-if="face && !horizontal" :badges="minimal ? miniStats : face.badges" />
+          </span>
+          <span v-if="!horizontal" class="game-card__signals">
+            <span v-if="isCorrupted" class="card-corrupt-pill" :class="{ 'is-double-edged': isDoubleCorrupted }"
+              :title="corruptionTitle">
+              <i aria-hidden="true">{{ corruptionDef?.icon }}</i>{{ corruptionBadge }}
+            </span>
+            <span v-else-if="card?.curse" class="card-curse-pill" :class="{ 'is-double-edged': doubleEdged }"
+              :title="doubleEdged ? '双刃劫煞：出招享高收益并承受反噬，未打出留在手牌触发滞手负效，弃牌本场放逐' : '劫煞牌：未打出留在手牌触发滞手负效，弃牌本场放逐'">
+              {{ curseCategoryLabel }}
+            </span>
+            <span v-else-if="matchup" class="matchup-badge" :class="'matchup-badge--' + matchup"
+              :title="matchupMeta[matchup].title">
+              {{ matchupMeta[matchup].text }}
+            </span>
+            <span v-if="curseStacks && curseStacks > 0" class="card-stack-pill"
+              :title="`已滞留 ${curseStacks} 轮`">
+              滞{{ curseStacks }}层
+            </span>
+            <span v-if="temporary" class="card-temp-pill" title="本场临时生成，战后自动清除">临时</span>
+            <span v-else-if="(isCorrupted && corruptionDef?.group === 'inHand' || card?.curse && hasInHandPenalty) && !selected && minimal" class="card-inhand-flag" title="未打出将触发滞手效果">滞手</span>
+            <span v-if="badgeText" class="card-alert-badge">{{ badgeText }}</span>
+            <span v-if="status" class="card-status-pill">{{ status }}</span>
+            <span v-if="resonant" class="card-res-beacon" title="共鸣已激活" aria-hidden="true">鸣</span>
+            <span v-if="selected" class="card-select-pill" aria-hidden="true">✓<span v-if="selectOrder">{{ selectOrder }}</span></span>
+          </span>
         </span>
-        <EffectBadges v-if="face && !horizontal" :badges="minimal ? miniStats : face.badges" />
-      </span>
-      <span v-if="card?.curse && !horizontal" class="card-curse-pill" :class="{ 'is-double-edged': doubleEdged }"
-        :title="doubleEdged ? '双刃禁术：出招享强力正面效果，滞手触发负效，弃牌本场不再出现' : '滞手负效：留在手中即削弱本招，勾选弃牌本场不再出现'">
-        {{ doubleEdged ? '双刃' : '劫煞' }}
-      </span>
-      <span v-else-if="matchup && !horizontal" class="matchup-badge" :class="'matchup-badge--' + matchup"
-        :title="matchupMeta[matchup].title">
-        {{ matchupMeta[matchup].text }}
-      </span>
-      <span v-if="badgeText" class="card-alert-badge">{{ badgeText }}</span>
-      <span v-if="status && !horizontal" class="card-status-pill">{{ status }}</span>
-      <span v-if="resonant && !horizontal" class="card-res-beacon" :class="{ 'has-left-matchup': Boolean(matchup) }" title="共鸣已激活" aria-hidden="true">鸣</span>
-      <span v-if="selected && !horizontal" class="card-select-pill" aria-hidden="true">✓<template v-if="selectOrder"> {{ selectOrder }}</template></span>
-      <span class="game-card__copy">
-        <span class="game-card__heading">
-          <span class="game-card__title-row">
-            <strong>{{ name ?? card?.name }}</strong>
-            <span v-if="level !== undefined && !horizontal && (!card?.curse || doubleEdged)" class="card-level-pill">
-              Lv.{{ level + 1 }}<template v-if="stars">★{{ stars }}</template>
+        <span class="game-card__copy">
+          <span class="game-card__heading">
+            <span class="game-card__title-row">
+              <strong>{{ name ?? card?.name }}</strong>
+              <span v-if="minimal && level !== undefined && !horizontal && !temporary && (!card?.curse || doubleEdged)" class="card-level-pill">
+                Lv.{{ level + 1 }}<template v-if="stars">★{{ stars }}</template>
+              </span>
+            </span>
+            <span v-if="!minimal" class="game-card__meta">
+              <span class="game-card__quality">{{ grade }}</span>
+              <span v-if="card && label && label !== card.element">{{ label }}</span>
+              <span v-if="level !== undefined && !temporary">Lv.{{ level + 1 }}<template v-if="stars"> · ★{{ stars }}</template></span>
+              <span v-if="temporary">临时</span>
             </span>
           </span>
-          <span v-if="!minimal" class="game-card__quality">{{ grade }}<template v-if="card && label && label !== card.element"> · {{ label }}</template><template v-if="level !== undefined"> · Lv.{{ level + 1 }} · ★{{ stars ?? 0 }}</template></span>
+          <span v-if="horizontal && badgeText" class="card-alert-badge">{{ badgeText }}</span>
+          <span v-if="horizontal && (status || selected)" class="horizontal-card-status">{{ status || '已选' }}</span>
+          <EffectBadges v-if="horizontal" :badges="miniStats" />
+          <span v-if="horizontal && card" class="game-card__effect">{{ formatCardText(describe(card, combatLevel ?? level ?? 0, campaignGrowth)) }}</span>
+          <span v-else-if="text" class="game-card__effect">{{ formatCardText(text) }}</span>
+          <span v-else-if="orderedSpecial.length" class="game-card__effect">
+            <template v-for="(effect, idx) in orderedSpecial" :key="effect.index">
+              <template v-if="idx > 0">；</template>
+              <span :data-stat="effect.negative ? 'ward' : effect.op" :class="[
+                effect.role ? 'card-effect-role--' + effect.role : undefined,
+                {
+                  'card-effect-on': activeEffects?.includes(effect.index),
+                  'card-effect-neg': effect.negative,
+                  'card-effect-disabled': effect.disabled,
+                  'card-effect-suppressed': Boolean(selected && effect.role === 'inHand')
+                }
+              ]">{{ formatCardText(effect.description) }}</span>
+            </template>
+          </span>
+          <span v-else-if="face?.badges.length" class="game-card__effect">{{ face.badges.map(badge => formatCardText(badge.description)).join(' · ') }}</span>
         </span>
-        <span v-if="horizontal && (status || selected)" class="horizontal-card-status">{{ status || '已选' }}</span>
-        <EffectBadges v-if="horizontal" :badges="miniStats" />
-        <span v-if="horizontal && card" class="game-card__effect">{{ formatCardText(describe(card, combatLevel ?? level ?? 0, campaignGrowth)) }}</span>
-        <span v-else-if="text" class="game-card__effect">{{ formatCardText(text) }}</span>
-        <span v-else-if="orderedSpecial.length" class="game-card__effect">
-          <template v-for="(effect, idx) in orderedSpecial" :key="effect.index">
-            <template v-if="idx > 0">；</template>
-            <span :data-stat="effect.negative ? 'ward' : effect.op" :class="{ 'card-effect-on': activeEffects?.includes(effect.index), 'card-effect-neg': effect.negative }">{{ formatCardText(effect.description) }}</span>
-          </template>
-        </span>
-        <span v-else-if="face?.badges.length" class="game-card__effect">{{ face.badges.map(badge => formatCardText(badge.description)).join(' · ') }}</span>
-      </span>
+      </template>
       <span v-if="score" :key="scoreTick ?? score" class="game-card__score" :data-stat="scoreStat" aria-hidden="true">{{ score }}</span>
     </span>
   </component>

@@ -23,6 +23,7 @@ defineProps<{
     </div>
     <p>
       装备共鸣 ×{{ formatMultiplier(preview.gearR) }} · 辅助共鸣 ×{{ formatMultiplier(preview.auxiliaryR) }}
+      <template v-if="preview.independentFactor && preview.independentFactor !== '1.0000'"> · 功法/法宝独立修正 ×{{ formatMultiplier(preview.independentFactor) }}</template>
       <template v-if="preview.exposed"> · 破绽 +25%</template>
       <template v-else-if="preview.cut"> · 减伤 {{ preview.cut }}%</template>
     </p>
@@ -43,6 +44,7 @@ defineProps<{
     </div>
     <p>
       装备共鸣 ×{{ formatMultiplier(last.gearR) }} · 辅助共鸣 ×{{ formatMultiplier(last.auxiliaryR) }}
+      <template v-if="last.independentFactor && last.independentFactor !== '1.0000'"> · 功法/法宝独立修正 ×{{ formatMultiplier(last.independentFactor) }}</template>
       <template v-if="last.exposed"> · 破绽 +25%</template>
       <template v-else-if="last.cut"> · 减伤 {{ last.cut }}%</template>
     </p>

@@ -1,6 +1,7 @@
-import { blessingIds, cardPity, isRewardItem, migratePlayer } from './campaign'
+import { activeRulesFor, blessingIds, cardPity, isRewardItem, migratePlayer, syncUnifiedDeck } from './campaign'
 import type { Player } from './campaign'
-import { branchChoices, branchLevels, breakthroughs, catalog, daoArtById, gearSlots, resonances } from './engine'
+import { branchChoices, branchLevels, breakthroughs, catalog, daoArtById, gearSlots, resonances, TREASURE_SLOT } from './engine'
+import { corruptionById, riskBoonById, tempBoonById } from './corruptions'
 import { achievementRules, historyKinds } from './chronicle'
 import { fiveElements, progression } from './world'
 
@@ -35,14 +36,21 @@ export function encodeSave(player: Player) {
 export function decodeSave(payload: unknown): Player {
   const value = object(payload) && payload.format === 'wanfa-guiyi' ? payload.player : payload
   const player = migratePlayer(value)
-  if (!player || player.version !== 7 || !validDaoArt(player.daoArt) ||
+  if (!player || player.version !== 9 || !validDaoArt(player.daoArt) ||
     typeof player.seed !== 'string' || !player.seed ||
     ![player.frontier, player.realm, player.attempts, player.rng, player.nextUid, player.pity, player.defeats].every(integer) ||
     player.rng === 0 || player.rng > 0xffffffff || player.pity > cardPity.after ||
     ![player.cultivation, player.power, player.mult, player.peak].every(decimal) || typeof player.trialPassed !== 'boolean' ||
     (player.breakthrough !== null && !integer(player.breakthrough)) ||
+    !integer(player.bonusRewardsRemaining ?? 0) ||
+    !Array.isArray(player.forgottenIds) || !player.forgottenIds.every(validId) ||
+    !Array.isArray(player.activeBoons) || !player.activeBoons.every(b =>
+      object(b) && (b.kind === 'temp' ? Object.hasOwn(tempBoonById, String(b.id)) : b.kind === 'risk' && Object.hasOwn(riskBoonById, String(b.id))) &&
+      integer(b.remaining)
+    ) ||
     !numbers(player.items) || !['core', 'essence', 'dust'].every(key => integer(player.items[key])) ||
-    !numbers(player.insights) || !numbers(player.training) || !numbers(player.resonanceLevels) || Object.keys(player.resonanceLevels).some(id => !resIds.has(id)) ||
+    !numbers(player.insights) || !numbers(player.training) || !numbers(player.manualMastery) ||
+    !numbers(player.resonanceLevels) || Object.keys(player.resonanceLevels).some(id => !resIds.has(id)) ||
     !Array.isArray(player.legacyCultivation) || !player.legacyCultivation.every(id => cultivationIds.has(id)) ||
     !Array.isArray(player.achievements) || new Set(player.achievements).size !== player.achievements.length ||
     !player.achievements.every(id => achievementIds.has(id)) ||
@@ -58,6 +66,8 @@ export function decodeSave(payload: unknown): Player {
     !Array.isArray(player.discoveries) || !player.discoveries.every(validId) ||
     !Array.isArray(player.collection) || !player.collection.every(card => object(card) && validId(card.id) &&
       [card.uid, card.xp, card.level, card.stars, card.quality].every(integer) &&
+      (card.investedXp === undefined || integer(card.investedXp)) &&
+      (card.bound === undefined || typeof card.bound === 'boolean') &&
       card.uid < player.nextUid && card.stars <= progression.starCopies.length && card.quality < progression.quality.length &&
       (card.branches === undefined || (object(card.branches) && Object.entries(card.branches).every(([level, id]) =>
         branchLevels.includes(Number(level)) && Number(level) <= card.level + 1 && branchIds.has(id)))))) {
@@ -66,36 +76,50 @@ export function decodeSave(payload: unknown): Player {
 
   if (!ids(player.collection.map(card => card.uid))) throw new Error('存档卡牌编号重复')
   const owned = new Map(player.collection.map(card => [card.uid, card]))
-  if (!ids(player.deck) || player.deck.length < progression.deck.min || player.deck.length > progression.deck.max ||
+  if (!ids(player.deck) || player.deck.length < progression.deck.min ||
     !player.deck.every(uid => owned.has(uid) && catalog[owned.get(uid)!.id].slot === '辅助') ||
     !ids(player.gear) || player.gear.length !== gearSlots.length ||
     !player.gear.every((uid, slot) => owned.has(uid) && catalog[owned.get(uid)!.id].slot === gearSlots[slot]) ||
-    new Set(player.gear.map(uid => owned.get(uid)!.id)).size !== player.gear.length) {
+    (player.treasure !== null && (!integer(player.treasure) || !owned.has(player.treasure) || catalog[owned.get(player.treasure)!.id].slot !== TREASURE_SLOT || activeRulesFor(player, { ignoreBoons: true }).treasureSlots < 1))) {
     throw new Error('存档的牌库或装备不合法')
   }
 
-  const validOpportunity = (choice: unknown) => object(choice) && integer(choice.quality) && choice.quality < progression.quality.length &&
-    integer(choice.amount) && (choice.kind === 'resonance' ? resIds.has(choice.id as string) :
-      choice.kind === 'blessing' ? validBlessingIds.has(choice.id as string) :
-      choice.kind === 'purge' ? choice.id === 'purge-deck' :
-      choice.kind === 'curse' ? validId(choice.id) && Boolean(catalog[choice.id].curse) :
-      choice.kind === 'material' || choice.kind === 'advance' ? isRewardItem(choice.id as string, choice.kind) :
-      ['aux', 'gear', 'relic'].includes(choice.kind as string) && validId(choice.id))
+  const validOpportunityKinds = new Set([
+    'xp-random', 'level-pick', 'dupe-convert', 'forget', 'upgrade-tier', 'manual-enlighten',
+    'xp-transfer', 'gear-forge', 'cultivation-pill', 'unlock-manual', 'unlock-treasure',
+    'unlock-card', 'temp-boon', 'risk-boon', 'gear', 'aux', 'relic', 'material', 'advance',
+    'resonance', 'blessing', 'purge', 'curse'
+  ])
+  const validOpportunity = (choice: unknown) => object(choice) &&
+    typeof choice.kind === 'string' && validOpportunityKinds.has(choice.kind) &&
+    typeof choice.id === 'string' && choice.id.length > 0 &&
+    integer(choice.quality) && choice.quality < progression.quality.length &&
+    integer(choice.amount) &&
+    (choice.targetUid === undefined || integer(choice.targetUid))
 
   if (player.pending !== null && (!object(player.pending) || !integer(player.pending.stage) ||
-    !Array.isArray(player.pending.choices) || player.pending.choices.length < 1 || player.pending.choices.length > 3 ||
-    !player.pending.choices.every(validOpportunity) ||
-    (player.pending.gift !== undefined && !validOpportunity(player.pending.gift)))) {
+    !Array.isArray(player.pending.choices) || player.pending.choices.length < 1 || player.pending.choices.length > 5 ||
+    !player.pending.choices.every(validOpportunity))) {
     throw new Error('存档机缘不合法')
   }
 
   if (player.battle !== null) {
     const run = player.battle?.run
+    const maxQi = run?.rules?.skillEnergyMax ?? 150
+    const maxPlay = run?.rules?.maxPlayCards ?? 5
+    const validCardStatuses = (statuses: unknown) => {
+      if (statuses === undefined) return true
+      if (!object(statuses)) return false
+      return Object.values(statuses).every(st =>
+        object(st) && typeof st.id === 'string' && Object.hasOwn(corruptionById, st.id) &&
+        integer(st.stacks) && integer(st.appliedAtAttack)
+      )
+    }
     if (!run || !run.expedition || !['battle', 'lost', 'reward'].includes(run.phase) ||
       !['frontier', 'training', 'trial'].includes(player.battle.mode) || !ids(player.battle.participants) ||
       ![run.stage, run.attacks, run.redraws, run.rng, run.shuffles].every(integer) ||
       run.rng === 0 || run.rng > 0xffffffff ||
-      (run.qi !== undefined && (!integer(run.qi) || run.qi > 100)) ||
+      (run.qi !== undefined && (!integer(run.qi) || run.qi > maxQi)) ||
       (run.daoArt !== undefined && !validDaoArt(run.daoArt)) ||
       (run.daoArtArmed !== undefined && typeof run.daoArtArmed !== 'boolean') ||
       (run.continued !== undefined && typeof run.continued !== 'boolean') ||
@@ -112,14 +136,22 @@ export function decodeSave(payload: unknown): Player {
         !run.last.steps.every(step => typeof step === 'string') || !Array.isArray(run.last.resonances))) ||
       !Array.isArray(run.deck) || !run.deck.every(copy => object(copy) && validId(copy.id) && integer(copy.uid) && integer(copy.level)) ||
       !Array.isArray(run.gear) || run.gear.length !== gearSlots.length || !run.gear.every(validId) ||
+      (run.treasure !== undefined && run.treasure !== null && !validId(run.treasure)) ||
       (run.branchEffects !== undefined && (!object(run.branchEffects) ||
         !Object.values(run.branchEffects).every(values => Array.isArray(values) && values.every(id => branchIds.has(id))))) ||
       (player.battle.insights !== undefined && (!object(player.battle.insights) ||
         !Object.entries(player.battle.insights).every(([id, value]) => validId(id) && decimal(value)))) ||
       !numbers(run.gearLevels) || !numbers(run.resonanceLevels) ||
       !Array.isArray(run.cultivation) || !run.cultivation.every(id => cultivationIds.has(id)) ||
-      ![run.hand, run.draw, run.discard, run.selected].every(ids) || run.selected.length > 3 || run.hand.length > 7 ||
+      ![run.hand, run.draw, run.discard, run.selected].every(ids) || run.selected.length > maxPlay || run.hand.length > 7 ||
       (run.banished !== undefined && !ids(run.banished)) ||
+      !validCardStatuses(run.cardStatuses) ||
+      (run.activeBacklashes !== undefined && (!Array.isArray(run.activeBacklashes) || !run.activeBacklashes.every(bl =>
+        object(bl) && typeof bl.id === 'string' && typeof bl.sourceId === 'string' && typeof bl.sourceName === 'string' &&
+        ['damageFactor', 'maxPlayMod', 'handSizeMod'].includes(String(bl.kind)) &&
+        typeof bl.value === 'number' && Number.isFinite(bl.value) && typeof bl.remaining === 'number' && Number.isInteger(bl.remaining)
+      ))) ||
+      (run.curseStacks !== undefined && !numbers(run.curseStacks)) ||
       !run.selected.every(uid => run.hand.includes(uid)) ||
       !ids([...run.hand, ...run.draw, ...run.discard, ...(run.banished ?? [])]) ||
       [...run.hand, ...run.draw, ...run.discard, ...(run.banished ?? [])].length !== run.deck.length ||
@@ -127,5 +159,6 @@ export function decodeSave(payload: unknown): Player {
       throw new Error('存档战斗快照不合法')
     }
   }
+  syncUnifiedDeck(player)
   return player
 }

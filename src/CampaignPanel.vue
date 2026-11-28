@@ -1,14 +1,17 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import {
-  breakRealm, breakthroughReady, cardByUid, cardPity, canConfigure,
-  cultivateCard, dustForNextLevel, itemDescription, items, levelThreshold,
-  pendingBranches, recentTrainingStages, redundantCommonUids, salvageCards,
-  salvageYield, setDaoArt, starPlan, strength, trainingRemaining, useItem
+  activeRulesFor, applyDeckTrim, breakRealm, breakthroughReady, cardByUid, cardPity,
+  canConfigure, cultivateCard, deckCapacityFor, dustForNextLevel, isDeckOverCapacity,
+  itemDescription, items, levelThreshold, pendingBranches, recentTrainingStages,
+  recommendDeckUids, setDaoArt,
+  starPlan, strength, trainingRemaining, useItem
 } from './campaign'
 import type { OwnedCard, Player } from './campaign'
-import { cards, catalog, curseCards, daoArts, describe, resonances } from './engine'
+import { cards, catalog, curseCards, daoArtById, daoArts, describe, manualById, resonances, treasureById } from './engine'
 import type { Card, DaoArtId } from './engine'
+import type { ManualSchool } from './types'
+import { cardRuleMismatchReason, masteryInfoFor } from './rules'
 import { encounterFor, progression, realmFor, realmName, realmPower } from './world'
 import { playSound } from './sound'
 import OwnedCardDetail from './OwnedCardDetail.vue'
@@ -18,15 +21,15 @@ import GameSelect from './components/GameSelect.vue'
 import { collectionStats } from './chronicle'
 
 const props = defineProps<{ tab: string; player: Player | null }>()
-const emit = defineEmits<{ train: [stage: number]; trial: []; recovery: []; challenge: []; breakthrough: [] }>()
+const emit = defineEmits<{ train: [stage: number]; trial: []; challenge: []; breakthrough: [] }>()
 
 const trainingStage = ref<number | ''>('')
 const filter = ref('')
 const slotFilter = ref('all')
+const schoolFilter = ref<string>('all')
 const qualityFilter = ref(-1)
 const statusFilter = ref<'all' | 'actionable' | 'equipped' | 'unused'>('all')
 const sortMode = ref<'strength' | 'quality' | 'level' | 'recent'>('strength')
-const confirmingBatchSalvage = ref(false)
 const cultivateView = ref<'growth' | 'chronicle'>('growth')
 const selected = ref<number | null>(null)
 const guideDetail = ref<Card | null>(null)
@@ -39,9 +42,9 @@ const upgradePickerDialog = ref<HTMLElement>()
 watch(() => props.tab, () => {
   filter.value = ''
   slotFilter.value = 'all'
+  schoolFilter.value = 'all'
   qualityFilter.value = -1
   statusFilter.value = 'all'
-  confirmingBatchSalvage.value = false
   cultivateView.value = 'growth'
   selected.value = null
   guideDetail.value = null
@@ -69,18 +72,21 @@ watch(selected, async value => {
 })
 
 const stats = computed(() => props.player ? collectionStats(props.player) : null)
-const quickTraining = computed(() => props.player ? recentTrainingStages(props.player, 6) : [])
-const redundantUids = computed(() => props.player ? redundantCommonUids(props.player) : [])
-const redundantSummary = computed(() => {
-  if (!props.player || !redundantUids.value.length) return null
-  let dust = 0
-  for (const uid of redundantUids.value) {
-    const card = cardByUid(props.player, uid)
-    if (card) dust += salvageYield(card).dust
-  }
-  return { count: redundantUids.value.length, dust }
+const activeRules = computed(() => props.player ? activeRulesFor(props.player) : null)
+const deckCap = computed(() => props.player ? deckCapacityFor(props.player) : 12)
+const deckOverCap = computed(() => Boolean(props.player && isDeckOverCapacity(props.player)))
+const equippedManualCard = computed(() => props.player ? cardByUid(props.player, props.player.gear[0]) : undefined)
+const equippedEquipCard = computed(() => props.player ? cardByUid(props.player, props.player.gear[1]) : undefined)
+const equippedMoveCard = computed(() => props.player ? cardByUid(props.player, props.player.gear[2]) : undefined)
+const equippedTreasureCard = computed(() => props.player && props.player.treasure !== null ? cardByUid(props.player, props.player.treasure) : undefined)
+const currentWeaponKind = computed(() => equippedEquipCard.value ? catalog[equippedEquipCard.value.id]?.weapon : undefined)
+const activeManualCfg = computed(() => equippedManualCard.value ? manualById[equippedManualCard.value.id] : undefined)
+const manualMastery = computed(() => {
+  if (!props.player || !equippedManualCard.value) return null
+  return masteryInfoFor(equippedManualCard.value.id, props.player.manualMastery?.[equippedManualCard.value.id] ?? 0)
 })
-
+const currentDaoArtInfo = computed(() => props.player ? daoArtById[props.player.daoArt] : undefined)
+const quickTraining = computed(() => props.player ? recentTrainingStages(props.player, 6) : [])
 const nextRealm = computed(() => {
   const player = props.player
   if (!player || player.breakthrough === null) return null
@@ -95,6 +101,7 @@ const nextRealm = computed(() => {
     unlock: next.unlock
   }
 })
+const lastBreakthrough = computed(() => props.player?.history.filter(entry => entry.kind === 'breakthrough').at(-1))
 
 const detail = computed(() => props.player && selected.value !== null ? cardByUid(props.player, selected.value) : null)
 const flash = ref('')
@@ -124,26 +131,37 @@ function chooseDaoArt(art: DaoArtId) {
   }
 }
 
+function isCardEquipped(player: Player, uid: number) {
+  return player.gear.includes(uid) || player.treasure === uid
+}
+
 function cardAlert(card: OwnedCard) {
   if (!props.player) return undefined
   if (pendingBranches(card).length) return '待参悟'
   if (starPlan(props.player, card.uid).enabled) return '可升星'
+  if (activeRules.value && catalog[card.id]?.slot === '辅助') {
+    const mismatch = cardRuleMismatchReason(catalog[card.id], activeRules.value, currentWeaponKind.value)
+    if (mismatch) return '不适配'
+  }
   return undefined
 }
 
-function batchSalvage() {
-  if (!props.player) return
-  const result = salvageCards(props.player, redundantUids.value)
-  confirmingBatchSalvage.value = false
-  if (result) {
-    playSound('reward')
-    animate(`炼化 ${result.count} 张 · 蕴灵砂 +${result.dust}`)
+function cardStatusLabel(player: Player, card: OwnedCard) {
+  if (isCardEquipped(player, card.uid)) return '已装备'
+  if (card.bound) return '天命羁绊'
+  if (activeRules.value && catalog[card.id]?.slot === '辅助') {
+    const mismatch = cardRuleMismatchReason(catalog[card.id], activeRules.value, currentWeaponKind.value)
+    if (mismatch) return '不适配当前功法'
   }
+  return undefined
 }
 
-function onSingleSalvaged(summary: string) {
-  selected.value = null
-  animate(summary)
+function trimDeckToCap() {
+  if (!props.player) return
+  if (applyDeckTrim(props.player, recommendDeckUids(props.player))) {
+    playSound('select')
+    animate(`牌组已按推荐精简至 ${props.player.deck.length} 张`)
+  }
 }
 
 const upgradePickerItem = computed(() =>
@@ -155,13 +173,13 @@ const upgradePickerCards = computed(() => {
   return player.collection
     .filter(card => {
       const def = catalog[card.id]
-      if (upgradePickerFilter.value === 'equipped') return player.gear.includes(card.uid) || player.deck.includes(card.uid)
+      if (upgradePickerFilter.value === 'equipped') return isCardEquipped(player, card.uid) || player.deck.includes(card.uid)
       if (upgradePickerFilter.value === 'gear') return def.slot !== '辅助'
       if (upgradePickerFilter.value === 'aux') return def.slot === '辅助'
       return true
     })
     .sort((a, b) =>
-      Number(player.gear.includes(b.uid)) - Number(player.gear.includes(a.uid)) ||
+      Number(isCardEquipped(player, b.uid)) - Number(isCardEquipped(player, a.uid)) ||
       Number(player.deck.includes(b.uid)) - Number(player.deck.includes(a.uid)) ||
       strength(b) - strength(a) || b.quality - a.quality
     )
@@ -192,14 +210,22 @@ function applyUpgradeItem(card: OwnedCard) {
   if (!(player.items[item.id] > 0)) upgradePickerItemId.value = null
 }
 
-const slotOptions = ['all', '主功法', '外功', '武器', '心法', '法宝', '辅助']
+const slotOptions = ['all', '主功法', '装备', '招式', '辅助', '法宝']
 const slotSelectOptions = [
   { value: 'all', label: '全部槽位' },
-  ...slotOptions.slice(1).map(slot => ({ value: slot, label: slot }))
+  ...slotOptions.slice(1).map(slot => ({ value: slot, label: slot })),
+  { value: 'curse', label: '劫煞牌' }
+]
+const manualSchools: ManualSchool[] = [
+  '均衡流', '多牌组合流', '单牌爆发流', '法宝御器流', '弃牌运转流',
+  '五行生克流', '速攻流', '持久战流', '神通蓄力流', '特殊规则流', '魔修流'
+]
+const schoolSelectOptions = [
+  { value: 'all', label: '全部流派' },
+  ...manualSchools.map(school => ({ value: school, label: school }))
 ]
 const codexSlotOptions = [
-  ...slotSelectOptions,
-  { value: 'curse', label: '负面劫煞' }
+  ...slotSelectOptions
 ]
 const qualitySelectOptions = [
   { value: -1, label: '全部品质' },
@@ -208,8 +234,8 @@ const qualitySelectOptions = [
 const statusSelectOptions: { value: 'all' | 'actionable' | 'equipped' | 'unused'; label: string }[] = [
   { value: 'all', label: '全部状态' },
   { value: 'actionable', label: '可升星 / 待参悟' },
-  { value: 'equipped', label: '已装备 / 入牌库' },
-  { value: 'unused', label: '闲置副本' }
+  { value: 'equipped', label: '已装备 / 战斗牌组' },
+  { value: 'unused', label: '未装备装备牌' }
 ]
 const sortSelectOptions: { value: 'strength' | 'quality' | 'level' | 'recent'; label: string }[] = [
   { value: 'strength', label: '按综合战力' },
@@ -224,12 +250,16 @@ const collection = computed(() => {
   return player.collection
     .filter(card => {
       const def = catalog[card.id]
-      if (filter.value && ![def.name, def.slot, def.element, ...def.tags].some(text => text.includes(filter.value))) return false
-      if (slotFilter.value !== 'all' && def.slot !== slotFilter.value) return false
+      const mCfg = manualById[card.id]
+      if (filter.value && ![def.name, def.slot, def.element, mCfg?.school ?? '', ...def.tags].some(text => text.includes(filter.value))) return false
+      if (slotFilter.value === 'curse') {
+        if (!def.curse) return false
+      } else if (slotFilter.value !== 'all' && def.slot !== slotFilter.value) return false
+      if (schoolFilter.value !== 'all' && mCfg?.school !== schoolFilter.value) return false
       if (qualityFilter.value >= 0 && card.quality !== qualityFilter.value) return false
       if (statusFilter.value === 'actionable' && !pendingBranches(card).length && !starPlan(player, card.uid).enabled) return false
-      if (statusFilter.value === 'equipped' && !player.gear.includes(card.uid) && !player.deck.includes(card.uid)) return false
-      if (statusFilter.value === 'unused' && (player.gear.includes(card.uid) || player.deck.includes(card.uid))) return false
+      if (statusFilter.value === 'equipped' && !isCardEquipped(player, card.uid) && !player.deck.includes(card.uid)) return false
+      if (statusFilter.value === 'unused' && (isCardEquipped(player, card.uid) || player.deck.includes(card.uid))) return false
       return true
     })
     .sort((a, b) => {
@@ -242,10 +272,13 @@ const collection = computed(() => {
 
 const guide = computed(() => {
   const pool = slotFilter.value === 'curse' ? curseCards : slotFilter.value === 'all' ? [...cards, ...curseCards] : cards
-  return pool.filter(card =>
-    (!filter.value || [card.name, card.slot, card.element, ...card.tags].some(text => text.includes(filter.value))) &&
-    (slotFilter.value === 'all' || slotFilter.value === 'curse' || card.slot === slotFilter.value)
-  )
+  return pool.filter(card => {
+    const mCfg = manualById[card.id]
+    if (filter.value && ![card.name, card.slot, card.element, mCfg?.school ?? '', ...card.tags].some(text => text.includes(filter.value))) return false
+    if (slotFilter.value !== 'all' && slotFilter.value !== 'curse' && card.slot !== slotFilter.value) return false
+    if (schoolFilter.value !== 'all' && mCfg?.school !== schoolFilter.value) return false
+    return true
+  })
 })
 
 const validStage = computed(() => props.player && typeof trainingStage.value === 'number' &&
@@ -270,10 +303,52 @@ const validStage = computed(() => props.player && typeof trainingStage.value ===
           <span>玄品保底 {{ player.pity }} / {{ cardPity.after }}</span>
           <span>最高伤害 {{ player.peak }}</span>
         </div>
+        <div v-if="lastBreakthrough?.detail && !nextRealm" class="cultivation-section breakthrough-receipt" role="status">
+          <h2>{{ lastBreakthrough.title }}</h2>
+          <p>{{ lastBreakthrough.detail }}</p>
+        </div>
+
+        <!-- V2.0 Main Manual, Mastery & Active BattleRules Dashboard -->
+        <div v-if="equippedManualCard && activeRules" class="cultivation-section manual-dashboard">
+          <div class="manual-dash__head">
+            <div>
+              <span class="manual-dash__school">{{ activeManualCfg?.school ?? '通用流派' }}</span>
+              <h2>{{ catalog[equippedManualCard.id].name }} <small>Lv.{{ equippedManualCard.level + 1 }}<template v-if="equippedManualCard.stars"> ★{{ equippedManualCard.stars }}</template></small></h2>
+            </div>
+            <span v-if="manualMastery" class="mastery-stage-badge" :data-stage="manualMastery.stage">
+              {{ manualMastery.stage }} · {{ manualMastery.clears }} 胜
+            </span>
+          </div>
+          <p v-if="activeManualCfg" class="manual-dash__summary">{{ activeManualCfg.summary }}</p>
+          <div v-if="manualMastery" class="mastery-progress-block">
+            <div class="mastery-progress-row">
+              <span>当前熟练度效果：<strong>{{ manualMastery.bonus.summary }}</strong></span>
+              <span v-if="manualMastery.nextStage">距「{{ manualMastery.nextStage }}」还差 {{ manualMastery.nextClears! - manualMastery.clears }} 场胜局</span>
+              <span v-else>已达功法圆满</span>
+            </div>
+            <progress :value="manualMastery.nextClears ? manualMastery.clears : 80" :max="manualMastery.nextClears ?? 80" aria-label="主功法熟练度"></progress>
+          </div>
+          <div class="rules-chip-grid" aria-label="当前生效战斗规则">
+            <span>手牌 <b>{{ activeRules.handSize }}</b></span>
+            <span>出牌 <b>{{ activeRules.allowZeroCards ? 0 : activeRules.minPlayCards }}~{{ activeRules.maxPlayCards }}</b></span>
+            <span>出招 <b>{{ activeRules.maxAttacks }}</b></span>
+            <span>弃牌 <b>{{ activeRules.maxDiscards }}</b></span>
+            <span>牌组容量 <b>{{ player.deck.length }}/{{ activeRules.deckCapacity }}</b></span>
+            <span>神通 <b>{{ activeRules.allowSkill ? `${currentDaoArtInfo?.name ?? '可用'} (${activeRules.skillEnergyMax})` : '禁用' }}</b></span>
+            <span :class="{ 'chip-accent': activeRules.treasureSlots >= 1 }">法宝槽 <b>{{ activeRules.treasureSlots >= 1 ? (equippedTreasureCard ? catalog[equippedTreasureCard.id].name : '已开放(空)') : '未开放' }}</b></span>
+            <span v-if="activeRules.finalDamageMultiplier !== 1">终伤修正 <b>×{{ activeRules.finalDamageMultiplier.toFixed(2) }}</b></span>
+            <span v-if="activeRules.extraRecycleCount > 0">牌库回洗 <b>+{{ activeRules.extraRecycleCount }}次</b></span>
+          </div>
+          <p class="manual-dash__loadout">
+            当前配置：装备 <strong>{{ equippedEquipCard ? catalog[equippedEquipCard.id].name : '—' }}</strong> ·
+            招式 <strong>{{ equippedMoveCard ? catalog[equippedMoveCard.id].name : '—' }}</strong>
+            <template v-if="activeRules.treasureSlots >= 1"> · 法宝 <strong>{{ equippedTreasureCard ? catalog[equippedTreasureCard.id].name : '待装备' }}</strong></template>
+          </p>
+        </div>
 
         <div class="cultivation-section">
           <h2>本命道技</h2>
-          <p>战斗中通过共鸣、弃牌、单牌出招或化解护体积攒道韵，满 100 点即可在不消耗出招次数的情况下释放。</p>
+          <p>战斗中通过共鸣、弃牌、单牌出招或化解护体积攒道韵，满 {{ activeRules?.skillEnergyMax ?? 100 }} 点即可在不消耗出招次数的情况下释放<template v-if="activeRules && !activeRules.allowSkill">（当前主功法禁用神通）</template>。</p>
           <div class="reward-grid dao-art-grid">
             <button v-for="art in daoArts" :key="art.id" class="reward-card"
               :class="{ selected: player.daoArt === art.id }"
@@ -314,6 +389,8 @@ const validStage = computed(() => props.player && typeof trainingStage.value ===
           <p>突破至{{ nextRealm.name }} · {{ nextRealm.unlock }}</p>
           <div class="realm-gains">
             <span data-stat="p">永久威力 +{{ nextRealm.power }}</span>
+            <span>随机装备 ×1</span>
+            <span>随机辅助牌 ×1</span>
             <span v-if="nextRealm.hand">起手抽牌 +{{ nextRealm.hand }}</span>
             <span v-if="nextRealm.redraws">每关弃牌 +{{ nextRealm.redraws }}</span>
           </div>
@@ -324,11 +401,6 @@ const validStage = computed(() => props.player && typeof trainingStage.value ===
           <button v-else class="primary" :disabled="!breakthroughReady(player)" @click="emit('trial')">{{ player.pending ? '先领取首通机缘' : '挑战破境试炼' }}</button>
         </div>
 
-        <div v-if="player.defeats" class="cultivation-section">
-          <h2>静心历练</h2>
-          <p>挑战固定练习对手，胜利可获得修为和卡牌经验。次数不限。</p>
-          <button class="secondary" :disabled="!canConfigure(player) || Boolean(player.pending)" @click="emit('recovery')">开始静心历练</button>
-        </div>
 
         <div v-if="player.frontier" class="cultivation-section">
           <h2>旧关历练</h2>
@@ -361,40 +433,37 @@ const validStage = computed(() => props.player && typeof trainingStage.value ===
     </section>
 
     <section v-else-if="tab === 'collection'" class="panel campaign-view">
-      <h1>永久卡库</h1>
+      <h1>牌库</h1>
       <template v-if="player">
         <details v-if="stats" class="cultivation-section collection-stats">
-          <summary>收藏统计 · 已收录 {{ stats.discovered }} / {{ stats.total }} · 库存 {{ stats.owned }} 张</summary>
-          <p>同名副本 {{ stats.duplicates }} 张</p>
+          <summary>牌库统计 · 已收录 {{ stats.owned }} 张（辅助牌 {{ player.deck.length }} 张 · 图鉴 {{ stats.discovered }} / {{ stats.total }}）</summary>
+          <p>全卡库自动去重（开档随机 12 张辅助牌；重复获得自动转化为培养经验，可在「天赐机缘 · 去芜存菁」中遗忘多余辅助牌，最低保留 12 张）</p>
           <div class="quality-stats"><span v-for="(item, index) in stats.byQuality" :key="item.name" :data-quality="index">{{ item.name }} {{ item.count }}</span></div>
           <p>{{ stats.bySlot.map(entry => entry.slot + ' ' + entry.seen + '/' + entry.total).join(' · ') }}</p>
         </details>
 
         <div class="collection-toolbar">
-          <input v-model.trim="filter" aria-label="筛选卡库" placeholder="搜索名称、属性或流派">
+          <input v-model.trim="filter" aria-label="筛选牌库" placeholder="搜索名称、属性或流派">
           <GameSelect v-model="slotFilter" :options="slotSelectOptions" aria-label="按槽位筛选" />
+          <GameSelect v-if="slotFilter === '主功法' || slotFilter === 'all'" v-model="schoolFilter" :options="schoolSelectOptions" aria-label="按功法流派筛选" />
           <GameSelect v-model="qualityFilter" :options="qualitySelectOptions" aria-label="按品质筛选" />
           <GameSelect v-model="statusFilter" :options="statusSelectOptions" aria-label="按状态筛选" />
           <GameSelect v-model="sortMode" :options="sortSelectOptions" aria-label="排序方式" />
-          <span>牌库 {{ player.deck.length }} / {{ progression.deck.max }}</span>
+          <span>共 {{ player.collection.length }} 张 · 辅助 {{ player.deck.length }} 张</span>
         </div>
 
-        <div v-if="redundantSummary" class="salvage-bar">
-          <span>可一键炼化 <b>{{ redundantSummary.count }}</b> 张多余凡品副本（预计获得蕴灵砂 ×{{ redundantSummary.dust }}）</span>
-          <button v-if="!confirmingBatchSalvage" class="secondary" :disabled="!canConfigure(player)" @click="confirmingBatchSalvage = true">一键炼化副本</button>
-          <div v-else class="collection-actions">
-            <button class="secondary" @click="confirmingBatchSalvage = false">取消</button>
-            <button class="primary" :disabled="!canConfigure(player)" @click="batchSalvage">确认炼化</button>
-          </div>
+        <div v-if="deckOverCap" class="overcap-bar" role="alert">
+          <span>当前牌组超出功法容量（{{ player.deck.length }} / {{ deckCap }}），请移出多余辅助牌或一键按推荐精简（不会删除卡牌）。</span>
+          <button class="primary" :disabled="!canConfigure(player)" @click="trimDeckToCap">一键精简至 {{ deckCap }} 张</button>
         </div>
 
-        <p v-if="!canConfigure(player)">战斗进行中，结算后可调整装备、炼化和培养。</p>
+        <p v-if="!canConfigure(player)">战斗进行中，结算后可调整装备和培养。</p>
         <p v-if="!collection.length">当前筛选条件下没有符合的卡牌。</p>
         <div class="collection-grid">
           <GameCard v-for="card in collection" :key="card.uid" class="collection-card" :card="catalog[card.id]" size="compact"
             :quality="card.quality" :level="card.level" :stars="card.stars" :combat-level="strength(card)" campaign-growth
             :badge-text="cardAlert(card)"
-            :status="player.gear.includes(card.uid) ? '已装备' : player.deck.includes(card.uid) ? '已入牌库' : undefined"
+            :status="cardStatusLabel(player, card)"
             @select="selected = card.uid" />
         </div>
       </template>
@@ -414,6 +483,7 @@ const validStage = computed(() => props.player && typeof trainingStage.value ===
       <div class="collection-toolbar">
         <input v-model.trim="filter" aria-label="筛选图鉴" placeholder="搜索名称、属性或流派">
         <GameSelect v-model="slotFilter" :options="codexSlotOptions" aria-label="图鉴槽位筛选" />
+        <GameSelect v-if="slotFilter === '主功法' || slotFilter === 'all'" v-model="schoolFilter" :options="schoolSelectOptions" aria-label="图鉴流派筛选" />
         <span>{{ player?.discoveries.length ?? 0 }} / {{ cards.length }} 已收录 · 含 {{ curseCards.length }} 张负面劫煞</span>
       </div>
       <div class="collection-grid">
@@ -427,7 +497,9 @@ const validStage = computed(() => props.player && typeof trainingStage.value ===
         <section ref="guideDialog" tabindex="-1" class="modal panel" role="dialog" aria-modal="true" :aria-label="guideDetail.name">
           <button class="close" aria-label="关闭" @click="guideDetail = null">×</button>
           <GameCard :card="guideDetail" size="large" class="detail-portrait" :interactive="false" />
-          <p>{{ guideDetail.curse ? '负面劫煞' : guideDetail.slot }} · {{ guideDetail.tags.join(' / ') }}<template v-if="!guideDetail.curse"> · {{ realmName(guideDetail.minRealm ?? 0) }}起</template></p>
+          <p>{{ guideDetail.curse ? '负面劫煞' : guideDetail.slot }}<template v-if="manualById[guideDetail.id]"> · {{ manualById[guideDetail.id].school }}</template> · {{ guideDetail.tags.join(' / ') }}<template v-if="!guideDetail.curse"> · {{ realmName(guideDetail.minRealm ?? 0) }}起</template></p>
+          <p v-if="manualById[guideDetail.id]">{{ manualById[guideDetail.id].summary }}</p>
+          <p v-else-if="treasureById[guideDetail.id]">{{ treasureById[guideDetail.id].summary }}</p>
           <p>{{ describe(guideDetail) }}</p>
         </section>
       </div>
@@ -435,7 +507,7 @@ const validStage = computed(() => props.player && typeof trainingStage.value ===
       <div v-if="detail && player && tab === 'collection'" class="backdrop card-detail-backdrop" @click.self="selected = null" @keydown.esc="selected = null">
         <section ref="detailDialog" tabindex="-1" class="modal panel modal--sheet" role="dialog" aria-modal="true" :aria-label="catalog[detail.id].name">
           <button class="close" aria-label="关闭" @click="selected = null">×</button>
-          <OwnedCardDetail :player="player" :card="detail" @upgraded="animate('升星成功')" @salvaged="onSingleSalvaged" />
+          <OwnedCardDetail :player="player" :card="detail" @upgraded="animate('升星成功')" />
         </section>
       </div>
       <div v-if="upgradePickerItem && player" class="backdrop card-detail-backdrop" @click.self="upgradePickerItemId = null" @keydown.esc="upgradePickerItemId = null">

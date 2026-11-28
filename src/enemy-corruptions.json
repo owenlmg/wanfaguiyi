@@ -1,0 +1,115 @@
+{
+  "budgets": {
+    "normal": { "min": 1, "max": 2 },
+    "elite": { "min": 2, "max": 3 },
+    "rare": { "min": 3, "max": 4 },
+    "boss": { "min": 4, "max": 5 },
+    "special": { "min": 3, "max": 5 }
+  },
+  "elementPools": {
+    "火": {
+      "statuses": ["blood-burn", "burn-spirit", "frenzy"],
+      "skillName": "烈焰焚心",
+      "skillText": "优先对非火属性手牌施加燃血、焚灵或狂暴侵蚀",
+      "targetStrategy": "non-fire"
+    },
+    "水": {
+      "statuses": ["chill-poison", "seal-spirit", "wither"],
+      "skillName": "寒渊凝脉",
+      "skillText": "施加寒毒、封灵或枯竭，持续削弱留手牌威力",
+      "targetStrategy": "random"
+    },
+    "木": {
+      "statuses": ["corrode-bone", "wither", "heart-demon"],
+      "skillName": "枯藤噬魂",
+      "skillText": "施加蚀骨、枯竭或心魔，消耗神通并压制留手",
+      "targetStrategy": "random"
+    },
+    "金": {
+      "statuses": ["sever-vein", "forbid-art", "lone-bane"],
+      "skillName": "剑意断脉",
+      "skillText": "优先对共鸣/强效手牌施加断脉、禁法或孤煞",
+      "targetStrategy": "resonant"
+    },
+    "土": {
+      "statuses": ["heavy", "spirit-press", "seal-spirit"],
+      "skillName": "玄岩镇灵",
+      "skillText": "施加沉重、灵压或封灵，限制出牌名额与共鸣",
+      "targetStrategy": "random"
+    }
+  },
+  "templateOverrides": {
+    "puppet": {
+      "skillName": "灵脉封禁",
+      "skillText": "开局对一张手牌施加封灵或断脉侵蚀",
+      "statuses": ["seal-spirit", "sever-vein", "lone-bane"],
+      "targetStrategy": "random"
+    },
+    "fox": {
+      "skillName": "烈焰焚心",
+      "skillText": "优先对非火属性辅助牌施加燃血、焚灵或狂暴",
+      "statuses": ["blood-burn", "burn-spirit", "frenzy"],
+      "targetStrategy": "non-fire"
+    },
+    "mandrill": {
+      "skillName": "山岳镇压",
+      "skillText": "施加封灵、灵压或沉重，生命首次低于 30% 时触发垂死反噬",
+      "statuses": ["seal-spirit", "spirit-press", "heavy", "backlash"],
+      "targetStrategy": "highest-power",
+      "lowHpSkill": { "thresholdPct": 30, "statusId": "backlash", "name": "垂死反噬" }
+    },
+    "musician": {
+      "skillName": "魔音侵体",
+      "skillText": "开局及第二次出招后施加魔染、蚀骨或心魔",
+      "statuses": ["demon-taint", "corrode-bone", "heart-demon"],
+      "targetStrategy": "random"
+    },
+    "snake": {
+      "skillName": "寒毒侵脉",
+      "skillText": "施加寒毒、枯竭或封灵，留手越久惩罚越重",
+      "statuses": ["chill-poison", "wither", "seal-spirit"],
+      "targetStrategy": "random"
+    },
+    "corpse": {
+      "skillName": "雷劫乱脉",
+      "skillText": "施加反噬、逆脉、散功或混沌，制造高风险变数",
+      "statuses": ["backlash", "reverse-vein", "scatter-art", "chaos"],
+      "targetStrategy": "random",
+      "lowHpSkill": { "thresholdPct": 30, "statusId": "chaos", "name": "劫雷失控" }
+    },
+    "dragon": {
+      "skillName": "覆海灵压",
+      "skillText": "施加寒毒、灵压、逆元与封灵，持续压制手牌",
+      "statuses": ["chill-poison", "spirit-press", "invert-origin", "seal-spirit"],
+      "targetStrategy": "highest-power",
+      "lowHpSkill": { "thresholdPct": 30, "statusId": "backlash", "name": "垂死反噬" }
+    },
+    "lord": {
+      "skillName": "天道劫罚",
+      "skillText": "心魔首领：开局、补牌及残血多阶段施加心魔、魔染、混沌与孤煞",
+      "statuses": ["heart-demon", "demon-taint", "chaos", "lone-bane", "blood-burn", "invert-origin"],
+      "targetStrategy": "highest-power",
+      "allowBreakHalfLimit": true,
+      "lowHpSkill": { "thresholdPct": 30, "statusId": "heart-demon", "name": "心魔反噬" }
+    },
+    "snow-beast": {
+      "skillName": "玄冰绝脉",
+      "skillText": "施加寒毒、衰弱、封灵与枯竭",
+      "statuses": ["chill-poison", "weaken", "seal-spirit", "wither"],
+      "targetStrategy": "random"
+    },
+    "thunder-guard": {
+      "skillName": "天雷劫锁",
+      "skillText": "施加混沌、反噬、散功与逆元",
+      "statuses": ["chaos", "backlash", "scatter-art", "invert-origin"],
+      "targetStrategy": "resonant"
+    },
+    "five-warden": {
+      "skillName": "五行逆乱",
+      "skillText": "综合施加断脉、禁法、逆元、魔染与燃血",
+      "statuses": ["sever-vein", "forbid-art", "invert-origin", "demon-taint", "blood-burn"],
+      "targetStrategy": "resonant",
+      "lowHpSkill": { "thresholdPct": 30, "statusId": "invert-origin", "name": "逆元反扑" }
+    }
+  }
+}

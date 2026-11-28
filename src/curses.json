@@ -4,150 +4,552 @@
     "name": "心魔缠身",
     "slot": "辅助",
     "element": "玄",
-    "icon": "✖",
+    "icon": "煞",
+    "artId": "curse-stasis",
     "curse": true,
-    "tags": [
-      "负面",
-      "心魔"
-    ],
+    "tags": ["劫煞", "心魔", "负面"],
     "effects": [
-      {
-        "op": "p",
-        "value": -22,
-        "inHand": true
-      }
-    ]
+      { "op": "pierce", "value": 15, "upgrade": 3 },
+      { "op": "p", "value": -22, "inHand": true }
+    ],
+    "curseMeta": {
+      "category": "心魔",
+      "banishOnDiscard": true,
+      "inHandRules": [{ "kind": "powerAdd", "value": -22 }],
+      "backlashes": [{ "kind": "banishSelfOnPlay", "scope": "current" }],
+      "playText": "破障 +15%，打出后放逐",
+      "inHandText": "威力 -22",
+      "banishText": "弃牌后本场放逐"
+    }
   },
   {
     "id": "curse-stasis",
     "name": "灵脉瘀滞",
     "slot": "辅助",
     "element": "土",
-    "icon": "✖",
+    "icon": "瘀",
+    "artId": "curse-stasis",
     "curse": true,
-    "tags": [
-      "负面",
-      "心魔"
-    ],
+    "tags": ["劫煞", "双刃", "负面"],
     "effects": [
-      {
-        "op": "m",
-        "value": -28,
-        "inHand": true
-      }
-    ]
+      { "op": "p", "value": 60, "upgrade": 10 },
+      { "op": "pierce", "value": 25, "upgrade": 3 },
+      { "op": "m", "value": -28, "inHand": true }
+    ],
+    "curseMeta": {
+      "category": "双刃",
+      "banishOnDiscard": true,
+      "inHandRules": [{ "kind": "multAdd", "value": -28 }],
+      "backlashes": [{ "kind": "rFactor", "scope": "current", "value": 0.8 }],
+      "playText": "威力 +60，破障 25%",
+      "backlashText": "本次共鸣倍率 ×0.8",
+      "inHandText": "倍率 M -0.28",
+      "banishText": "弃牌后本场放逐"
+    }
   },
   {
     "id": "curse-blood",
     "name": "燃血秘术",
     "slot": "辅助",
     "element": "火",
-    "icon": "❖",
+    "icon": "血",
+    "artId": "curse-blood",
     "curse": true,
-    "tags": [
-      "双刃",
-      "负面",
-      "心魔"
-    ],
+    "tags": ["劫煞", "双刃", "负面"],
     "effects": [
-      {
-        "op": "p",
-        "value": 42,
-        "upgrade": 8
-      },
-      {
-        "op": "pierce",
-        "value": 20,
-        "upgrade": 5
-      },
-      {
-        "op": "x",
-        "value": 85,
-        "inHand": true
-      }
-    ]
+      { "op": "p", "value": 42, "upgrade": 8 },
+      { "op": "pierce", "value": 20, "upgrade": 4 },
+      { "op": "x", "value": 85, "inHand": true }
+    ],
+    "curseMeta": {
+      "category": "双刃",
+      "banishOnDiscard": true,
+      "playRules": [{ "kind": "damageFactor", "value": 1.5, "upgradePct": 5 }],
+      "inHandRules": [{ "kind": "multFactor", "value": 0.85 }],
+      "backlashes": [{ "kind": "damageFactor", "scope": "next", "value": 0.7, "charges": 1 }],
+      "playText": "威力 +42，破障 20%，独立伤害 ×1.5",
+      "backlashText": "下一次攻击伤害 ×0.7",
+      "inHandText": "倍率 M ×0.85",
+      "banishText": "弃牌后本场放逐"
+    }
   },
   {
     "id": "curse-greed",
     "name": "贪狼魔印",
     "slot": "辅助",
     "element": "金",
-    "icon": "❖",
+    "icon": "贪",
+    "artId": "curse-sacrifice",
     "curse": true,
-    "tags": [
-      "双刃",
-      "负面",
-      "心魔"
-    ],
+    "tags": ["劫煞", "双刃", "负面"],
     "effects": [
-      {
-        "op": "m",
-        "value": 75,
-        "upgrade": 12
-      },
-      {
-        "op": "rForce",
-        "value": 78,
-        "inHand": true
-      }
-    ]
+      { "op": "m", "value": 75, "upgrade": 12 },
+      { "op": "rForce", "value": 78, "inHand": true }
+    ],
+    "curseMeta": {
+      "category": "双刃",
+      "banishOnDiscard": true,
+      "inHandRules": [{ "kind": "rFactor", "value": 0.78 }],
+      "playText": "倍率 M +0.75",
+      "inHandText": "共鸣 R ×0.78",
+      "banishText": "弃牌后本场放逐"
+    }
   },
   {
     "id": "curse-inferno",
     "name": "劫火焚心",
     "slot": "辅助",
     "element": "雷",
-    "icon": "❖",
+    "icon": "劫",
+    "artId": "curse-blood",
     "curse": true,
-    "tags": [
-      "双刃",
-      "负面",
-      "心魔"
-    ],
+    "tags": ["劫煞", "双刃", "负面"],
     "effects": [
-      {
-        "op": "echo",
-        "value": 28,
-        "upgrade": 6
-      },
-      {
-        "op": "draw",
-        "value": 1
-      },
-      {
-        "op": "p",
-        "value": -20,
-        "inHand": true
-      }
-    ]
+      { "op": "echo", "value": 28, "upgrade": 6 },
+      { "op": "draw", "value": 1 },
+      { "op": "p", "value": -20, "inHand": true }
+    ],
+    "curseMeta": {
+      "category": "双刃",
+      "banishOnDiscard": true,
+      "inHandRules": [{ "kind": "powerAdd", "value": -20 }],
+      "playText": "追加伤害 28%，下次抽牌 +1",
+      "inHandText": "威力 -20",
+      "banishText": "弃牌后本场放逐"
+    }
   },
   {
     "id": "curse-lone",
     "name": "天煞孤星",
     "slot": "辅助",
     "element": "风",
-    "icon": "❖",
+    "icon": "孤",
+    "artId": "curse-condition",
     "curse": true,
-    "tags": [
-      "双刃",
-      "负面",
-      "单牌"
-    ],
+    "tags": ["劫煞", "双刃", "单牌"],
     "effects": [
-      {
-        "op": "x",
-        "value": 145,
-        "when": {
-          "kind": "selected",
-          "value": 1
-        },
-        "upgrade": 10
-      },
-      {
-        "op": "echo",
-        "value": -16,
-        "inHand": true
-      }
-    ]
+      { "op": "x", "value": 145, "when": { "kind": "selected", "value": 1 }, "upgrade": 10 },
+      { "op": "echo", "value": -16, "inHand": true }
+    ],
+    "curseMeta": {
+      "category": "双刃",
+      "banishOnDiscard": true,
+      "inHandRules": [{ "kind": "damagePct", "value": -16 }],
+      "playText": "恰选 1 张时倍率 ×1.45",
+      "inHandText": "伤害 -16%",
+      "banishText": "弃牌后本场放逐"
+    }
+  },
+  {
+    "id": "curse-borrow-demon",
+    "name": "天魔借力",
+    "slot": "辅助",
+    "element": "火",
+    "icon": "魔",
+    "artId": "curse-overdraft",
+    "curse": true,
+    "tags": ["劫煞", "双刃", "透支"],
+    "effects": [
+      { "op": "p", "value": 24, "upgrade": 6 }
+    ],
+    "curseMeta": {
+      "category": "透支",
+      "banishOnDiscard": true,
+      "playRules": [{ "kind": "damageFactor", "value": 2.0, "upgradePct": 8 }],
+      "backlashes": [{ "kind": "maxPlayMod", "scope": "next", "value": -1, "charges": 1 }],
+      "playText": "伤害 ×2.0，威力 +24",
+      "backlashText": "下次出牌上限 -1",
+      "banishText": "弃牌后本场放逐"
+    }
+  },
+  {
+    "id": "curse-reverse-vein",
+    "name": "逆转经脉",
+    "slot": "辅助",
+    "element": "水",
+    "icon": "逆",
+    "artId": "curse-overdraft",
+    "curse": true,
+    "tags": ["劫煞", "双刃", "透支"],
+    "effects": [
+      { "op": "m", "value": 200, "upgrade": 18 }
+    ],
+    "curseMeta": {
+      "category": "透支",
+      "banishOnDiscard": true,
+      "backlashes": [{ "kind": "handSizeMod", "scope": "next", "value": -2, "charges": 1 }],
+      "playText": "倍率 M +2.00",
+      "backlashText": "下轮手牌 -2",
+      "banishText": "弃牌后本场放逐"
+    }
+  },
+  {
+    "id": "curse-shatter-core",
+    "name": "碎丹一击",
+    "slot": "辅助",
+    "element": "金",
+    "icon": "丹",
+    "artId": "curse-overdraft",
+    "curse": true,
+    "tags": ["劫煞", "双刃", "透支"],
+    "effects": [
+      { "op": "p", "value": 28, "upgrade": 7 }
+    ],
+    "curseMeta": {
+      "category": "透支",
+      "banishOnDiscard": true,
+      "playRules": [{ "kind": "damageFactor", "value": 2.5, "upgradePct": 10 }],
+      "backlashes": [{ "kind": "clearQi", "scope": "current" }],
+      "playText": "伤害 ×2.5，威力 +28",
+      "backlashText": "清空全部神通能量",
+      "banishText": "弃牌后本场放逐"
+    }
+  },
+  {
+    "id": "curse-blood-pact",
+    "name": "血祭之契",
+    "slot": "辅助",
+    "element": "火",
+    "icon": "契",
+    "artId": "curse-sacrifice",
+    "curse": true,
+    "tags": ["劫煞", "双刃", "牺牲"],
+    "effects": [
+      { "op": "x", "value": 180, "upgrade": 8 }
+    ],
+    "curseMeta": {
+      "category": "牺牲",
+      "banishOnDiscard": true,
+      "backlashes": [{ "kind": "banishRandomUnselected", "scope": "current", "count": 1 }],
+      "playText": "倍率 ×1.80",
+      "backlashText": "随机放逐 1 张未选手牌",
+      "banishText": "弃牌后本场放逐"
+    }
+  },
+  {
+    "id": "curse-burn-spirit",
+    "name": "焚灵咒",
+    "slot": "辅助",
+    "element": "雷",
+    "icon": "焚",
+    "artId": "curse-sacrifice",
+    "curse": true,
+    "tags": ["劫煞", "双刃", "牺牲"],
+    "effects": [
+      { "op": "p", "value": 18, "upgrade": 5 }
+    ],
+    "curseMeta": {
+      "category": "牺牲",
+      "banishOnDiscard": true,
+      "playRules": [{ "kind": "powerPct", "value": 80, "upgrade": 8 }],
+      "backlashes": [{ "kind": "spendQi", "scope": "current", "value": 30 }],
+      "playText": "威力提高 80%（+18 基础威力）",
+      "backlashText": "消耗 30 点神通能量",
+      "banishText": "弃牌后本场放逐"
+    }
+  },
+  {
+    "id": "curse-soul-sever",
+    "name": "断魂符",
+    "slot": "辅助",
+    "element": "风",
+    "icon": "断",
+    "artId": "curse-sacrifice",
+    "curse": true,
+    "tags": ["劫煞", "双刃", "牺牲"],
+    "effects": [
+      { "op": "pierce", "value": 50, "upgrade": 5 },
+      { "op": "p", "value": 35, "upgrade": 7 }
+    ],
+    "curseMeta": {
+      "category": "牺牲",
+      "banishOnDiscard": true,
+      "backlashes": [{ "kind": "spendRedraw", "scope": "current", "value": 1 }],
+      "playText": "破障 50%，威力 +35",
+      "backlashText": "消耗 1 次弃牌机会",
+      "banishText": "弃牌后本场放逐"
+    }
+  },
+  {
+    "id": "curse-martyr-dao",
+    "name": "舍身证道",
+    "slot": "辅助",
+    "element": "玄",
+    "icon": "舍",
+    "artId": "curse-sacrifice",
+    "curse": true,
+    "tags": ["劫煞", "双刃", "牺牲"],
+    "effects": [
+      { "op": "p", "value": 30, "upgrade": 8 }
+    ],
+    "curseMeta": {
+      "category": "牺牲",
+      "banishOnDiscard": true,
+      "playRules": [{ "kind": "damageFactor", "value": 3.0, "upgradePct": 12 }],
+      "backlashes": [{ "kind": "spendAttack", "scope": "current", "value": 1 }],
+      "playText": "伤害 ×3.0，威力 +30",
+      "backlashText": "额外消耗 1 次出招机会（需余≥2招）",
+      "banishText": "弃牌后本场放逐"
+    }
+  },
+  {
+    "id": "curse-lone-blade",
+    "name": "孤煞剑意",
+    "slot": "辅助",
+    "element": "金",
+    "icon": "剑",
+    "artId": "curse-condition",
+    "curse": true,
+    "tags": ["劫煞", "双刃", "条件", "剑修", "单牌"],
+    "effects": [
+      { "op": "p", "value": 24, "upgrade": 6 },
+      { "op": "p", "value": -14, "inHand": true }
+    ],
+    "curseMeta": {
+      "category": "条件",
+      "banishOnDiscard": true,
+      "playRules": [{ "kind": "condDamageFactor", "cond": "onlySelf", "passFactor": 2.5, "failFactor": 0.65, "upgradePct": 10 }],
+      "inHandRules": [{ "kind": "powerAdd", "value": -14 }],
+      "playText": "仅打出自身时伤害 ×2.5，否则 ×0.65",
+      "inHandText": "威力 -14",
+      "banishText": "弃牌后本场放逐"
+    }
+  },
+  {
+    "id": "curse-five-chaos",
+    "name": "五行逆乱",
+    "slot": "辅助",
+    "element": "木",
+    "icon": "乱",
+    "artId": "curse-condition",
+    "curse": true,
+    "tags": ["劫煞", "双刃", "条件", "五行", "共鸣"],
+    "effects": [
+      { "op": "p", "value": 20, "upgrade": 5 }
+    ],
+    "curseMeta": {
+      "category": "条件",
+      "banishOnDiscard": true,
+      "playRules": [{ "kind": "condResFactor", "minDistinct": 4, "passFactor": 2.0, "failFactor": 0.6, "upgradePct": 8 }],
+      "playText": "至少 4 种出牌属性时共鸣 ×2.0，否则 ×0.6",
+      "banishText": "弃牌后本场放逐"
+    }
+  },
+  {
+    "id": "curse-despair-seal",
+    "name": "绝境魔印",
+    "slot": "辅助",
+    "element": "火",
+    "icon": "绝",
+    "artId": "curse-condition",
+    "curse": true,
+    "tags": ["劫煞", "双刃", "条件"],
+    "effects": [
+      { "op": "p", "value": 22, "upgrade": 6 }
+    ],
+    "curseMeta": {
+      "category": "条件",
+      "banishOnDiscard": true,
+      "playRules": [{ "kind": "condDamageFactor", "cond": "lastAttack", "passFactor": 2.0, "failFactor": 0.8, "upgradePct": 10 }],
+      "playText": "最后 1 次出招时伤害 ×2.0，否则 ×0.8",
+      "banishText": "弃牌后本场放逐"
+    }
+  },
+  {
+    "id": "curse-ward-eye",
+    "name": "破法邪瞳",
+    "slot": "辅助",
+    "element": "雷",
+    "icon": "瞳",
+    "artId": "curse-condition",
+    "curse": true,
+    "tags": ["劫煞", "双刃", "条件"],
+    "effects": [
+      { "op": "p", "value": 36, "upgrade": 8 }
+    ],
+    "curseMeta": {
+      "category": "条件",
+      "banishOnDiscard": true,
+      "playRules": [{ "kind": "condDamageFactor", "cond": "enemyWardMin", "threshold": 30, "passFactor": 1.0, "failFactor": 0.75, "ignoreWardOnPass": true }],
+      "playText": "敌方减伤≥30% 时无视减伤（威力 +36），否则伤害 ×0.75",
+      "banishText": "弃牌后本场放逐"
+    }
+  },
+  {
+    "id": "curse-fate-dice",
+    "name": "天命骰",
+    "slot": "辅助",
+    "element": "玄",
+    "icon": "骰",
+    "artId": "curse-gamble",
+    "curse": true,
+    "tags": ["劫煞", "双刃", "赌博"],
+    "effects": [
+      { "op": "p", "value": 16, "upgrade": 5 }
+    ],
+    "curseMeta": {
+      "category": "赌博",
+      "banishOnDiscard": true,
+      "playRules": [{ "kind": "gambleDamageFactor", "chance": 50, "winFactor": 2.2, "loseFactor": 0.5, "upgradePct": 10 }],
+      "playText": "50% 概率伤害 ×2.2，否则 ×0.5（出招锁定随机）",
+      "banishText": "弃牌后本场放逐"
+    }
+  },
+  {
+    "id": "curse-chaos-seed",
+    "name": "混沌魔种",
+    "slot": "辅助",
+    "element": "玄",
+    "icon": "混",
+    "artId": "curse-gamble",
+    "curse": true,
+    "tags": ["劫煞", "双刃", "赌博"],
+    "effects": [
+      { "op": "p", "value": 18, "upgrade": 5 }
+    ],
+    "curseMeta": {
+      "category": "赌博",
+      "banishOnDiscard": true,
+      "playRules": [{ "kind": "chaosMutateOthers", "boostPct": 50, "weakenPct": 30, "minOthers": 2, "upgradeBoost": 4 }],
+      "playText": "需≥2张其他已选牌：随机强化 1 张数值 +50%、削弱另 1 张 -30%",
+      "banishText": "弃牌后本场放逐"
+    }
+  },
+  {
+    "id": "curse-defy-heaven",
+    "name": "逆天改命",
+    "slot": "辅助",
+    "element": "风",
+    "icon": "命",
+    "artId": "curse-gamble",
+    "curse": true,
+    "tags": ["劫煞", "双刃", "赌博"],
+    "effects": [
+      { "op": "p", "value": 18, "upgrade": 5 }
+    ],
+    "curseMeta": {
+      "category": "赌博",
+      "banishOnDiscard": true,
+      "playRules": [{ "kind": "gambleRangeFactor", "min": 1.0, "max": 3.0, "upgradeMaxPct": 10 }],
+      "backlashes": [{ "kind": "handSizeMod", "scope": "next", "value": -1, "charges": 1 }],
+      "playText": "伤害系数在 ×1.0~×3.0 间随机",
+      "backlashText": "下轮手牌 -1",
+      "banishText": "弃牌后本场放逐"
+    }
+  },
+  {
+    "id": "curse-tribulation-bolt",
+    "name": "劫雷引",
+    "slot": "辅助",
+    "element": "雷",
+    "icon": "雷",
+    "artId": "curse-gamble",
+    "curse": true,
+    "tags": ["劫煞", "双刃", "赌博", "雷修"],
+    "effects": [
+      { "op": "p", "value": 24, "upgrade": 6 }
+    ],
+    "curseMeta": {
+      "category": "赌博",
+      "banishOnDiscard": true,
+      "playRules": [{ "kind": "gambleIgnoreWard", "chance": 70, "loseFactor": 0.4 }],
+      "playText": "70% 概率无视敌方减伤（威力 +24），否则伤害 ×0.4",
+      "banishText": "弃牌后本场放逐"
+    }
+  },
+  {
+    "id": "curse-devour-seed",
+    "name": "噬灵魔种",
+    "slot": "辅助",
+    "element": "木",
+    "icon": "噬",
+    "artId": "curse-parasite",
+    "curse": true,
+    "tags": ["劫煞", "双刃", "寄生"],
+    "effects": [
+      { "op": "p", "value": 20, "upgrade": 6 }
+    ],
+    "curseMeta": {
+      "category": "寄生",
+      "banishOnDiscard": true,
+      "maxStacks": 4,
+      "inHandRules": [{ "kind": "parasiteMultPerStack", "value": -15, "maxStacks": 4 }],
+      "playRules": [{ "kind": "parasiteStackPower", "perStack": 45, "upgradePerStack": 8 }],
+      "backlashes": [{ "kind": "banishSelfOnPlay", "scope": "current" }],
+      "playText": "每层滞留额外提供 +45 威力（基础+20），打出后放逐",
+      "inHandText": "每滞留 1 轮倍率 M -0.15（最多 4 层）",
+      "banishText": "弃牌后本场放逐"
+    }
+  },
+  {
+    "id": "curse-obsession",
+    "name": "心魔执念",
+    "slot": "辅助",
+    "element": "玄",
+    "icon": "执",
+    "artId": "curse-parasite",
+    "curse": true,
+    "tags": ["劫煞", "双刃", "寄生"],
+    "effects": [
+      { "op": "p", "value": 16, "upgrade": 5 }
+    ],
+    "curseMeta": {
+      "category": "寄生",
+      "banishOnDiscard": true,
+      "maxStacks": 4,
+      "inHandRules": [{ "kind": "parasiteDamagePctPerStack", "value": -5, "maxStacks": 4 }],
+      "playRules": [{ "kind": "parasiteStackDamagePct", "perStackPct": 25, "upgradePerStack": 3 }],
+      "backlashes": [{ "kind": "handSizeMod", "scope": "next", "value": -1, "charges": 1 }],
+      "playText": "每层滞留增加 25% 独立伤害（最多 4 层）",
+      "backlashText": "下轮手牌 -1",
+      "inHandText": "每滞留 1 轮伤害 -5%（最多 4 层）",
+      "banishText": "弃牌后本场放逐"
+    }
+  },
+  {
+    "id": "curse-nether-poison",
+    "name": "九幽寒毒",
+    "slot": "辅助",
+    "element": "水",
+    "icon": "毒",
+    "artId": "curse-parasite",
+    "curse": true,
+    "tags": ["劫煞", "双刃", "寄生"],
+    "effects": [
+      { "op": "pierce", "value": 40, "upgrade": 5 },
+      { "op": "p", "value": 32, "upgrade": 7 }
+    ],
+    "curseMeta": {
+      "category": "寄生",
+      "banishOnDiscard": true,
+      "inHandRules": [{ "kind": "loseQiOnAttack", "value": 10 }],
+      "backlashes": [{ "kind": "banishSelfOnPlay", "scope": "current" }],
+      "playText": "破障 40%，威力 +32，打出后放逐",
+      "inHandText": "每次滞手结算损失 10 点神通能量",
+      "banishText": "弃牌后本场放逐"
+    }
+  },
+  {
+    "id": "curse-chaos-remnant",
+    "name": "混沌残魂",
+    "slot": "辅助",
+    "element": "玄",
+    "icon": "魂",
+    "artId": "curse-parasite",
+    "curse": true,
+    "tags": ["劫煞", "双刃", "寄生"],
+    "effects": [
+      { "op": "p", "value": 18, "upgrade": 5 }
+    ],
+    "curseMeta": {
+      "category": "寄生",
+      "banishOnDiscard": true,
+      "inHandRules": [{ "kind": "occupyOnly" }],
+      "playRules": [{ "kind": "copyNormalAuxNumeric", "selfDamageFactor": 0.85 }],
+      "playText": "复制 1 张其他已选普通辅助牌的数值增益（不复制规则/放逐/递归）",
+      "backlashText": "本次伤害 ×0.85",
+      "inHandText": "滞手时占据正常手牌位置",
+      "banishText": "弃牌后本场放逐"
+    }
   }
 ]

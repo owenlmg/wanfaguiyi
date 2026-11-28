@@ -31,6 +31,10 @@ onBeforeUnmount(() => clearTimeout(timer))
           <div><dt>卡牌经验合计</dt><dd>+{{ summary.cardXp }}</dd></div>
           <div><dt>本场最高伤害</dt><dd>{{ summary.peak }}</dd></div>
         </dl>
+        <div v-if="summary.masteryNotice" class="victory-levelups victory-mastery">
+          <strong>功法精进</strong>
+          <span>{{ summary.masteryNotice }}</span>
+        </div>
         <div v-if="summary.levelUps?.length" class="victory-levelups">
           <strong>卡牌升级</strong>
           <span>{{ summary.levelUps.map(item => `${item.name} Lv.${item.from}→Lv.${item.to}`).join(' · ') }}</span>

@@ -3,6 +3,7 @@ import realms from './realms.json'
 import progression from './progression.json'
 import rawAffixes from './enemy-affixes.json'
 import enemyNames from './enemy-names.json'
+import { buildEnemyCorruptionConfig } from './corruptions'
 import type { Affix, Encounter, EncounterPhase, EnemyRank, FiveElement, StanceKind, Ward } from './types'
 
 export type { Affix, Encounter, EncounterPhase, EnemyRank, FiveElement, StanceKind, Ward }
@@ -256,6 +257,12 @@ export function encounterFor(seed: string, stage: number): Encounter {
   const rhythm = boss || enemyRank ? buildRhythm(seed, stage) : undefined
   const name = enemyDisplayName(seed, stage, chapter, rank, template, boss)
   const element = enemyElementFor(seed, stage, template.id)
+  const corruption = buildEnemyCorruptionConfig({
+    template: template.id,
+    element,
+    boss,
+    rank: enemyRank
+  })
   return {
     stage,
     rank: enemyRank,
@@ -270,6 +277,7 @@ export function encounterFor(seed: string, stage: number): Encounter {
     ward: template.ward as Ward | null,
     boss,
     affixes: selected,
+    corruption,
     ...(rhythm ? { rhythm } : {})
   }
 }

@@ -785,14 +785,6 @@ select {
   color: #ffe2ab;
 }
 
-.salvage-confirm-box {
-  margin-top: 8px;
-  padding: 8px 10px;
-  border-radius: 5px;
-  border: 1px solid #8a493c;
-  background: rgba(54, 22, 22, 0.65);
-}
-
 /* Spacious card grid for full-sheet upgrade picker */
 .picker-card-grid {
   display: grid;

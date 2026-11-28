@@ -80,6 +80,5 @@
     "firstStage": 5,
     "chance": 13
   },
-  "insightLimit": 24,
-  "recoveryTarget": 300
+  "insightLimit": 24
 }

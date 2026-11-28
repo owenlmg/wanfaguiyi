@@ -1,0 +1,37 @@
+{
+  "forget": {
+    "minAuxCards": 12,
+    "refundRatio": 0.70,
+    "xpPerDust": 4
+  },
+  "transfer": {
+    "ratio": 0.80,
+    "minSourceXp": 12
+  },
+  "baseWeights": {
+    "existingXp": 25,
+    "duplicateConvert": 20,
+    "resources": 15,
+    "forget": 10,
+    "unlockNew": 10,
+    "tempBoon": 10,
+    "upgradeQualityStar": 5,
+    "rareRisk": 5
+  },
+  "auxDeckNewCardWeights": [
+    { "maxAux": 11, "weight": 25 },
+    { "maxAux": 20, "weight": 15 },
+    { "maxAux": 30, "weight": 10 },
+    { "maxAux": 40, "weight": 5 },
+    { "maxAux": 9999, "weight": 3 }
+  ],
+  "auxDeckForgetBoost": [
+    { "minAux": 12, "weight": 6 },
+    { "minAux": 16, "weight": 11 },
+    { "minAux": 22, "weight": 16 },
+    { "minAux": 30, "weight": 22 }
+  ],
+  "maxCardLevel": 30,
+  "maxCardQuality": 3,
+  "xpScaleByRealm": [24, 34, 48, 66, 88, 112, 140, 172, 210, 260]
+}

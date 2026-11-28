@@ -54,6 +54,7 @@ export function collectionStats(player: Player) {
 }
 
 export function achievementProgress(player: Player) {
+  const firstDefeat = player.history.findIndex(event => event.kind === 'defeat')
   const values: Record<string, bigint> = {
     clears: BigInt(player.frontier),
     realm: BigInt(player.realm),
@@ -63,7 +64,8 @@ export function achievementProgress(player: Player) {
     stars: BigInt(player.collection.reduce((best, card) => Math.max(best, card.stars), 0)),
     branches: BigInt(player.collection.reduce((count, card) => count + Object.keys(card.branches ?? {}).length, 0)),
     variant: BigInt(player.history.some(event => event.kind === 'clear' && event.rank)),
-    recovery: BigInt(player.history.some(event => event.kind === 'practice' && event.recovery))
+    comeback: BigInt(player.history.some((event, index) =>
+      (firstDefeat >= 0 && index > firstDefeat && event.kind === 'clear') || (event.kind === 'practice' && event.recovery)))
   }
   return rules.map(rule => ({
     ...rule,

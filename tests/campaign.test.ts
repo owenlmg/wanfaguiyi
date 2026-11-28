@@ -1,13 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  awardCard, beginBattle, beginRecovery, beginTrial, breakRealm, canConfigure,
-  canSalvage, cardByUid, cardPity, chooseBranch, compareEquipment, compareOwnedEquipment,
+  awardCard, beginBattle, beginTrial, breakRealm, canConfigure,
+  cardByUid, cardPity, chooseBranch, compareEquipment, compareOwnedEquipment,
   continueBattle, continueCost, createPlayer, cultivateCard, dustForNextLevel, editDeck, equipCard, migratePlayer,
-  pendingBranches, previewPlayer, raiseStar, redundantCommonUids, salvageCards,
+  pendingBranches, previewPlayer, raiseStar,
   setDaoArt, skipOpportunity, strikePlayer, takeOpportunity
 } from '../src/campaign'
-import { calculate, cards, redraw, toggleDaoArt } from '../src/engine'
+import { calculate, cards, catalog, redraw, toggleDaoArt } from '../src/engine'
 import { encounterFor, realmPower } from '../src/world'
 
 test('world is seed-stable, has a boss every five stages, dynamic rhythm for bosses/variants, and extends beyond ascension', () => {
@@ -67,6 +67,7 @@ test('first clear generates one persistent weighted set of three, with guarantee
   assert(beginBattle(player))
   const run = player.battle!.run
   run.damage = run.expedition!.enemy.target
+  run.selected = [run.hand[0]]
   strikePlayer(player)
   assert.equal(player.frontier, 20)
   assert.equal(player.pending!.choices.length, 3)
@@ -80,17 +81,23 @@ test('first clear generates one persistent weighted set of three, with guarantee
 
 test('failure preserves collection and retries; loadout changes require peace and legal cards', () => {
   const player = createPlayer('retry')
+  assert.equal(player.deck.length, 12)
   const newSword = awardCard(player, 'river-sword')
   const newAux = awardCard(player, 'edge')
-  assert(equipCard(player, 2, newSword.uid))
-  assert(editDeck(player, newAux.uid))
+  // Unified 牌库: newly acquired auxiliary cards automatically enter player.deck!
+  assert.equal(player.deck.includes(newAux.uid), true)
+  assert.equal(player.deck.length, 13)
+  assert(equipCard(player, 1, newSword.uid))
   const cardsSnapshot = structuredClone(player.collection)
   beginBattle(player)
   assert(!canConfigure(player))
   assert(!editDeck(player, newAux.uid))
   const run = player.battle!.run
   run.expedition!.enemy.target = '1000000000'
-  for (let i = 0; i < 4; i++) strikePlayer(player)
+  for (let i = 0; i < 4; i++) {
+    run.selected = [run.hand[0]]
+    strikePlayer(player)
+  }
   assert.equal(run.phase, 'lost')
   assert.deepEqual(player.collection.map(c => c.uid), cardsSnapshot.map(c => c.uid))
   assert(player.battle!.defeatReward!.cardXp > 0)
@@ -99,8 +106,8 @@ test('failure preserves collection and retries; loadout changes require peace an
 })
 
 test('progression preserves experience, limits training yield and allows four-star growth from unused copies', () => {
-  const player = createPlayer('growth-v7')
-  const weapon = player.gear[2]
+  const player = createPlayer('growth-v8')
+  const weapon = player.gear[1]
   const card = cardByUid(player, weapon)!
   player.items.dust = 2
   assert.equal(dustForNextLevel(card), 2)
@@ -149,7 +156,12 @@ test('boss unlocks explicit breakthroughs and crossing into the immortal realm p
   assert.equal(player.pending, null)
   assert(breakRealm(player))
   assert.equal(player.realm, 9)
-  assert.deepEqual(player.collection.map(card => card.uid), previouslyOwned)
+  assert.deepEqual(player.collection.slice(0, previouslyOwned.length).map(card => card.uid), previouslyOwned)
+  const obtained = player.collection.slice(previouslyOwned.length)
+  assert.equal(obtained.length, 2)
+  assert.deepEqual(obtained.map(card => catalog[card.id].slot), ['装备', '辅助'])
+  assert(obtained.every(card => (catalog[card.id].minRealm ?? 0) <= player.realm && card.quality === 3))
+  assert(!breakRealm(player))
   assert(beginBattle(player))
   assert.equal(player.battle!.run.hand.length, 7)
   assert.equal(BigInt(player.battle!.run.permanentP), BigInt(player.power) + BigInt(realmPower(9)))
@@ -162,7 +174,7 @@ test('enemy affixes and special equipment rules affect scoring without consuming
   const manual = awardCard(player, 'cloud-script')
   const axe = awardCard(player, 'star-axe')
   assert(equipCard(player, 0, manual.uid))
-  assert(equipCard(player, 2, axe.uid))
+  assert(equipCard(player, 1, axe.uid))
   beginBattle(player)
   const run = player.battle!.run
   assert(run.expedition!.enemy.affixes.length)
@@ -178,23 +190,23 @@ test('equipment comparison (reward & owned) is read-only and direct equip grants
   const player = createPlayer('comparison')
   player.pending = { stage: 0, choices: [{ kind: 'gear', id: 'river-sword', quality: 2, amount: 3 }] }
   const previous = structuredClone(player)
-  const comparison = compareEquipment(player, player.pending.choices[0], 2)!
+  const comparison = compareEquipment(player, player.pending.choices[0], 1)!
   assert(comparison.lost.includes('铁剑破云'))
   assert.deepEqual(player, previous)
-  assert(takeOpportunity(player, 0, 2))
-  assert.equal(cardByUid(player, player.gear[2])!.id, 'river-sword')
+  assert(takeOpportunity(player, 0, 1))
+  assert.equal(cardByUid(player, player.gear[1])!.id, 'river-sword')
   assert.equal(player.collection.length, previous.collection.length + 1)
-  assert(!takeOpportunity(player, 0, 2))
+  assert(!takeOpportunity(player, 0, 1))
 
-  const oldSwordUid = previous.gear[2]
-  const ownedComparison = compareOwnedEquipment(player, 2, oldSwordUid)!
+  const oldSwordUid = previous.gear[1]
+  const ownedComparison = compareOwnedEquipment(player, 1, oldSwordUid)!
   assert(ownedComparison.gained.includes('铁剑破云'))
   assert.equal(BigInt(ownedComparison.delta), BigInt(ownedComparison.after.damage) - BigInt(ownedComparison.before.damage))
 })
 
 test('level branches choose once at each milestone and flow into exact combat', () => {
   const player = createPlayer('branches')
-  const card = cardByUid(player, player.gear[2])!
+  const card = cardByUid(player, player.gear[1])!
   card.level = 24
   assert.deepEqual(pendingBranches(card), [10, 25])
   assert(!chooseBranch(player, card.uid, 25, 'spark'))
@@ -233,8 +245,8 @@ test('rare encounter drops are dedicated and pity is retained until a high-grade
   assert.equal(player.pity, 0)
 })
 
-test('gear insight is capped and only granted on frontier clears; practical recovery is renewable', () => {
-  const player = createPlayer('recovery')
+test('gear insight is capped and repeat visits do not grant it', () => {
+  const player = createPlayer('training-insight')
   const owned = awardCard(player, 'path-of-stone')
   assert(equipCard(player, 0, owned.uid))
   assert(beginBattle(player))
@@ -246,20 +258,18 @@ test('gear insight is capped and only granted on frontier clears; practical reco
   assert.equal(player.insights[owned.id], 24)
   assert.equal(player.power, '1')
   takeOpportunity(player, 0)
-  player.defeats = 1
-  assert(beginRecovery(player))
-  const recovery = player.battle!.run
+  assert(beginBattle(player, 0))
+  const training = player.battle!.run
   const xp = owned.xp
   const dust = player.items.dust
-  recovery.redrawPending = true
-  recovery.damage = recovery.expedition!.enemy.target
+  training.redrawPending = true
+  training.damage = training.expedition!.enemy.target
   strikePlayer(player)
   assert.equal(player.frontier, 1)
   assert.equal(player.pending, null)
-  assert.equal(player.items.dust, dust)
+  assert.equal(player.items.dust, dust + 1)
   assert(owned.xp > xp)
   assert.equal(player.power, '1')
-  assert(beginRecovery(player))
 })
 
 test('dao arts charge deterministically, arm/disarm cleanly, and apply exact combat bonuses', () => {
@@ -311,37 +321,20 @@ test('boss dynamic rhythm exposes enemy wards and adds +25% bonus damage on expo
   assert(res.steps.some(step => step.includes('破绽')))
 })
 
-test('card salvage protects equipped/deck cards, refunds resources, and filters redundant commons safely', () => {
-  const player = createPlayer('salvage')
-  assert(!canSalvage(player, player.gear[0]))
-  assert(!canSalvage(player, player.deck[0]))
-  const extraCommon = awardCard(player, 'sword', 0, 0)
-  const extraLegend = awardCard(player, 'dawn-sword', 3, 2)
-  assert(canSalvage(player, extraCommon.uid))
-  assert.deepEqual(redundantCommonUids(player), [extraCommon.uid])
-  const gain = salvageCards(player, [player.gear[0], extraCommon.uid, extraLegend.uid])!
-  assert.equal(gain.count, 2)
-  assert.equal(gain.core, 1)
-  assert.equal(gain.essence, 2)
-  assert(gain.dust >= 5)
-  assert.equal(cardByUid(player, extraCommon.uid), undefined)
-  assert(cardByUid(player, player.gear[0]) !== undefined)
-})
-
 test('every card in the catalog scales with upgrades and new archetype gear resonances activate', () => {
   for (const card of cards) {
     assert(card.effects.some(effect => (effect.upgrade ?? 0) > 0), `zero-growth card: ${card.id}`)
   }
   const player = createPlayer('archetype-res', 'elements')
   const fiveForm = awardCard(player, 'five-form')
-  assert(equipCard(player, 1, fiveForm.uid))
+  assert(equipCard(player, 2, fiveForm.uid))
   assert(beginBattle(player))
   const result = previewPlayer(player)!
   assert(result.matches!.some(match => match.id === 'gear-five-elements'))
 })
 
 test('single-card attack retains unselected cards in hand while multi-card attack discards the full hand', () => {
-  const player = createPlayer('solo-retain', 'solo')
+  const player = createPlayer('solo-retain')
   assert(beginBattle(player))
   const run = player.battle!.run
   run.expedition!.enemy.target = '999999999'
@@ -355,11 +348,16 @@ test('single-card attack retains unselected cards in hand while multi-card attac
   for (const uid of kept) assert(run.hand.includes(uid))
   assert.equal(run.hand.length, Math.min(7, initialHand.length + run.drawBonus))
 
-  // Multi-card attack still discards the whole hand
+  // Multi-card attack still discards the whole hand (unless reshuffled back when draw pile empties)
   const secondHand = [...run.hand]
+  const shufflesBefore = run.shuffles
   run.selected = secondHand.slice(0, 2)
   strikePlayer(player)
-  for (const uid of secondHand) assert(run.discard.includes(uid))
+  if (run.shuffles === shufflesBefore) {
+    for (const uid of secondHand) assert(run.discard.includes(uid))
+  } else {
+    assert(run.shuffles > shufflesBefore)
+  }
 })
 
 test('opportunities can be skipped without resetting pity, and purge opportunities remove a chosen weak deck card', () => {
@@ -372,16 +370,21 @@ test('opportunities can be skipped without resetting pity, and purge opportuniti
   assert(!skipOpportunity(player))
 
   const weakUid = player.deck[0]
-  const deckBefore = player.deck.length
   const dustBefore = player.items.dust
+  const powerBefore = player.power
   player.pending = { stage: 1, choices: [{ kind: 'purge', id: 'purge-deck', quality: 2, amount: 1 }] }
   assert(!takeOpportunity(player, 0))
+  assert(!takeOpportunity(player, 0, weakUid))
+  const extra = cards.find(card => card.slot === '辅助' && !player.collection.some(owned => owned.id === card.id))!
+  awardCard(player, extra.id)
+  const deckBefore = player.deck.length
+  cardByUid(player, weakUid)!.investedXp = 16
   assert(takeOpportunity(player, 0, weakUid))
   assert.equal(player.deck.length, deckBefore - 1)
   assert(!player.deck.includes(weakUid))
   assert.equal(cardByUid(player, weakUid), undefined)
-  assert.equal(player.power, '12')
-  assert.equal(player.items.dust, dustBefore + 3)
+  assert.equal(player.power, powerBefore)
+  assert.equal(player.items.dust, dustBefore + 2)
   assert.equal(player.pending, null)
 })
 
@@ -392,7 +395,10 @@ test('defeat awards consolation XP and cultivation, preserves progress, and allo
   assert(beginBattle(player))
   const run = player.battle!.run
   run.expedition!.enemy.target = '1000000'
-  for (let i = 0; i < 4; i++) strikePlayer(player)
+  for (let i = 0; i < 4; i++) {
+    run.selected = [run.hand[0]]
+    strikePlayer(player)
+  }
   assert.equal(run.phase, 'lost')
   assert.equal(player.frontier, 3)
   assert(player.battle!.defeatReward!.cardXp > 0)

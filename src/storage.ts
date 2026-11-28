@@ -53,8 +53,9 @@ export async function saveRun(run: Run): Promise<Records> {
   })
 }
 
-const PLAYER_KEY = 'player-v7'
-const BACKUP_KEY = 'player-backups-v7'
+const PLAYER_KEY = 'player-v9'
+const BACKUP_KEY = 'player-backups-v9'
+const LEGACY_KEYS = ['player-v7', 'player-v7-premigration-backup', 'player-v8', 'player-backups-v8', 'current']
 export type SaveBackup = { at: number; checkpoint: string; player: Player }
 
 async function readPlayerData(key: string): Promise<unknown> {
@@ -66,7 +67,20 @@ async function readPlayerData(key: string): Promise<unknown> {
   })
 }
 
+async function purgeLegacySaves(): Promise<void> {
+  const db = await database()
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction('runs', 'readwrite')
+    const store = transaction.objectStore('runs')
+    transaction.oncomplete = () => resolve()
+    transaction.onabort = () => reject(transaction.error)
+    for (const key of LEGACY_KEYS) store.delete(key)
+  })
+}
+
 export async function loadPlayer(): Promise<Player | null> {
+  // V3.0: automatically delete legacy V7/V8 saves so every upgraded player starts fresh cleanly!
+  await purgeLegacySaves().catch(() => {})
   const current = await readPlayerData(PLAYER_KEY)
   if (!current) return null
   try {
@@ -74,6 +88,10 @@ export async function loadPlayer(): Promise<Player | null> {
   } catch {
     return null
   }
+}
+
+export async function loadLegacyV7Backup(): Promise<{ at: number; version: number; raw: unknown } | null> {
+  return null
 }
 
 export async function loadBackups() {
@@ -89,6 +107,7 @@ export async function clearPlayerSave() {
     transaction.onabort = () => reject(transaction.error)
     store.delete(PLAYER_KEY)
     store.delete(BACKUP_KEY)
+    for (const key of LEGACY_KEYS) store.delete(key)
   })
 }
 
@@ -97,7 +116,8 @@ function checkpoint(player: Player) {
     player.seed, player.daoArt, player.frontier, player.realm, player.attempts,
     player.battle?.run.phase, player.battle?.run.qi ?? 0, player.battle?.run.daoArtArmed ? 1 : 0,
     player.pending ? 'pending' : 'claimed', player.trialPassed, player.cultivation,
-    player.pity, player.defeats, player.history.length, player.gear.join(), player.deck.join(),
+    player.pity, player.defeats, player.history.length, player.gear.join(), player.treasure ?? 'none', player.deck.join(),
+    Object.entries(player.manualMastery ?? {}).map(([id, count]) => id + ':' + count).join(','),
     player.collection.map(card => [card.uid, card.level, card.stars, card.xp, Object.values(card.branches ?? {}).join('-')].join(':')).join(','),
     Object.entries(player.items).map(([id, count]) => id + ':' + count).join(',')
   ].join('|')

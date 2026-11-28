@@ -15,13 +15,29 @@ import {
   newEncounter,
   newRun,
   resonances,
-  resumeRun
+  resumeRun,
+  starterGear,
+  TREASURE_SLOT
 } from './engine'
-import type { DaoArtId, Run } from './engine'
+import type { ActiveBoon, BattleRules, DaoArtId, Run } from './engine'
+import { manualConfigById, manualConfigs, masteryInfoFor, resolveBattleRules } from './rules'
+import { opportunityConfig, riskBoonById, tempBoonById } from './corruptions'
+import {
+  cardTotalXp,
+  forgetRefundDust,
+  generateTianCiOpportunities,
+  minForgetAuxFloor,
+  opportunityBadge,
+  opportunityBodyText,
+  opportunityHeading,
+  xpGrantForRealm
+} from './opportunities'
 import rewardConfig from './reward-pools.json'
 import itemData from './items.json'
 import { chapterFor, encounterFor, isBreakthroughStage, progression, realmFor, realmName, realmPower, seedHash, stepRng } from './world'
 import type { Encounter } from './world'
+
+export { cardTotalXp, forgetRefundDust, minForgetAuxFloor, opportunityBadge, opportunityBodyText, opportunityHeading }
 
 export type OwnedCard = {
   uid: number
@@ -30,22 +46,62 @@ export type OwnedCard = {
   xp: number
   stars: number
   quality: number
+  investedXp?: number
+  bound?: boolean
   branches?: Record<number, string>
 }
 
-export type RewardKind = 'gear' | 'aux' | 'relic' | 'material' | 'advance' | 'resonance' | 'blessing' | 'purge' | 'curse'
-export type Opportunity = { kind: RewardKind; id: string; quality: number; amount: number }
+export type RewardKind =
+  | 'xp-random'
+  | 'level-pick'
+  | 'dupe-convert'
+  | 'forget'
+  | 'upgrade-tier'
+  | 'manual-enlighten'
+  | 'xp-transfer'
+  | 'gear-forge'
+  | 'cultivation-pill'
+  | 'unlock-manual'
+  | 'unlock-treasure'
+  | 'unlock-card'
+  | 'temp-boon'
+  | 'risk-boon'
+  | 'gear'
+  | 'aux'
+  | 'relic'
+  | 'material'
+  | 'advance'
+  | 'resonance'
+  | 'blessing'
+  | 'purge'
+  | 'curse'
+
+export type Opportunity = {
+  kind: RewardKind
+  id: string
+  quality: number
+  amount: number
+  targetUid?: number
+}
 
 export type LevelUpNotice = { name: string; from: number; to: number }
 export type DefeatReward = { cultivation: number; cardXp: number; levelUps: LevelUpNotice[] }
+export type MigrationLog = {
+  fromVersion: number
+  migratedAt: number
+  compensatedDust: number
+  notes: string[]
+}
+
 export type Player = {
-  version: 7
+  version: 9
   daoArt: DaoArtId
   achievements: string[]
   bestHit: HitRecord | null
   pity: number
   defeats: number
   insights: Record<string, number>
+  manualMastery: Record<string, number>
   cultivation: string
   trialPassed: boolean
   seed: string
@@ -56,7 +112,9 @@ export type Player = {
   attempts: number
   collection: OwnedCard[]
   discoveries: string[]
-  gear: number[]
+  forgottenIds: string[]
+  gear: number[] // 3 base slots: [主功法, 装备, 招式]
+  treasure: number | null // optional 4th conditional slot (法宝)
   deck: number[]
   items: Record<string, number>
   power: string
@@ -64,6 +122,8 @@ export type Player = {
   peak: string
   resonanceLevels: Record<string, number>
   legacyCultivation: string[]
+  activeBoons: ActiveBoon[]
+  bonusRewardsRemaining: number
   pending: { stage: number; choices: Opportunity[]; gift?: Opportunity } | null
   battle: {
     mode: 'frontier' | 'training' | 'trial'
@@ -76,6 +136,7 @@ export type Player = {
   breakthrough: number | null
   training: Record<number, number>
   history: HistoryEntry[]
+  migrationLog?: MigrationLog
 }
 
 type ItemEffect =
@@ -125,22 +186,88 @@ export function defaultDaoArt(pathId?: string): DaoArtId {
 }
 
 export function awardCard(player: Player, id: string, quality = 0, level = 0): OwnedCard {
-  const card: OwnedCard = { uid: player.nextUid++, id, level, xp: 0, stars: 0, quality }
+  const existing = player.collection.find(card => card.id === id)
+  if (existing) {
+    // V3.0 Deduplication: never create a duplicate card instance; convert into cultivation XP & quality bump!
+    if (quality > existing.quality) existing.quality = quality
+    const bonusXp = xpGrantForRealm(chapterFor(player.frontier), quality)
+    gainXp(existing, bonusXp, false)
+    if (catalog[id]?.slot === '辅助' && !player.deck.includes(existing.uid)) {
+      player.deck.push(existing.uid)
+    }
+    return existing
+  }
+  const card: OwnedCard = { uid: player.nextUid++, id, level, xp: 0, stars: 0, quality, investedXp: 0 }
   player.collection.push(card)
+  if (catalog[id]?.slot === '辅助' && !player.deck.includes(card.uid)) {
+    player.deck.push(card.uid)
+  }
+  if (player.forgottenIds?.includes(id)) {
+    player.forgottenIds = player.forgottenIds.filter(f => f !== id)
+  }
   if (!catalog[id]?.curse && !player.discoveries.includes(id)) player.discoveries.push(id)
   return card
 }
 
+export function syncUnifiedDeck(player: Player) {
+  const ownedAuxUids = new Set(
+    player.collection
+      .filter(card => catalog[card.id]?.slot === '辅助' && !catalog[card.id]?.curse)
+      .map(card => card.uid)
+  )
+  const kept = player.deck.filter(uid => ownedAuxUids.has(uid))
+  const seen = new Set(kept)
+  for (const card of player.collection) {
+    if (ownedAuxUids.has(card.uid) && !seen.has(card.uid)) {
+      kept.push(card.uid)
+      seen.add(card.uid)
+    }
+  }
+  player.deck = kept
+}
+
+export function activeRulesFor(player: Player, override?: { manualId?: string; treasureId?: string | null; ignoreBoons?: boolean }): BattleRules {
+  const manualCard = cardByUid(player, player.gear[0])
+  const manualId = override?.manualId ?? manualCard?.id ?? 'breath'
+  const treasureCard = player.treasure !== null ? cardByUid(player, player.treasure) : undefined
+  const treasureId = override && 'treasureId' in override ? override.treasureId : (treasureCard?.id ?? null)
+  const realm = realmFor(player.realm)
+  return resolveBattleRules({
+    manualId,
+    manualClears: player.manualMastery[manualId] ?? 0,
+    treasureId,
+    realmHandBonus: realm.handBonus,
+    realmRedrawBonus: realm.redrawBonus,
+    activeBoons: override?.ignoreBoons ? undefined : player.activeBoons
+  })
+}
+
+function rollStarterDeckIds(seed: string, path?: string): string[] {
+  const pool = cards.filter(card => card.slot === '辅助' && !card.curse && (card.minRealm ?? 0) <= 1)
+  const rng = { rng: seedHash(seed + '|starter-random-12|' + (path ?? 'default')) }
+  const remaining = [...pool]
+  const picked: string[] = []
+  const count = Math.min(12, remaining.length)
+  for (let i = 0; i < count; i++) {
+    const idx = stepRng(rng, remaining.length)
+    const [card] = remaining.splice(idx, 1)
+    picked.push(card.id)
+  }
+  return picked
+}
+
 export function createPlayer(seed: string, path?: string): Player {
   const initial = newRun(seed, path)
+  const manualCfg = manualConfigById[initial.gear[0]]
   const player: Player = {
-    version: 7,
-    daoArt: defaultDaoArt(path),
+    version: 9,
+    daoArt: manualCfg?.ultimateSkillId ?? defaultDaoArt(path),
     achievements: [],
     bestHit: null,
     pity: 0,
     defeats: 0,
     insights: {},
+    manualMastery: {},
     cultivation: '0',
     trialPassed: false,
     seed,
@@ -151,7 +278,9 @@ export function createPlayer(seed: string, path?: string): Player {
     attempts: 0,
     collection: [],
     discoveries: [],
+    forgottenIds: [],
     gear: [],
+    treasure: null,
     deck: [],
     items: { dust: 0, core: 0, essence: 0 },
     power: '0',
@@ -159,6 +288,8 @@ export function createPlayer(seed: string, path?: string): Player {
     peak: '0',
     resonanceLevels: {},
     legacyCultivation: [],
+    activeBoons: [],
+    bonusRewardsRemaining: 0,
     pending: null,
     battle: null,
     breakthrough: null,
@@ -166,8 +297,11 @@ export function createPlayer(seed: string, path?: string): Player {
     history: []
   }
   player.gear = initial.gear.map(id => awardCard(player, id).uid)
-  player.deck = initial.deck.map(copy => awardCard(player, copy.id).uid)
-  recordEvent(player, { kind: 'start', stage: 0, title: '踏入仙途', detail: path ?? '通用' })
+  const starterAuxIds = rollStarterDeckIds(seed, path)
+  for (const id of starterAuxIds) {
+    awardCard(player, id)
+  }
+  recordEvent(player, { kind: 'start', stage: 0, title: '踏入仙途', detail: (path ?? '通用') + ' · 随机12张初始牌' })
   return player
 }
 
@@ -179,30 +313,101 @@ export function setDaoArt(player: Player, art: DaoArtId) {
   return true
 }
 
+/**
+ * Slot 0 = 主功法, Slot 1 = 装备, Slot 2 = 招式, Slot 3 = 法宝 (conditional)
+ */
 export function canEquip(player: Player, position: number, card: OwnedCard | undefined) {
-  if (!canConfigure(player) || !card || player.gear.includes(card.uid) || catalog[card.id].slot !== gearSlots[position]) return false
-  // Echoes of the same equipment cannot occupy both relic slots.
-  if (player.gear.some((current, index) => index !== position && cardByUid(player, current)?.id === card.id)) return false
-  return true
+  if (!canConfigure(player) || !card) return false
+  if (position === 3) {
+    const rules = activeRulesFor(player)
+    if (rules.treasureSlots < 1) return false
+    if (player.treasure === card.uid) return false
+    return catalog[card.id]?.slot === TREASURE_SLOT
+  }
+  if (position < 0 || position >= gearSlots.length) return false
+  if (player.gear.includes(card.uid)) return false
+  return catalog[card.id]?.slot === gearSlots[position]
 }
 
 export function equipCard(player: Player, position: number, uid: number) {
-  if (!canEquip(player, position, cardByUid(player, uid))) return false
+  const card = cardByUid(player, uid)
+  if (!canEquip(player, position, card) || !card) return false
+  if (position === 3) {
+    player.treasure = uid
+    recordEvent(player, { kind: 'equip', stage: player.frontier, title: catalog[card.id].name, detail: TREASURE_SLOT })
+    return true
+  }
   player.gear[position] = uid
-  recordEvent(player, { kind: 'equip', stage: player.frontier, title: catalog[cardByUid(player, uid)!.id].name, detail: gearSlots[position] })
+  if (position === 0) {
+    // Switching manual: sync dedicated ultimate Dao Art and auto-return treasure to collection if treasure slot closes!
+    const manualCfg = manualConfigById[card.id]
+    if (manualCfg) player.daoArt = manualCfg.ultimateSkillId
+    const nextRules = activeRulesFor(player)
+    if (nextRules.treasureSlots < 1 && player.treasure !== null) {
+      player.treasure = null
+    }
+  }
+  recordEvent(player, { kind: 'equip', stage: player.frontier, title: catalog[card.id].name, detail: gearSlots[position] })
+  return true
+}
+
+export function unequipTreasure(player: Player) {
+  if (!canConfigure(player) || player.treasure === null) return false
+  player.treasure = null
+  return true
+}
+
+export function deckCapacityFor(player: Player) {
+  return activeRulesFor(player).deckCapacity
+}
+
+export function isDeckOverCapacity(_player: Player) {
+  // Unified 牌库: all acquired auxiliary cards enter the deck directly and never block entering battle.
+  return false
+}
+
+export function recommendDeckUids(player: Player): number[] {
+  const cap = deckCapacityFor(player)
+  if (player.deck.length <= cap) return [...player.deck]
+  // Keep bound curses first (cannot be freely removed) + strongest remaining cards up to cap
+  const bound = player.deck.filter(uid => {
+    const card = cardByUid(player, uid)
+    return Boolean(card && card.bound)
+  })
+  const free = player.deck
+    .filter(uid => !bound.includes(uid))
+    .map(uid => cardByUid(player, uid)!)
+    .sort((a, b) => strength(b) - strength(a) || b.quality - a.quality || b.level - a.level)
+    .map(c => c.uid)
+  const keepFree = free.slice(0, Math.max(0, cap - bound.length))
+  return [...bound.slice(0, cap), ...keepFree]
+}
+
+export function applyDeckTrim(player: Player, keepUids: number[]) {
+  if (!canConfigure(player)) return false
+  const cap = deckCapacityFor(player)
+  const unique = [...new Set(keepUids)].filter(uid => player.deck.includes(uid))
+  if (unique.length < progression.deck.min || unique.length > cap) return false
+  // Ensure bound curse cards remain unless capacity is smaller than bound count
+  const boundCurses = player.deck.filter(uid => {
+    const card = cardByUid(player, uid)
+    return Boolean(card && card.bound)
+  })
+  if (boundCurses.length <= cap && !boundCurses.every(uid => unique.includes(uid))) return false
+  player.deck = unique
   return true
 }
 
 export function editDeck(player: Player, uid: number) {
   const card = cardByUid(player, uid)
   if (!canConfigure(player) || !card || catalog[card.id].slot !== '辅助') return false
+  const cap = deckCapacityFor(player)
   if (player.deck.includes(uid)) {
-    // Curse / tainted cards bound to the deck cannot be freely removed; purge them via 化繁为简 or banish in battle via 弃牌.
-    if (catalog[card.id].curse) return false
+    if (card.bound) return false
     if (player.deck.length <= progression.deck.min) return false
     player.deck = player.deck.filter(value => value !== uid)
   } else {
-    if (player.deck.length >= progression.deck.max) return false
+    if (player.deck.length >= cap) return false
     player.deck.push(uid)
   }
   return true
@@ -212,18 +417,50 @@ export function strength(card: OwnedCard) {
   return card.level + card.stars * progression.starStrength + qualityFor(card.quality).power
 }
 
+function takeBattleBoons(player: Player): ActiveBoon[] {
+  const taken: ActiveBoon[] = []
+  const kept: ActiveBoon[] = []
+  for (const boon of player.activeBoons ?? []) {
+    if (boon.remaining <= 0) continue
+    const def = boon.kind === 'risk' ? riskBoonById[boon.id] : tempBoonById[boon.id]
+    if (def && def.duration === 'nextBattle') {
+      taken.push({ ...boon, remaining: 1 })
+      if (boon.remaining > 1) kept.push({ ...boon, remaining: boon.remaining - 1 })
+    } else {
+      kept.push(boon)
+    }
+  }
+  player.activeBoons = kept
+  return taken
+}
+
 function makeBattle(
   player: Player,
   enemy: Encounter,
   seed: string,
-  replacement?: { slot: number; card: OwnedCard }
+  replacement?: { slot: number; card: OwnedCard },
+  battleBoons?: ActiveBoon[]
 ) {
-  const gear = player.gear.map((uid, index) => replacement?.slot === index ? replacement.card : cardByUid(player, uid)!)
+  const gearCards = player.gear.map((uid, index) => replacement?.slot === index ? replacement.card : cardByUid(player, uid)!)
+  const manualId = gearCards[0]?.id ?? 'breath'
+  const rawTreasureCard = replacement?.slot === 3
+    ? replacement.card
+    : (player.treasure !== null ? cardByUid(player, player.treasure) : undefined)
+  const rules = resolveBattleRules({
+    manualId,
+    manualClears: player.manualMastery[manualId] ?? 0,
+    treasureId: rawTreasureCard?.id ?? null,
+    realmHandBonus: realmFor(player.realm).handBonus,
+    realmRedrawBonus: realmFor(player.realm).redrawBonus,
+    activeBoons: battleBoons
+  })
+  const activeTreasure = rules.treasureSlots >= 1 ? rawTreasureCard : undefined
+  const fixedList = activeTreasure ? [...gearCards, activeTreasure] : gearCards
+
   const branchEffects = Object.fromEntries([
-    ...gear.map(card => ['g:' + card.id, Object.values(card.branches ?? {})]),
+    ...fixedList.map(card => ['g:' + card.id, Object.values(card.branches ?? {})]),
     ...player.deck.map(uid => ['a:' + uid, Object.values(cardByUid(player, uid)!.branches ?? {})])
   ])
-  const realm = realmFor(player.realm)
   const deck = player.deck.map(uid => {
     const card = cardByUid(player, uid)!
     return { uid, id: card.id, level: strength(card) }
@@ -232,30 +469,37 @@ function makeBattle(
     enemy,
     bonusM: player.mult,
     campaignGrowth: true,
-    handSize: Math.min(7, progression.combat.hand + realm.handBonus),
-    redraws: progression.combat.redraws + realm.redrawBonus,
-    attacks: progression.combat.attacks
+    handSize: rules.handSize,
+    redraws: rules.maxDiscards,
+    attacks: rules.maxAttacks
   }, {
-    gear: gear.map(card => card.id),
-    gearLevels: Object.fromEntries(gear.map(card => [card.id, strength(card)])),
+    gear: gearCards.map(card => card.id),
+    treasure: activeTreasure?.id ?? null,
+    rules,
+    manualClears: player.manualMastery[manualId] ?? 0,
+    gearLevels: Object.fromEntries(fixedList.map(card => [card.id, strength(card)])),
     resonanceLevels: { ...player.resonanceLevels },
     deck,
     permanentP: String(BigInt(player.power) + BigInt(realmPower(player.realm))),
     cultivation: [...player.legacyCultivation],
     branchEffects,
-    daoArt: player.daoArt
+    daoArt: player.daoArt,
+    carriedQi: player.battle?.run.qi,
+    activeBoons: battleBoons
   })
 }
 
 export function previewLoadout(player: Player, enemy: Encounter) {
-  return calculate(makeBattle(player, enemy, player.seed + '|loadout|' + enemy.stage))
+  return calculate(makeBattle(player, enemy, player.seed + '|loadout|' + enemy.stage, undefined, player.activeBoons))
 }
 
 export function beginBattle(player: Player, stage = player.frontier) {
-  if (!canConfigure(player) || player.pending || !Number.isSafeInteger(stage) || stage < 0 || stage > player.frontier ||
+  if (!canConfigure(player) || player.pending || isDeckOverCapacity(player) ||
+      !Number.isSafeInteger(stage) || stage < 0 || stage > player.frontier ||
       (stage === player.frontier && player.breakthrough !== null)) return false
   const enemy = encounterFor(player.seed, stage)
-  const run = makeBattle(player, enemy, player.seed + '|' + stage + '|' + player.attempts++)
+  const boons = takeBattleBoons(player)
+  const run = makeBattle(player, enemy, player.seed + '|' + stage + '|' + player.attempts++, undefined, boons)
   player.battle = { mode: stage < player.frontier ? 'training' : 'frontier', run, participants: [] }
   return true
 }
@@ -266,7 +510,7 @@ export function breakthroughReady(player: Player) {
 }
 
 export function beginTrial(player: Player) {
-  if (!breakthroughReady(player) || player.trialPassed || !player.frontier) return false
+  if (!breakthroughReady(player) || player.trialPassed || !player.frontier || isDeckOverCapacity(player)) return false
   const encounter = encounterFor(player.seed, player.frontier - 1)
   const enemy = {
     ...encounter,
@@ -274,22 +518,9 @@ export function beginTrial(player: Player) {
     title: encounter.name + ' · 心魔化身',
     target: String(BigInt(encounter.target) * BigInt(progression.cultivation.trialPercent) / 100n)
   }
-  const run = makeBattle(player, enemy, player.seed + '|trial|' + player.attempts++)
+  const boons = takeBattleBoons(player)
+  const run = makeBattle(player, enemy, player.seed + '|trial|' + player.attempts++, undefined, boons)
   player.battle = { mode: 'trial', run, participants: [] }
-  return true
-}
-
-export function beginRecovery(player: Player) {
-  if (!player.defeats || !canConfigure(player) || player.pending) return false
-  const enemy = {
-    ...encounterFor(player.seed, 0),
-    name: '磨心剑傀',
-    title: '静心历练 · 练习招式并积累修为',
-    target: String(progression.recoveryTarget),
-    rhythm: undefined
-  }
-  const run = makeBattle(player, enemy, player.seed + '|recovery|' + player.attempts++)
-  player.battle = { mode: 'training', recovery: true, run, participants: [] }
   return true
 }
 
@@ -308,7 +539,9 @@ export function chooseBranch(player: Player, uid: number, level: number, choice:
 
 function compareCardInSlot(player: Player, card: OwnedCard, slot: number) {
   if (!catalog[card.id] || catalog[card.id].slot === '辅助' || !canEquip(player, slot, card)) return null
-  const old = cardByUid(player, player.gear[slot])!
+  const old = slot === 3
+    ? (player.treasure !== null ? cardByUid(player, player.treasure) : undefined)
+    : cardByUid(player, player.gear[slot])
   const enemy = encounterFor(player.seed, player.frontier)
   const seed = player.seed + '|comparison|' + player.frontier
   const before = bestSelection(makeBattle(player, enemy, seed)).result
@@ -344,16 +577,17 @@ function rewardMaterial(player: Player, kind: 'material' | 'advance', chapter: n
   const eligible = items.flatMap(item => item.drop?.kind === kind && chapter >= item.drop.minRealm && quality >= item.drop.minQuality
     ? [{ id: item.id, weight: item.drop.weight, minQuality: item.drop.minQuality }] : [])
   const total = 60 + eligible.reduce((sum, item) => sum + item.weight, 0)
-  let roll = seedHash(player.seed + '|item|' + player.rng + '|' + kind) % total
+  let rollVal = seedHash(player.seed + '|item|' + player.rng + '|' + kind) % total
   for (const item of eligible) {
-    if (roll < item.weight) return { id: item.id, amount: Math.max(1, quality - item.minQuality + 1) }
-    roll -= item.weight
+    if (rollVal < item.weight) return { id: item.id, amount: Math.max(1, quality - item.minQuality + 1) }
+    rollVal -= item.weight
   }
   return { id: kind === 'material' ? 'dust' : quality >= 2 ? 'core' : 'essence', amount: quality + 1 }
 }
 
 function cardKind(id: string): RewardKind {
-  return catalog[id].slot === '辅助' ? 'aux' : catalog[id].slot === '法宝' ? 'relic' : 'gear'
+  const slot = catalog[id].slot
+  return slot === '辅助' ? 'aux' : slot === '法宝' ? 'relic' : 'gear'
 }
 
 export const cardPity = rewardConfig.pity
@@ -368,8 +602,16 @@ export function purgeBonus(quality: number) {
 
 function opportunities(player: Player, enemy: Encounter): Opportunity[] {
   const chapter = chapterFor(enemy.stage)
+  const rules = activeRulesFor(player)
+  const hasTreasureUnlock = rules.treasureSlots >= 1 || player.collection.some(c => {
+    const cfg = manualConfigById[c.id]
+    return Boolean(cfg?.ruleModifiers.some(m => m.key === 'treasureSlots' && Number(m.value) >= 1))
+  })
   const entries = rewardConfig.entries.filter(entry =>
-    entry.realm <= chapter && (entry.kind !== 'purge' || player.deck.length > progression.deck.min)
+    entry.realm <= chapter &&
+    (entry.kind !== 'purge' || player.deck.length > progression.deck.min) &&
+    // Avoid spamming treasure rewards in early stages when player cannot use treasures yet
+    (entry.kind !== 'relic' || hasTreasureUnlock || enemy.stage >= 4)
   )
   const majorBoss = enemy.boss && isBreakthroughStage(enemy.stage)
   const minimumQuality = majorBoss ? rewardConfig.bossMinimumQuality : enemy.boss ? rewardConfig.rankBossMinimumQuality : 0
@@ -384,7 +626,8 @@ function opportunities(player: Player, enemy: Encounter): Opportunity[] {
     const entry = uniqueEligible[stepRng(player, uniqueEligible.length)]
     choices.push({ ...entry, kind: cardKind(entry.id), amount: 1 })
   } else if (player.pity >= cardPity.after) {
-    const possible = cards.filter(card => !uniqueCardIds.has(card.id) && (card.minRealm ?? 0) <= chapter && (card.quality ?? 0) <= cardPity.quality)
+    const possible = cards.filter(card => !uniqueCardIds.has(card.id) && (card.minRealm ?? 0) <= chapter && (card.quality ?? 0) <= cardPity.quality &&
+      (card.slot !== '法宝' || hasTreasureUnlock || enemy.stage >= 4))
     const card = possible[stepRng(player, possible.length)]
     choices.push({ id: card.id, kind: cardKind(card.id), quality: cardPity.quality, amount: 1 })
   }
@@ -393,8 +636,12 @@ function opportunities(player: Player, enemy: Encounter): Opportunity[] {
     if (removeIndex >= 0) pool.splice(removeIndex, 1)
   }
   for (let index = choices.length; index < 3; index++) {
-    const pick = weighted(player, pool.map(entry => entry.weight + Math.min(chapter, 9) * entry.realmGrowth +
-      (majorBoss ? entry.bossBonus : 0) + ((entry.enemyBonus as Record<string, number | undefined>)[enemy.type] ?? 0)))
+    const pick = weighted(player, pool.map(entry => {
+      let w = entry.weight + Math.min(chapter, 9) * entry.realmGrowth +
+        (majorBoss ? entry.bossBonus : 0) + ((entry.enemyBonus as Record<string, number | undefined>)[enemy.type] ?? 0)
+      if (entry.kind === 'relic' && !hasTreasureUnlock) w = Math.max(2, Math.floor(w / 3))
+      return w
+    }))
     const [entry] = pool.splice(pick, 1)
     const kind = entry.kind as RewardKind
     const quality = Math.max(weighted(player, qualityWeights), index === 0 ? minimumQuality : 0)
@@ -408,153 +655,192 @@ function opportunities(player: Player, enemy: Encounter): Opportunity[] {
     }
     const candidates = cards.filter(card => !uniqueCardIds.has(card.id) && (card.minRealm ?? 0) <= chapter && (card.quality ?? 0) <= quality &&
       (kind === 'aux' ? card.slot === '辅助' : kind === 'relic' ? card.slot === '法宝' : card.slot !== '辅助' && card.slot !== '法宝'))
-    const named = kind === 'blessing' ? rewardConfig.blessings : kind === 'resonance' ? resonances : candidates
+    // Demon-manual builds can voluntarily discover permanent curse cards in pick-3 aux slots
+    const activeManualSchool = manualConfigById[cardByUid(player, player.gear[0])?.id ?? '']?.school
+    const demonCurseRoll = kind === 'aux' && (activeManualSchool === '魔修流' ? stepRng(player, 100) < 42 : enemy.stage >= 3 && stepRng(player, 100) < 10)
+    if (demonCurseRoll && curseCards.length > 0) {
+      const pickedCurse = curseCards[stepRng(player, curseCards.length)]
+      choices.push({ kind: 'curse', id: pickedCurse.id, quality, amount: 1 })
+      continue
+    }
+    // Favor early exposure to diverse V2.0 manuals in 'gear' drops
+    const boosted = kind === 'gear'
+      ? candidates.flatMap(c => c.slot === '主功法' && manualConfigById[c.id] ? [c, c] : [c])
+      : candidates
+    const named = kind === 'blessing' ? rewardConfig.blessings : kind === 'resonance' ? resonances : (boosted.length ? boosted : candidates)
     const id = named[stepRng(player, named.length)].id
     choices.push({ kind, id, quality, amount: quality + 1 })
   }
   return choices
 }
 
-export function rewardTitle(reward: Opportunity) {
-  if (reward.kind === 'purge') return '化繁为简'
-  return catalog[reward.id]?.name ?? blessings[reward.id]?.name ?? itemById.get(reward.id)?.name ??
-    resonances.find(resonance => resonance.id === reward.id)?.name ?? reward.id
+export function rewardTitle(reward: Opportunity, player?: Player) {
+  return opportunityHeading(reward, player)
 }
 
-export function rewardText(reward: Opportunity) {
-  if (reward.kind === 'purge') {
-    const bonus = purgeBonus(reward.quality)
-    const extras = [
-      bonus.power ? '永久威力 +' + bonus.power : '',
-      bonus.dust ? '蕴灵砂 ×' + bonus.dust : '',
-      bonus.essence ? '星粹 ×' + bonus.essence : ''
-    ].filter(Boolean)
-    return '从牌库舍弃 1 张辅助牌' + (extras.length ? ' · 额外获得' + extras.join('、') : '')
-  }
-  if (catalog[reward.id]) return describe(catalog[reward.id], qualityFor(reward.quality).power, true)
-  if (reward.kind === 'blessing') {
-    const blessing = blessings[reward.id]
-    return (blessing.stat === 'power' ? '永久威力 +' : '永久倍率百分点 +') + (blessing.value * reward.amount)
-  }
-  if (reward.kind === 'resonance') return '永久共鸣强化 +' + reward.amount
-  const item = itemById.get(reward.id)
-  return '获得 ' + reward.amount + ' 件' + (item?.effect ? ' · ' + itemDescription(item) : '')
+export function rewardText(reward: Opportunity, player?: Player) {
+  return opportunityBodyText(reward, player, levelThreshold)
 }
 
-export function rollRandomGift(player: Player, enemy: Encounter): Opportunity {
-  const chapter = chapterFor(enemy.stage)
-  const deckCurseIds = player.deck
-    .map(uid => cardByUid(player, uid)?.id)
-    .filter((id): id is string => Boolean(id && catalog[id]?.curse))
-  const deckCurseCount = deckCurseIds.length
-  const rng = { rng: seedHash(player.seed + '|gift|' + enemy.stage + '|' + player.rng) }
-
-  // Cap negative/double-edged cards at max 2 in active deck so negative cards stay spicy but never flood hand.
-  const curseChance = deckCurseCount === 0 ? (enemy.stage >= 1 ? 70 : 55) : deckCurseCount === 1 ? 22 : 0
-  const eligibleCurses = curseCards.filter(card => !deckCurseIds.includes(card.id))
-  if (curseChance > 0 && eligibleCurses.length > 0 && stepRng(rng, 100) < curseChance) {
-    // Weight double-edged cards (special positive upside + drawback) higher than pure curses
-    const weightedPool = eligibleCurses.flatMap(card =>
-      card.effects.some(e => !e.inHand) ? [card, card] : [card]
-    )
-    const picked = weightedPool[stepRng(rng, weightedPool.length)]
-    return { kind: 'curse', id: picked.id, quality: 0, amount: 1 }
-  }
-
-  // Otherwise grant a random positive bonus card (55%) or cultivation material (45%)
-  if (stepRng(rng, 100) < 55) {
-    const auxPool = cards.filter(card => !uniqueCardIds.has(card.id) && (card.minRealm ?? 0) <= chapter && card.slot === '辅助')
-    const picked = auxPool[stepRng(rng, auxPool.length)]
-    const quality = stepRng(rng, 100) < 28 ? 1 : 0
-    return { kind: 'aux', id: picked.id, quality, amount: 1 }
-  }
-  if (stepRng(rng, 100) < 40) {
-    return { kind: 'material', id: 'spirit-pill', quality: 1, amount: 1 }
-  }
-  return { kind: 'material', id: 'dust', quality: 0, amount: 2 }
-}
-
-function applyRandomGift(player: Player, gift: Opportunity | undefined, stage: number) {
-  if (!gift) return
-  if (gift.kind === 'curse' && catalog[gift.id]?.curse) {
-    const card = awardCard(player, gift.id, 0)
-    if (player.deck.length < progression.deck.max) {
-      player.deck.push(card.uid)
-    } else {
-      // Swap out the weakest non-curse card back into collection so deck stays within max limit
-      const weakestUid = player.deck
-        .map(uid => cardByUid(player, uid))
-        .filter((item): item is OwnedCard => Boolean(item && !catalog[item.id]?.curse))
-        .sort((a, b) => strength(a) - strength(b) || a.quality - b.quality || a.level - b.level)[0]?.uid
-      if (weakestUid !== undefined) {
-        player.deck = player.deck.filter(uid => uid !== weakestUid)
-        player.deck.push(card.uid)
-      }
+function advanceBonusRewardIfAny(player: Player, stage: number) {
+  if ((player.bonusRewardsRemaining ?? 0) > 0) {
+    player.bonusRewardsRemaining--
+    const enemy = encounterFor(player.seed, stage)
+    player.pending = {
+      stage,
+      choices: generateTianCiOpportunities(player, enemy, activeRulesFor(player, { ignoreBoons: true }), levelThreshold)
     }
-    recordEvent(player, {
-      kind: 'loot',
-      stage,
-      title: '随机赠予 · ' + catalog[gift.id].name,
-      detail: '已自动编入牌库（战斗中弃牌可本场放逐）'
-    })
-    return
+  } else {
+    player.pending = null
   }
-  if (catalog[gift.id]) {
-    awardCard(player, gift.id, gift.quality)
-    recordEvent(player, {
-      kind: 'loot',
-      stage,
-      title: '随机赠予 · ' + catalog[gift.id].name,
-      detail: qualityFor(gift.quality).name + ' · 已收入卡库'
-    })
-    return
-  }
-  player.items[gift.id] = (player.items[gift.id] ?? 0) + gift.amount
-  recordEvent(player, {
-    kind: 'loot',
-    stage,
-    title: '随机赠予 · ' + rewardTitle(gift),
-    detail: rewardText(gift)
-  })
 }
 
 export function skipOpportunity(player: Player) {
   if (!player.pending) return false
-  const { stage, gift } = player.pending
-  applyRandomGift(player, gift, stage)
-  player.pending = null
-  recordEvent(player, { kind: 'loot', stage, title: '弃缘而去', detail: gift ? '已收下随机赠予，放弃三选一' : '放弃本次机缘' })
+  const { stage } = player.pending
+  advanceBonusRewardIfAny(player, stage)
+  recordEvent(player, { kind: 'loot', stage, title: '弃缘而去', detail: '放弃本次天赐机缘' })
   return true
 }
 
-export function takeOpportunity(player: Player, index: number, target?: number) {
+function setCardTotalXp(card: OwnedCard, totalXp: number) {
+  let lv = 0
+  let rem = Math.max(0, Math.floor(totalXp))
+  while (rem >= levelThreshold(lv) && lv < opportunityConfig.maxCardLevel) {
+    rem -= levelThreshold(lv)
+    lv++
+  }
+  card.level = lv
+  card.xp = rem
+}
+
+export function takeOpportunity(player: Player, index: number, target?: number, secondaryTarget?: number) {
   const reward = player.pending?.choices[index]
   if (!reward) return false
-  const pendingGift = player.pending!.gift
   const stage = player.pending!.stage
-  if (reward.kind === 'purge') {
-    if (target === undefined || !player.deck.includes(target) || player.deck.length <= progression.deck.min) return false
+  const rules = activeRulesFor(player, { ignoreBoons: true })
+
+  // 04 去芜存菁 (Forget aux card with >=12 minimum protection & 70% invested resource refund)
+  if (reward.kind === 'forget' || reward.kind === 'purge') {
+    const floor = minForgetAuxFloor(rules)
+    if (target === undefined || !player.deck.includes(target) || player.deck.length <= floor) return false
     const removedCard = cardByUid(player, target)
     if (!removedCard) return false
+    const refund = forgetRefundDust(removedCard)
     player.deck = player.deck.filter(uid => uid !== target)
     player.collection = player.collection.filter(card => card.uid !== target)
-    const bonus = purgeBonus(reward.quality)
-    if (bonus.power) player.power = String(BigInt(player.power) + BigInt(bonus.power))
-    player.items.dust += bonus.dust
-    player.items.essence += bonus.essence
-    applyRandomGift(player, pendingGift, stage)
-    player.pending = null
+    if (!player.forgottenIds.includes(removedCard.id)) player.forgottenIds.push(removedCard.id)
+    player.items.dust += refund
+    advanceBonusRewardIfAny(player, stage)
     recordEvent(player, {
       kind: 'loot',
       stage,
-      title: '化繁为简 · 舍弃' + catalog[removedCard.id].name,
-      detail: qualityFor(reward.quality).name + ' · ' + rewardText(reward)
+      title: '去芜存菁 · 遗忘' + catalog[removedCard.id].name,
+      detail: refund > 0 ? `返还蕴灵砂 ×${refund}` : '已精简出永久牌库'
     })
     return true
   }
-  if (target !== undefined && (!catalog[reward.id] || !canEquip(player, target, { uid: player.nextUid, id: reward.id, level: 0, xp: 0, stars: 0, quality: reward.quality }))) return false
-  applyRandomGift(player, pendingGift, stage)
-  if (catalog[reward.id]) {
+
+  // 02 醍醐灌顶 (Pick owned card +1 level)
+  if (reward.kind === 'level-pick') {
+    const card = target !== undefined ? cardByUid(player, target) : undefined
+    if (!card || card.level >= opportunityConfig.maxCardLevel) return false
+    const needed = Math.max(1, levelThreshold(card.level) - card.xp)
+    gainXp(card, needed, false)
+    advanceBonusRewardIfAny(player, stage)
+    recordEvent(player, {
+      kind: 'loot',
+      stage,
+      title: '醍醐灌顶 · ' + catalog[card.id].name,
+      detail: `直升至 Lv.${card.level + 1}`
+    })
+    return true
+  }
+
+  // 07 破而后立 (Transfer 80% XP from source card to destination card, deducting from source!)
+  if (reward.kind === 'xp-transfer') {
+    const src = target !== undefined ? cardByUid(player, target) : undefined
+    const dst = secondaryTarget !== undefined ? cardByUid(player, secondaryTarget) : undefined
+    if (!src || !dst || src.uid === dst.uid || dst.level >= opportunityConfig.maxCardLevel) return false
+    const srcTotal = cardTotalXp(src, levelThreshold)
+    if (srcTotal < opportunityConfig.transfer.minSourceXp) return false
+    const moved = Math.floor(srcTotal * opportunityConfig.transfer.ratio)
+    const remaining = srcTotal - moved
+    const movedInvested = Math.floor((src.investedXp ?? 0) * opportunityConfig.transfer.ratio)
+    src.investedXp = Math.max(0, (src.investedXp ?? 0) - movedInvested)
+    setCardTotalXp(src, remaining)
+    gainXp(dst, moved, false)
+    dst.investedXp = (dst.investedXp ?? 0) + movedInvested
+    advanceBonusRewardIfAny(player, stage)
+    recordEvent(player, {
+      kind: 'loot',
+      stage,
+      title: `破而后立 · ${catalog[src.id].name} → ${catalog[dst.id].name}`,
+      detail: `传承经验 ${moved}`
+    })
+    return true
+  }
+
+  // Validate optional direct equip target for card unlocks
+  if (target !== undefined && (!catalog[reward.id] || !canEquip(player, target, { uid: player.nextUid, id: reward.id, level: 0, xp: 0, stars: 0, quality: reward.quality }))) {
+    return false
+  }
+
+  // Apply reward effect
+  if (reward.kind === 'xp-random' || reward.kind === 'gear-forge') {
+    const card = (reward.targetUid !== undefined ? cardByUid(player, reward.targetUid) : undefined)
+      ?? player.collection.find(c => c.id === reward.id)
+    if (card) gainXp(card, reward.amount, false)
+  } else if (reward.kind === 'dupe-convert') {
+    const card = (reward.targetUid !== undefined ? cardByUid(player, reward.targetUid) : undefined)
+      ?? player.collection.find(c => c.id === reward.id)
+    if (card) {
+      if (reward.quality > card.quality) card.quality = reward.quality
+      gainXp(card, reward.amount, false)
+    }
+  } else if (reward.kind === 'manual-enlighten') {
+    const card = (reward.targetUid !== undefined ? cardByUid(player, reward.targetUid) : undefined)
+      ?? cardByUid(player, player.gear[0])
+    if (card) {
+      gainXp(card, reward.amount, false)
+      player.manualMastery[card.id] = (player.manualMastery[card.id] ?? 0) + 2
+    }
+  } else if (reward.kind === 'upgrade-tier') {
+    const card = (reward.targetUid !== undefined ? cardByUid(player, reward.targetUid) : undefined)
+      ?? player.collection.find(c => c.id === reward.id)
+    if (card) {
+      if (reward.amount === 1 && card.quality < opportunityConfig.maxCardQuality) card.quality++
+      else if (card.stars < progression.starCopies.length) card.stars++
+    }
+  } else if (reward.kind === 'cultivation-pill') {
+    player.cultivation = String(BigInt(player.cultivation) + BigInt(reward.amount))
+  } else if (reward.kind === 'temp-boon') {
+    const def = tempBoonById[reward.id]
+    if (def) {
+      const existing = player.activeBoons.find(b => b.id === def.id && b.kind === 'temp')
+      if (existing) existing.remaining = Math.max(existing.remaining, def.charges)
+      else player.activeBoons.push({ id: def.id, kind: 'temp', remaining: def.charges })
+    }
+  } else if (reward.kind === 'risk-boon') {
+    const def = riskBoonById[reward.id]
+    if (def) {
+      const manualId = cardByUid(player, player.gear[0])?.id
+      const existing = player.activeBoons.find(b => b.id === def.id && b.kind === 'risk')
+      if (!existing) {
+        player.activeBoons.push({ id: def.id, kind: 'risk', remaining: def.charges, boundManualId: manualId })
+      }
+      // 逆天夺运: immediately grants 1 unowned rare card!
+      if (def.effects.immediateRareCard) {
+        const ownedIds = new Set(player.collection.map(c => c.id))
+        const chapter = chapterFor(stage)
+        const pool = cards.filter(c => !ownedIds.has(c.id) && !c.curse && (c.minRealm ?? 0) <= chapter)
+        if (pool.length) {
+          const picked = pool[stepRng(player, pool.length)]
+          awardCard(player, picked.id, Math.max(2, picked.quality ?? 2))
+        }
+      }
+    }
+  } else if (reward.kind === 'unlock-manual' || reward.kind === 'unlock-treasure' || reward.kind === 'unlock-card' || catalog[reward.id]) {
     const card = awardCard(player, reward.id, reward.quality)
     if (reward.quality >= cardPity.quality) player.pity = 0
     if (target !== undefined) equipCard(player, target, card.uid)
@@ -567,8 +853,11 @@ export function takeOpportunity(player: Player, index: number, target?: number) 
   } else {
     player.items[reward.id] = (player.items[reward.id] ?? 0) + reward.amount
   }
-  player.pending = null
-  recordEvent(player, { kind: 'loot', stage, title: rewardTitle(reward), detail: qualityFor(reward.quality).name + ' · ' + rewardText(reward) })
+
+  const title = rewardTitle(reward, player)
+  const detail = rewardText(reward, player)
+  advanceBonusRewardIfAny(player, stage)
+  recordEvent(player, { kind: 'loot', stage, title, detail })
   return true
 }
 
@@ -581,9 +870,11 @@ export function dustForNextLevel(card: OwnedCard) {
   return Math.ceil(remaining / progression.dustXp)
 }
 
-function gainXp(card: OwnedCard, amount: number) {
+function gainXp(card: OwnedCard, amount: number, trackInvested = false) {
+  if (card.level >= opportunityConfig.maxCardLevel) return
   card.xp += amount
-  while (card.xp >= levelThreshold(card.level)) {
+  if (trackInvested) card.investedXp = (card.investedXp ?? 0) + amount
+  while (card.xp >= levelThreshold(card.level) && card.level < opportunityConfig.maxCardLevel) {
     card.xp -= levelThreshold(card.level)
     card.level++
   }
@@ -591,9 +882,9 @@ function gainXp(card: OwnedCard, amount: number) {
 
 export function cultivateCard(player: Player, uid: number, amount = 1) {
   const card = cardByUid(player, uid)
-  if (!card || !canConfigure(player) || !Number.isSafeInteger(amount) || amount < 1 || player.items.dust < amount) return false
+  if (!card || card.level >= opportunityConfig.maxCardLevel || !canConfigure(player) || !Number.isSafeInteger(amount) || amount < 1 || player.items.dust < amount) return false
   player.items.dust -= amount
-  gainXp(card, amount * progression.dustXp)
+  gainXp(card, amount * progression.dustXp, true)
   recordEvent(player, { kind: 'cultivate', stage: player.frontier, title: catalog[card.id].name, detail: '注入蕴灵砂 ×' + amount + ' · Lv.' + (card.level + 1) })
   return true
 }
@@ -607,8 +898,8 @@ export function useItem(player: Player, id: string, uid?: number) {
   let detail = itemDescription(item)
   if (effect.kind === 'xp') {
     const card = uid === undefined ? undefined : cardByUid(player, uid)
-    if (!card || !Number.isSafeInteger(card.xp + effect.amount)) return false
-    gainXp(card, effect.amount)
+    if (!card || card.level >= opportunityConfig.maxCardLevel || !Number.isSafeInteger(card.xp + effect.amount)) return false
+    gainXp(card, effect.amount, true)
     title = catalog[card.id].name
     detail = '使用' + item.name + ' · Lv.' + (card.level + 1)
   } else if (effect.kind === 'cultivation') {
@@ -623,102 +914,24 @@ export function useItem(player: Player, id: string, uid?: number) {
   return true
 }
 
-export function salvageYield(card: OwnedCard) {
-  const base =
-    card.quality >= 3 ? { dust: 0, essence: 2, core: 1 } :
-    card.quality === 2 ? { dust: 4, essence: 1, core: 0 } :
-    card.quality === 1 ? { dust: 4, essence: 0, core: 0 } :
-    { dust: 2, essence: 0, core: 0 }
-  return {
-    dust: base.dust + Math.floor(card.level * 1.5) + card.stars * 2,
-    essence: base.essence,
-    core: base.core
-  }
-}
-
-export function canSalvage(player: Player, uid: number) {
-  if (!canConfigure(player)) return false
-  const card = cardByUid(player, uid)
-  if (!card) return false
-  return !player.gear.includes(uid) && !player.deck.includes(uid)
-}
-
-export function redundantCommonUids(player: Player) {
-  const groups = new Map<string, OwnedCard[]>()
-  for (const card of player.collection) {
-    const list = groups.get(card.id)
-    if (list) list.push(card)
-    else groups.set(card.id, [card])
-  }
-  const result: number[] = []
-  for (const copies of groups.values()) {
-    if (copies.length <= 1) continue
-    const sorted = [...copies].sort((a, b) =>
-      Number(player.gear.includes(b.uid) || player.deck.includes(b.uid)) - Number(player.gear.includes(a.uid) || player.deck.includes(a.uid)) ||
-      b.quality - a.quality || b.stars - a.stars || b.level - a.level || b.xp - a.xp || a.uid - b.uid
-    )
-    const keep = sorted[0].uid
-    for (const copy of sorted.slice(1)) {
-      if (copy.uid !== keep && copy.quality === 0 && copy.stars === 0 && copy.level === 0 && canSalvage(player, copy.uid)) {
-        result.push(copy.uid)
-      }
-    }
-  }
-  return result
-}
-
-export function salvageCards(player: Player, uids: number[]) {
-  if (!canConfigure(player)) return null
-  const unique = [...new Set(uids)].filter(uid => canSalvage(player, uid))
-  if (!unique.length) return null
-  const removed = new Set(unique)
-  const total = { count: unique.length, dust: 0, essence: 0, core: 0 }
-  for (const uid of unique) {
-    const card = cardByUid(player, uid)!
-    const gain = salvageYield(card)
-    total.dust += gain.dust
-    total.essence += gain.essence
-    total.core += gain.core
-  }
-  player.collection = player.collection.filter(card => !removed.has(card.uid))
-  player.items.dust += total.dust
-  player.items.essence += total.essence
-  player.items.core += total.core
-  const parts = [
-    total.dust ? '蕴灵砂 ×' + total.dust : '',
-    total.essence ? '星粹 ×' + total.essence : '',
-    total.core ? '破境玉 ×' + total.core : ''
-  ].filter(Boolean)
-  recordEvent(player, {
-    kind: 'salvage',
-    stage: player.frontier,
-    title: '炼化 ' + total.count + ' 张卡牌',
-    detail: parts.join(' · ')
-  })
-  return total
-}
-
 export function starPlan(player: Player, uid: number) {
   const card = cardByUid(player, uid)
   const needed = card ? progression.starCopies[card.stars] : undefined
-  const candidates = card ? player.collection.filter(copy => copy.id === card.id && copy.uid !== uid &&
-    !player.gear.includes(copy.uid) && !player.deck.includes(copy.uid))
-    .sort((a, b) => a.quality - b.quality || a.stars - b.stars || a.level - b.level || a.xp - b.xp) : []
+  const minLevelRequired = card ? (card.stars + 1) * 2 : 0
+  const candidates: OwnedCard[] = []
   const cost = card ? card.stars + 1 : 0
   const essence = Math.min(player.items.essence, cost)
   const core = (cost - essence) * 2
   const availableCore = player.items.core - (player.breakthrough !== null ? progression.breakthroughCore : 0)
-  const enabled = Boolean(card && needed && candidates.length >= needed && canConfigure(player) &&
+  const enabled = Boolean(card && needed && card.level >= minLevelRequired && canConfigure(player) &&
     realmFor(player.realm).canStar && availableCore >= core)
-  return { needed, candidates, cost, essence, core, enabled }
+  return { needed, minLevelRequired, candidates, cost, essence, core, enabled }
 }
 
 export function raiseStar(player: Player, uid: number) {
   const card = cardByUid(player, uid)
   const plan = starPlan(player, uid)
   if (!card || !plan.enabled) return false
-  const consumed = plan.candidates.slice(0, plan.needed)
-  player.collection = player.collection.filter(copy => !consumed.some(material => material.uid === copy.uid))
   player.items.essence -= plan.essence
   player.items.core -= plan.core
   card.stars++
@@ -728,12 +941,30 @@ export function raiseStar(player: Player, uid: number) {
 
 export function breakRealm(player: Player) {
   if (!breakthroughReady(player) || !player.trialPassed || player.breakthrough === null) return false
+  const powerGain = realmPower(player.breakthrough) - realmPower(player.realm)
   player.items.core -= progression.breakthroughCore
   player.realm = player.breakthrough
   player.cultivation = String(BigInt(player.cultivation) - BigInt(progression.cultivation.required))
   player.trialPassed = false
   player.breakthrough = null
-  recordEvent(player, { kind: 'breakthrough', stage: player.frontier, title: player.realm === 9 ? '渡劫飞升' : '境界突破', detail: realmName(player.realm) })
+
+  const ownedIds = new Set(player.collection.map(card => card.id))
+  const qualityFloor = Math.min(progression.quality.length - 1, 1 + Math.floor((player.realm - 1) / 3))
+  const rewards = (['装备', '辅助'] as const).map(slot => {
+    const eligible = cards.filter(card => card.slot === slot && !card.curse && (card.minRealm ?? 0) <= player.realm)
+    const unowned = eligible.filter(card => !ownedIds.has(card.id))
+    const pool = unowned.length ? unowned : eligible
+    const card = pool[stepRng(player, pool.length)]
+    const reward = awardCard(player, card.id, Math.max(qualityFloor, card.quality ?? 0))
+    const name = qualityFor(reward.quality).name + '「' + card.name + '」'
+    return ownedIds.has(card.id) ? name + '（重复转化）' : name
+  })
+  recordEvent(player, {
+    kind: 'breakthrough',
+    stage: player.frontier,
+    title: player.realm === 9 ? '渡劫飞升' : '境界突破',
+    detail: [realmName(player.realm), '境界威力 +' + powerGain, ...rewards].join(' · ')
+  })
   return true
 }
 
@@ -781,14 +1012,28 @@ export type VictorySummary = {
   peak: string
   mode: 'frontier' | 'training' | 'trial'
   levelUps?: LevelUpNotice[]
+  masteryNotice?: string
 }
 
 function victory(player: Player, run: Run, enemy: Encounter): VictorySummary {
   const battle = player.battle!
+  // Increment manual mastery ONCE per victorious battle!
+  const manualId = run.gear[0]
+  let masteryNotice: string | undefined
+  if (manualId && !battle.recovery) {
+    const prevClears = player.manualMastery[manualId] ?? 0
+    const prevStage = masteryInfoFor(manualId, prevClears).stage
+    player.manualMastery[manualId] = prevClears + 1
+    const nextStage = masteryInfoFor(manualId, prevClears + 1).stage
+    if (nextStage !== prevStage) {
+      masteryNotice = `${catalog[manualId]?.name ?? manualId} 领悟突破至「${nextStage}」`
+    }
+  }
+
   if (battle.mode === 'trial') {
     player.trialPassed = true
     recordEvent(player, { kind: 'trial', stage: run.stage, title: enemy.name, damage: run.damage })
-    return { cultivation: 0, cardXp: 0, participants: 0, peak: run.peakDamage, mode: battle.mode }
+    return { cultivation: 0, cardXp: 0, participants: 0, peak: run.peakDamage, mode: battle.mode, ...(masteryNotice ? { masteryNotice } : {}) }
   }
   const cultivationGain = battle.mode === 'training' ? progression.cultivation.training : progression.cultivation.clear
   player.cultivation = String(BigInt(player.cultivation) + BigInt(cultivationGain))
@@ -807,21 +1052,38 @@ function victory(player: Player, run: Run, enemy: Encounter): VictorySummary {
     }
     player.frontier++
     player.pity = Math.min(player.pity + 1, cardPity.after)
-    player.pending = { stage: run.stage, choices: opportunities(player, enemy), gift: rollRandomGift(player, enemy) }
+    // 天道试炼: winning a battle with heaven-trial active grants +1 extra independent 3-choice reward!
+    if (run.activeBoons?.some(b => b.id === 'heaven-trial' && b.kind === 'risk' && b.remaining > 0)) {
+      player.bonusRewardsRemaining = (player.bonusRewardsRemaining ?? 0) + 1
+    }
+    player.pending = {
+      stage: run.stage,
+      choices: generateTianCiOpportunities(player, enemy, activeRulesFor(player, { ignoreBoons: true }), levelThreshold)
+    }
     if (isBreakthroughStage(run.stage)) {
       player.breakthrough = chapterFor(player.frontier)
       player.items.core += progression.bossCore
     }
   }
   const clearXp = isBreakthroughStage(run.stage) ? progression.bossXp : enemy.boss ? progression.rankBossXp : progression.normalXp
-  const xp = battle.mode === 'training' ? (fullTraining ? progression.trainingXp : progression.cultivation.practiceXp) : clearXp
+  let xp = battle.mode === 'training' ? (fullTraining ? progression.trainingXp : progression.cultivation.practiceXp) : clearXp
+  // 悟道灵茶: double card XP for next 3 effective clears!
+  if (!battle.recovery) {
+    const tea = player.activeBoons.find(b => b.id === 'enlightenment-tea' && b.kind === 'temp' && b.remaining > 0)
+    if (tea) {
+      xp *= 2
+      tea.remaining--
+      player.activeBoons = player.activeBoons.filter(b => b.remaining > 0)
+    }
+  }
   let participants = 0
   const levelUps: LevelUpNotice[] = []
-  for (const uid of new Set([...player.gear, ...battle.participants])) {
+  const fixedUids = player.treasure !== null ? [...player.gear, player.treasure] : [...player.gear]
+  for (const uid of new Set([...fixedUids, ...battle.participants])) {
     const card = cardByUid(player, uid)
     if (card) {
       const beforeLevel = card.level
-      gainXp(card, xp)
+      gainXp(card, xp, false)
       if (card.level > beforeLevel) {
         levelUps.push({ name: catalog[card.id].name, from: beforeLevel + 1, to: card.level + 1 })
       }
@@ -844,7 +1106,8 @@ function victory(player: Player, run: Run, enemy: Encounter): VictorySummary {
     participants,
     peak: run.peakDamage,
     mode: battle.mode,
-    ...(levelUps.length ? { levelUps } : {})
+    ...(levelUps.length ? { levelUps } : {}),
+    ...(masteryNotice ? { masteryNotice } : {})
   }
 }
 
@@ -852,17 +1115,19 @@ export function strikePlayer(player: Player, trace = true) {
   const battle = player.battle
   if (!battle || battle.run.phase !== 'battle') return
   const { run } = battle
-  battle.participants = [...new Set([...battle.participants, ...run.selected])]
+  const permanentSelected = run.selected.filter(uid => !run.deck.find(copy => copy.uid === uid)?.temporary)
+  battle.participants = [...new Set([...battle.participants, ...permanentSelected])]
   const auxiliaries = run.selected.map(uid => run.deck.find(copy => copy.uid === uid)?.id).filter((id): id is string => Boolean(id))
   attack(run, trace)
   if (BigInt(run.peakDamage) > BigInt(player.peak)) {
     player.peak = run.peakDamage
+    const fixedUids = player.treasure !== null ? [...player.gear, player.treasure] : [...player.gear]
     player.bestHit = {
       damage: player.peak,
       stage: run.stage,
       enemy: run.expedition!.enemy.name,
       mode: battle.mode,
-      gear: player.gear.map(uid => {
+      gear: fixedUids.map(uid => {
         const { id, level, quality, stars } = cardByUid(player, uid)!
         return { id, level, quality, stars }
       }),
@@ -884,8 +1149,9 @@ export function strikePlayer(player: Player, trace = true) {
     const cultGain = battle.mode === 'trial' ? 0 : ratioPct >= 50 ? 3 : ratioPct >= 20 ? 2 : 1
     const levelUps: LevelUpNotice[] = []
     let participants = 0
+    const fixedUids = player.treasure !== null ? [...player.gear, player.treasure] : [...player.gear]
     if (xpEach > 0) {
-      for (const uid of new Set([...player.gear, ...battle.participants])) {
+      for (const uid of new Set([...fixedUids, ...battle.participants])) {
         const card = cardByUid(player, uid)
         if (card) {
           const beforeLevel = card.level
@@ -908,8 +1174,21 @@ export function previewPlayer(player: Player) {
   return player.battle ? calculate(player.battle.run) : null
 }
 
+/**
+ * V3.0 Save Loader: strictly accepts V9 saves; legacy V7/V8 saves are discarded cleanly on load so players start fresh.
+ */
 export function migratePlayer(value: unknown): Player | null {
   if (!value || typeof value !== 'object' || !('version' in value)) return null
-  if (value.version !== 7) throw new Error('仅支持 V7 角色存档版本')
-  return structuredClone(value) as Player
+  const raw = structuredClone(value) as Record<string, unknown>
+  if (raw.version !== 9) {
+    throw new Error('仅支持 V9 角色存档版本（旧版存档已重置）')
+  }
+  if (!raw.manualMastery || typeof raw.manualMastery !== 'object') raw.manualMastery = {}
+  if (raw.treasure === undefined) raw.treasure = null
+  if (!Array.isArray(raw.activeBoons)) raw.activeBoons = []
+  if (!Array.isArray(raw.forgottenIds)) raw.forgottenIds = []
+  if (typeof raw.bonusRewardsRemaining !== 'number') raw.bonusRewardsRemaining = 0
+  return raw as unknown as Player
 }
+
+export { manualConfigs }

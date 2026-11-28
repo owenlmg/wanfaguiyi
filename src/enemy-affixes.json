@@ -8,5 +8,6 @@
   {"id":"saber","name":"锁兵","text":"装备剑类武器可化解额外减伤","minRealm":5,"factor":107,"ward":{"kind":"noWeapon","value":"剑","cut":10}},
   {"id":"deep","name":"厚命","text":"提高目标伤害","minRealm":5,"factor":121},
   {"id":"sole","name":"独尊","text":"仅使用一张辅助时附加减伤","minRealm":7,"factor":110,"ward":{"kind":"solo","cut":10}},
-  {"id":"heaven","name":"天威","text":"提高目标伤害并附加 7% 减伤","minRealm":9,"factor":118,"ward":{"kind":"always","cut":7}}
+  {"id":"heaven","name":"天威","text":"提高目标伤害并附加 7% 减伤","minRealm":9,"factor":118,"ward":{"kind":"always","cut":7}},
+  {"id":"malediction","name":"魔气侵体","text":"本场敌方侵蚀预算 +1，优先施加魔染或心魔侵蚀","minRealm":2,"factor":105}
 ]

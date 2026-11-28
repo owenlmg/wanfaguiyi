@@ -10,7 +10,7 @@
   {"id":"four-stars","name":"四星曜灵","metric":"stars","target":"4","text":"让任意卡牌升至四星"},
   {"id":"branch","name":"自成一脉","metric":"branches","target":"1","text":"选择首个培养分支"},
   {"id":"variant","name":"异兽行踪","metric":"variant","target":"1","text":"首通稀有、精英或特殊敌人"},
-  {"id":"recovery","name":"折而复起","metric":"recovery","target":"1","text":"完成一次静心历练"},
+  {"id":"recovery","name":"折而复起","metric":"comeback","target":"1","text":"曾战败后再次首通一关"},
   {"id":"large-hit","name":"一击裂山","metric":"peak","target":"10000","text":"单次伤害达到一万"},
   {"id":"immortal-hit","name":"力破九霄","metric":"peak","target":"1000000","text":"单次伤害达到一百万"}
 ]

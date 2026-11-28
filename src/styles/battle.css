@@ -12,7 +12,7 @@
   overflow: hidden;
   display: flex;
   align-items: center;
-  min-height: 86px;
+  min-height: 110px;
   padding: 7px 12px;
   border: 1px solid #5c4338;
   border-radius: 7px;
@@ -255,6 +255,16 @@
   color: #ffeaab;
 }
 
+.foe-corruption-chip {
+  padding: 1px 6px;
+  background: rgba(74, 18, 28, 0.88);
+  border: 1px solid rgba(232, 92, 96, 0.72);
+  border-radius: 3px;
+  color: #ffd4cf;
+  font-size: 10px;
+  line-height: 1.35;
+}
+
 .foe-heading {
   display: flex;
   align-items: center;
@@ -444,9 +454,6 @@
 .element-rel-badge--resisted { background: #4e1b1b; border: 1px solid #ec8383; color: #ffd3d3; }
 .element-rel-badge--exotic { background: #35204a; border: 1px solid #c58cff; color: #eedbff; }
 
-/* Battle table:
-   - Mobile portrait / default stacked: 3x2 Fixed Equipment -> Single-Row Overlapping Hand -> Unified Detail Bar
-   - Wide desktop / tablet landscape (data-layout="side"): Left 3x2 Equipment / Right Overlapping Hand + Detail Bar */
 .battle-table {
   position: relative;
   isolation: isolate;
@@ -454,7 +461,7 @@
   min-height: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "gear" "hand";
+  grid-template-areas: "gear" "enemy" "hand";
   gap: 6px;
   align-content: start;
   overflow-y: auto;
@@ -466,18 +473,18 @@
 }
 
 .battle-shell.preparing .battle-table {
-  grid-template-areas: "gear" "end";
+  grid-template-areas: "gear" "enemy" "end";
 }
 
-/* Wide desktop / tablet landscape optional side-by-side layout */
+.battle-table .arena {
+  grid-area: enemy;
+  min-width: 0;
+}
+
 .battle-shell[data-layout="side"] .battle-table {
-  grid-template-columns: minmax(310px, 38%) minmax(0, 1fr);
-  grid-template-areas: "gear hand";
+  grid-template-columns: minmax(0, 960px);
+  justify-content: center;
   gap: 8px;
-}
-
-.battle-shell[data-layout="side"].preparing .battle-table {
-  grid-template-areas: "gear end";
 }
 
 /* Resonance card connection arcs (hidden by default; shown briefly on trigger pulse & settlement step) */
@@ -533,27 +540,125 @@
   align-self: start;
 }
 
-.battle-table .equipment .section-line,
-.battle-table .hand-panel .section-line {
+.battle-table .equipment .section-line {
   margin-bottom: 4px;
 }
 
-.battle-table .equipment .section-line h2,
-.battle-table .hand-panel .section-line h2 {
+.battle-table .equipment .section-line h2 {
   font-size: 12.5px;
 }
 
 .battle-table .gear-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--gear-cols, 3), minmax(0, 1fr));
+  max-width: 640px;
+  margin-inline: auto;
+  gap: 5px;
+}
+
+.battle-table .gear-grid--4 {
   gap: 4px;
 }
 
 .battle-table .gear-card {
   width: 100%;
-  height: var(--gear-h, clamp(76px, 12.6dvh, 134px));
+  height: var(--gear-h, 64px);
   aspect-ratio: auto;
   border-radius: 6px;
+}
+
+.battle-table .gear-card--empty-treasure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 6px 4px;
+  border: 1.5px dashed #d3a668;
+  background: radial-gradient(ellipse at center, rgba(164, 112, 54, .22), rgba(28, 19, 18, .92));
+  color: #f6dca8;
+  cursor: pointer;
+}
+
+.battle-table .gear-card--empty-treasure:disabled {
+  opacity: .55;
+  cursor: default;
+}
+
+.battle-table .gear-card--empty-treasure .empty-treasure__tag {
+  font-size: 9px;
+  color: #e4ba78;
+  letter-spacing: .06em;
+}
+
+.battle-table .gear-card--empty-treasure strong {
+  font: 700 12px/1.2 var(--serif);
+  color: #ffeaad;
+}
+
+.battle-table .gear-card--empty-treasure small {
+  font-size: 9.5px;
+  color: #c9ae93;
+}
+
+/* 4-across hand cards (7-card hands): crisp compact typography so ALL 7 full names & effects stay legible on 360px/390px */
+.hand-rows.hand-cols-4 .hand-card .game-card__copy {
+  padding: 3px 4px 4px;
+  gap: 2px;
+}
+
+.hand-rows.hand-cols-4 .hand-card .game-card__title-row {
+  gap: 2px;
+}
+
+.hand-rows.hand-cols-4 .hand-card .game-card__title-row strong {
+  font-size: 11px;
+  letter-spacing: 0;
+}
+
+.hand-rows.hand-cols-4 .hand-card .card-level-pill {
+  font-size: 8px;
+  padding: 0 3px;
+}
+
+.hand-rows.hand-cols-4 .hand-card .game-card__effect {
+  font-size: 8.5px;
+  line-height: 1.22;
+}
+
+.hand-rows.hand-cols-4 .hand-card .game-card__ribbon {
+  gap: 2px;
+}
+
+.battle-table .gear-grid--4 .gear-card .gear-row-bot strong {
+  font-size: 10.5px;
+}
+
+.battle-table .gear-grid--4 .gear-card .gear-lv {
+  font-size: 8.5px;
+  padding: 0 3px;
+}
+
+.dao-button.is-disabled-rule {
+  opacity: .68;
+  border-color: #6a4440;
+  background: linear-gradient(180deg, #2b1a1c, #1f1215);
+  color: #c9a6a0;
+}
+
+.deck-overcap-banner {
+  margin: 4px 0 8px;
+  padding: 8px 10px;
+  border: 1px solid #d47b4a;
+  border-radius: 6px;
+  background: linear-gradient(180deg, rgba(84, 34, 24, .92), rgba(48, 20, 18, .94));
+  color: #ffe2cc;
+}
+
+.deck-overcap-banner p {
+  margin: 0 0 6px;
+  font-size: 12px;
+  line-height: 1.4;
 }
 
 .battle-table .gear-card::before {
@@ -601,60 +706,124 @@
   background: radial-gradient(ellipse at 50% 62%, rgba(78, 50, 46, 0.42), transparent 76%), #211719;
 }
 
-.hand-header-right {
+.backlash-strip {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  font-size: 10.5px;
-  color: #b7a290;
+  gap: 4px 5px;
+  margin-top: 3px;
+  padding: 3px 6px;
+  border-radius: 5px;
+  border: 1px solid rgba(196, 66, 72, 0.45);
+  background: rgba(42, 14, 20, 0.82);
 }
 
-.hold-tip {
-  color: #c8ab8c;
-  font-size: 10px;
-}
-
-.piles b {
-  color: #ebc59b;
-}
-
-.piles .pile-banished {
-  color: #ff9c92;
-}
-
-.solo-keep-hint {
-  margin-left: 5px;
-  padding: 1px 5px;
-  border: 1px solid #d5a25b;
-  border-radius: 10px;
-  background: #3d2817;
-  color: #ffe39e;
-  font: 600 9.5px/1.25 "Noto Sans SC", system-ui, sans-serif;
-  vertical-align: middle;
-}
-
-.limit-keep-hint {
-  margin-left: 5px;
+.backlash-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   padding: 1px 6px;
-  border: 1px solid rgba(255, 255, 255, 0.72);
-  border-radius: 10px;
-  background: rgba(54, 30, 38, 0.94);
-  color: #fff3d4;
-  font: 600 9.5px/1.25 "Noto Sans SC", system-ui, sans-serif;
-  vertical-align: middle;
-  animation: score-pop .24s ease-out both;
+  border-radius: 4px;
+  border: 1px solid rgba(244, 102, 102, 0.72);
+  background: rgba(94, 20, 28, 0.92);
+  color: #ffd4ce;
+  font: 600 10px/1.3 "Noto Sans SC", system-ui, sans-serif;
 }
 
-.curse-hand-hint {
-  margin-left: 5px;
+.backlash-chip b {
+  color: #fff0ea;
+  font-weight: 700;
+}
+
+.backlash-chip em {
+  font-style: normal;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: rgba(24, 8, 12, 0.72);
+  color: #ffb8a8;
+  font: 700 9.5px/1.25 Georgia, "Noto Sans SC", serif;
+}
+
+.banish-count-chip {
+  display: inline-flex;
+  align-items: center;
   padding: 1px 6px;
-  border: 1px solid rgba(248, 113, 113, 0.85);
-  border-radius: 10px;
-  background: linear-gradient(180deg, rgba(110, 22, 30, 0.94), rgba(66, 14, 20, 0.96));
+  border-radius: 4px;
+  border: 1px solid rgba(242, 180, 96, 0.7);
+  background: rgba(74, 38, 16, 0.9);
+  color: #ffe8bd;
+  font: 700 10px/1.3 "Noto Sans SC", system-ui, sans-serif;
+}
+
+.curse-notice-pill {
+  padding: 1px 6px;
+  border-radius: 4px;
+  border: 1px solid rgba(194, 146, 232, 0.55);
+  background: rgba(44, 22, 58, 0.88);
+  color: #e8d2ff;
+  font: 600 10px/1.3 "Noto Sans SC", system-ui, sans-serif;
+}
+
+.boon-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 6px 1px 4px;
+  border-radius: 4px;
+  border: 1px solid rgba(132, 214, 184, 0.72);
+  background: rgba(16, 56, 48, 0.9);
+  color: #d6fff0;
+  font: 600 10px/1.3 "Noto Sans SC", system-ui, sans-serif;
+}
+
+.boon-chip i {
+  font-style: normal;
+  display: inline-grid;
+  place-items: center;
+  width: 13px;
+  height: 13px;
+  border-radius: 2px;
+  background: rgba(8, 22, 18, 0.72);
+  color: #8cf2ce;
+  font-size: 9px;
+}
+
+.boon-chip em {
+  font-style: normal;
+  color: #ffe299;
+  font-family: Georgia, serif;
+}
+
+.boon-chip--shield {
+  border-color: rgba(124, 198, 255, 0.78);
+  background: rgba(18, 44, 72, 0.92);
+  color: #d8efff;
+}
+
+.boon-chip--shield i {
+  color: #93d0ff;
+}
+
+.boon-chip--risk {
+  border-color: rgba(245, 168, 86, 0.82);
+  background: rgba(84, 34, 18, 0.94);
+  color: #ffe4c2;
+}
+
+.boon-chip--risk i {
+  color: #ffb870;
+}
+
+.strike-block-banner {
+  margin: 0 0 4px;
+  padding: 4px 8px;
+  border-radius: 5px;
+  border: 1px solid rgba(248, 113, 113, 0.8);
+  background: rgba(88, 18, 24, 0.94);
   color: #ffd8d4;
-  font: 700 9.5px/1.25 "Noto Sans SC", system-ui, sans-serif;
-  vertical-align: middle;
-  box-shadow: 0 0 10px rgba(239, 68, 68, 0.35);
+  font: 700 11px/1.3 "Noto Sans SC", system-ui, sans-serif;
+  text-align: center;
+  box-shadow: 0 0 10px rgba(239, 68, 68, 0.28);
 }
 
 .hand-stage {
@@ -698,6 +867,45 @@
 .hand-slot.is-scoring-slot {
   z-index: 25;
   transform: translateY(-7px) scale(1.03);
+}
+
+.hand-card-detail {
+  position: absolute;
+  z-index: 5;
+  top: 46%;
+  right: 2px;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: #fff2db;
+  background: transparent;
+}
+
+.hand-card-detail span {
+  display: grid;
+  place-items: center;
+  width: 21px;
+  height: 21px;
+  border: 1px solid #dcc6a4;
+  border-radius: 50%;
+  background: #19141aea;
+  box-shadow: 0 2px 5px #0009;
+  font: italic 700 14px/1 Georgia, serif;
+}
+
+.hand-card-detail:hover span,
+.hand-card-detail:focus-visible span {
+  color: #181219;
+  background: #f4dfbc;
+}
+
+.hand-card-detail:disabled {
+  visibility: hidden;
 }
 
 /* Keep all cards bright during on-board settlement so players watch every card fire */
@@ -1137,8 +1345,73 @@
   aspect-ratio: auto;
   --card-pad: 4.5px;
   transition: box-shadow 160ms ease, filter 160ms ease;
+}
+
+.battle-table .hand-card:not(.is-just-corrupted) {
   animation: deal-in .24s ease-out backwards;
   animation-delay: calc(var(--deal-index, 0) * 22ms);
+}
+
+.battle-shell.is-opening-hand .hand-card:not(.is-just-corrupted) {
+  animation: none;
+}
+
+.hand-slot.is-opening-undealt,
+.opening-corruption-hidden {
+  visibility: hidden;
+}
+
+.hand-slot.is-opening-flying {
+  z-index: 6;
+  animation: opening-deal var(--opening-card-ms) cubic-bezier(.3, .13, .7, .92) both;
+}
+
+@keyframes opening-deal {
+  from { opacity: 0; transform: translate3d(38px, -62px, 0) rotate(12deg) scale(.76); }
+  35% { opacity: 1; }
+  to { opacity: 1; transform: none; }
+}
+
+.opening-lightning {
+  position: fixed;
+  z-index: 30;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.arena__opening-cast {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 76% 52%, #e7b5ffc9 0%, #81259280 24%, transparent 58%);
+  animation: opening-cast 175ms ease-out both;
+}
+
+@keyframes opening-cast {
+  0% { opacity: 0; transform: scale(.8); }
+  42% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.2); }
+}
+
+.hand-slot.is-opening-hit::after {
+  content: "";
+  position: absolute;
+  z-index: 6;
+  inset: -3px;
+  border-radius: 10px;
+  border: 2px solid #f0c8ff;
+  background: radial-gradient(ellipse at 50% 42%, #f7cffa9c, #743ad133 65%, transparent 100%);
+  box-shadow: 0 0 16px #c56bff99;
+  pointer-events: none;
+  animation: opening-impact 160ms ease-out both;
+}
+
+@keyframes opening-impact {
+  from { opacity: 1; }
+  to { opacity: 0; transform: scale(1.08); }
 }
 
 @keyframes deal-in {
@@ -1271,12 +1544,12 @@
   grid-template-columns: minmax(0, 2fr) minmax(0, 3.2fr) minmax(0, 4.4fr);
 }
 
-.preparation-dock .actions:not(.has-recovery) {
+.preparation-dock .actions {
   grid-template-columns: minmax(0, 1fr);
 }
 
 .preparation-dock .actions.has-continue {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr) minmax(0, 1.3fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
 }
 
 .combat-dock .actions button {
@@ -1317,6 +1590,22 @@
   font: 800 18px/1 var(--serif);
   letter-spacing: .2em;
   text-indent: .2em;
+}
+
+.strike-card-counts {
+  margin-top: 3px;
+  font: 600 10px/1.1 "Noto Sans SC", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.strike.is-selection-full .strike-card-counts {
+  color: #fff0ac;
+}
+
+.strike-element-power {
+  margin-top: 3px;
+  color: #fff0b8;
+  font: 700 10px/1.1 "Noto Sans SC", system-ui, sans-serif;
 }
 
 /* Dao Art progress button with full-charge flowing sheen */
@@ -1420,7 +1709,7 @@
   }
 
   .arena {
-    min-height: 74px;
+    min-height: 96px;
     padding: 6px 8px;
   }
 
@@ -1463,18 +1752,12 @@
     padding: 4px;
   }
 
-  .battle-table .equipment .section-line h2,
-  .battle-table .hand-panel .section-line h2 {
+  .battle-table .equipment .section-line h2 {
     font-size: 11.5px;
   }
 
   .battle-table .gear-grid {
     gap: 3.5px;
-  }
-
-  /* Compact landscape 3x2 fixed equipment frees space for hero 3+2 auxiliary hand */
-  .battle-table .gear-card {
-    height: var(--gear-h, clamp(52px, 9.6dvh, 96px));
   }
 
   .gear-title-wrap strong {
@@ -1490,9 +1773,6 @@
     padding: 6px 1px 3px;
   }
 
-  .hold-tip {
-    display: none;
-  }
 }
 
 /* Compact 360px / 375px fine-tuning */
@@ -1520,7 +1800,7 @@
 /* Short viewport height (e.g. 360x640, 375x667) single-screen fit */
 @media (max-height: 700px) and (max-width: 760px) {
   .arena {
-    min-height: 62px;
+    min-height: 82px;
     padding: 4px 8px;
   }
 
@@ -1549,6 +1829,15 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .battle-table .hand-card:not(.is-just-corrupted),
+  .hand-slot.is-opening-flying,
+  .arena__opening-cast,
+  .hand-slot.is-opening-hit::after {
+    animation: none;
+  }
+  .opening-lightning {
+    display: none;
+  }
   .dao-button.is-ready::after,
   .arena__hit-flash,
   .arena__hp-edge.is-hit::after {
@@ -1576,6 +1865,6 @@
 }
 
 @media (orientation: landscape) and (max-height: 550px) {
-  .arena { min-height: 64px; padding: 4px 10px; }
+  .arena { min-height: 82px; padding: 4px 10px; }
   .battle-table .gear-card { height: 52px; }
 }

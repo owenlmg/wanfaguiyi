@@ -1,0 +1,74 @@
+[
+  {
+    "id": "seal",
+    "name": "镇山印",
+    "summary": "每次弃牌后，下一次攻击获得主功法自身基础威力 20% 的额外威力（可累计，出招后清除）。",
+    "mechanics": [{ "kind": "discardNextPowerPct", "pct": 20, "scalable": true }]
+  },
+  {
+    "id": "lamp",
+    "name": "长明灯",
+    "summary": "每次攻击首次触发火系效果时，倍率 M +0.30。",
+    "mechanics": [{ "kind": "firstFireMult", "value": 30, "scalable": true }]
+  },
+  {
+    "id": "spirit-pearl",
+    "name": "聚灵珠",
+    "summary": "每次成功出招额外获得 15 点神通能量。",
+    "mechanics": [{ "kind": "strikeQiBonus", "value": 15, "scalable": true }]
+  },
+  {
+    "id": "qiankun-bag",
+    "name": "乾坤袋",
+    "summary": "牌组容量 +4（受全局上限 16 张约束）。",
+    "ruleModifiers": [{ "key": "deckCapacity", "mode": "add", "value": 4 }]
+  },
+  {
+    "id": "tianji-plate",
+    "name": "天机盘",
+    "summary": "每场额外获得 1 次弃牌机会（受全局上限 4 次及禁弃牌规则约束）。",
+    "ruleModifiers": [{ "key": "maxDiscards", "mode": "add", "value": 1 }]
+  },
+  {
+    "id": "yinyang-mirror",
+    "name": "阴阳镜",
+    "summary": "每次攻击首次触发属性相克时，独立伤害系数 ×1.25。",
+    "mechanics": [{ "kind": "counterFirstFactor", "factor": 1.25, "scalable": true }]
+  },
+  {
+    "id": "xuanhuang-tower",
+    "name": "玄黄塔",
+    "summary": "敌方有效减伤降低 10 个百分点（最低为 0%）。",
+    "mechanics": [{ "kind": "enemyWardReduce", "cut": 10, "scalable": true }]
+  },
+  {
+    "id": "huitian-jade",
+    "name": "回天玉",
+    "summary": "每场主动补牌可额外洗回弃牌 1 次。",
+    "ruleModifiers": [{ "key": "extraRecycleCount", "mode": "add", "value": 1 }]
+  },
+  {
+    "id": "dinghai-pearl",
+    "name": "定海珠",
+    "summary": "水系辅助牌的数值型增益提高 30%。",
+    "mechanics": [{ "kind": "elementAuxScale", "element": "水", "bonus": 30, "scalable": true }]
+  },
+  {
+    "id": "zijin-gourd",
+    "name": "紫金葫芦",
+    "summary": "每场首次成功弃牌不消耗弃牌次数（需功法允许弃牌）。",
+    "ruleModifiers": [{ "key": "freeDiscardPerBattle", "mode": "add", "value": 1 }]
+  },
+  {
+    "id": "wanjian-box",
+    "name": "万剑匣",
+    "summary": "剑类装备的基础威力提高 35%。",
+    "mechanics": [{ "kind": "weaponBasePowerPct", "weapon": "剑", "pct": 35, "scalable": true }]
+  },
+  {
+    "id": "hunyuan-cauldron",
+    "name": "混元鼎",
+    "summary": "恰好使用 3 种不同属性辅助牌时，共鸣倍率 R 增加 0.50。",
+    "mechanics": [{ "kind": "exactDistinctBonusR", "count": 3, "bonus": 50, "scalable": true }]
+  }
+]

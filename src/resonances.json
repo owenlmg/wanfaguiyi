@@ -124,22 +124,22 @@
   {
     "id": "gear-earth",
     "scope": "gear",
-    "name": "山灯照夜",
-    "factor": 106,
+    "name": "山印镇岳",
+    "factor": 110,
     "cards": [
-      "seal",
-      "lamp"
+      "yubao-zhenjing",
+      "seal"
     ],
     "upgrade": 8
   },
   {
     "id": "gear-tide",
     "scope": "gear",
-    "name": "沧浪澄心",
+    "name": "沧浪百川",
     "factor": 114,
     "cards": [
       "tide",
-      "heart"
+      "rain-form"
     ],
     "upgrade": 8
   },
@@ -157,11 +157,11 @@
   {
     "id": "gear-mirror",
     "scope": "gear",
-    "name": "太虚映玄",
-    "factor": 112,
+    "name": "御宝映玄",
+    "factor": 114,
     "cards": [
-      "breath",
-      "mirror"
+      "wanqi-chaozong",
+      "yinyang-mirror"
     ],
     "upgrade": 8
   },
@@ -228,7 +228,7 @@
     "name": "群星返响",
     "factor": 116,
     "cards": [
-      "star-heart",
+      "wanxiang-tianshu",
       "bronze-bell"
     ],
     "upgrade": 8
@@ -317,8 +317,6 @@
     "factor": 115,
     "upgrade": 6,
     "tags": [
-      "五行",
-      "五行",
       "五行",
       "五行"
     ]

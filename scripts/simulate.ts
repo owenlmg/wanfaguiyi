@@ -1,7 +1,7 @@
 import { writeFileSync } from 'node:fs'
 import {
-  attack, breakthroughs, calculate, cards, catalog, claim, claimBreakthrough, enemies, equip, gearSlots,
-  newRun, nextStage, paths, redraw, resonances
+  attack, breakthroughs, calculate, canRedraw, cards, catalog, claim, claimBreakthrough, enemies, equip, gearSlots,
+  newRun, nextStage, paths, redraw, resonances, rulesForRun
 } from '../src/engine'
 import type { Reward, Run } from '../src/engine'
 
@@ -22,8 +22,9 @@ function choose(state: Run, policy: Policy) {
   let best = -1n
   let bestDamage = -1n
   let selected: number[] = []
+  const rules = rulesForRun(state)
   const ids = new Map(state.deck.map(copy => [copy.uid, copy.id]))
-  for (const combo of combinations(state.hand)) {
+  for (const combo of combinations(state.hand, rules.maxPlayCards, rules.allowZeroCards)) {
     state.selected = combo
     const result = calculate(state, false)
     const damage = BigInt(result.damage)
@@ -94,14 +95,16 @@ export function simulate(count: number, seedBase = 0) {
       while (state.phase === 'battle') {
         const damage = choose(state, policy)
         const remaining = BigInt(enemies[stage].target) - BigInt(state.damage)
+        const rules = rulesForRun(state)
         const mustRedraw = policy.id === 'discard' && state.usedRedraws === 0
-        if (state.redraws && (mustRedraw || damage < remaining && damage * BigInt(state.attacks) < remaining * 12n / 10n)) {
+        if (state.redraws && rules.maxDiscards > 0 && (mustRedraw || damage < remaining && damage * BigInt(state.attacks) < remaining * 12n / 10n)) {
           const keep = state.selected
-          state.selected = state.hand.filter(uid => !keep.includes(uid)).slice(0, 3)
+          state.selected = state.hand.filter(uid => !keep.includes(uid)).slice(0, rules.maxPlayCards)
           if (!state.selected.length) state.selected = [...keep].slice(0, 1)
-          redraw(state)
+          if (canRedraw(state)) redraw(state)
           choose(state, policy)
         }
+        while (build.handSizes.length <= state.selected.length) build.handSizes.push(0)
         build.handSizes[state.selected.length]++
         for (const copy of state.deck) {
           if (state.hand.includes(copy.uid)) usage[copy.id].available++
@@ -125,7 +128,7 @@ export function simulate(count: number, seedBase = 0) {
       if (choice.reward.kind === 'gear') {
         const id = choice.reward.id!
         const slot = equipmentCandidate(state, id, policy)
-        if (affinity(id, policy) >= affinity(slot.equipped, policy)) equip(state, slot.index, id)
+        if (slot && affinity(id, policy) >= affinity(slot.equipped, policy)) equip(state, slot.index, id)
       }
       if (state.breakthroughOffers.length) {
         const pick = [...state.breakthroughOffers].sort((a, b) => breakthroughScore(b, policy) - breakthroughScore(a, policy))[0]

@@ -1,26 +1,27 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  awardCard, beginBattle, cardByUid, createPlayer, editDeck,
-  rollRandomGift, skipOpportunity, strikePlayer, takeOpportunity
+  awardCard, beginBattle, createPlayer, editDeck,
+  skipOpportunity, strikePlayer, takeOpportunity
 } from '../src/campaign'
 import { attack, calculate, catalog, curseCards, isDoubleEdgedCard, redraw } from '../src/engine'
 import { decodeSave, encodeSave } from '../src/save-format'
-import { encounterFor } from '../src/world'
 
-test('curse cards include double-edged upside+drawback cards, banish on discard for the rest of battle, and persist in V7 saves', () => {
-  assert.equal(curseCards.length, 6)
+test('curse cards include double-edged upside+drawback cards, banish on discard for the rest of battle, and persist in V8 saves', () => {
+  assert.equal(curseCards.length, 25)
   const doubleEdged = curseCards.filter(c => isDoubleEdgedCard(c))
-  const pureCurses = curseCards.filter(c => !isDoubleEdgedCard(c))
-  assert.ok(doubleEdged.length >= 3, 'should have multiple double-edged cards with positive upside + drawback')
-  assert.ok(pureCurses.length >= 2, 'should have pure negative curse cards')
+  assert.equal(doubleEdged.length, 25, 'all 25 curse cards should provide strategic play/cost tradeoffs rather than dead garbage')
 
   const player = createPlayer('CURSE-BANISH', 'sword')
   const demon = awardCard(player, 'curse-demon', 0)
+  demon.bound = true
   const blood = awardCard(player, 'curse-blood', 0)
-  player.deck.push(demon.uid, blood.uid)
+  blood.bound = true
+  // Unified 牌库: awarded curse cards are automatically in player.deck!
+  assert.equal(player.deck.includes(demon.uid), true)
+  assert.equal(player.deck.includes(blood.uid), true)
 
-  // Curse cards bound to deck cannot be freely removed via editDeck
+  // Bound curse cards cannot be freely removed via editDeck
   assert.equal(editDeck(player, demon.uid), false)
   assert.equal(editDeck(player, blood.uid), false)
 
@@ -65,47 +66,38 @@ test('curse cards include double-edged upside+drawback cards, banish on discard 
   }
 })
 
-test('dual reward includes mandatory random gift (which may add capped curses) alongside pick-3 choices', () => {
-  const player = createPlayer('DUAL-REWARD', 'sword')
+test('V3.0 victory rewards use TianCi JiYuan 3-choice without mandatory random gift or standalone curse cards', () => {
+  const player = createPlayer('V3-REWARD', 'sword')
   assert.equal(beginBattle(player), true)
   const run = player.battle!.run
   run.damage = run.expedition!.enemy.target
+  run.selected = [run.hand[0]]
   strikePlayer(player)
 
   assert.ok(player.pending)
   assert.equal(player.pending.choices.length, 3)
-  assert.ok(player.pending.gift, 'first clear should include a mandatory random gift alongside pick-3')
+  assert.equal(player.pending.gift, undefined, 'V3.0 removes mandatory random gift')
+  assert.ok(player.pending.choices.every(c => c.kind !== 'curse'), 'standalone curse cards never appear in victory rewards')
 
-  // Save roundtrip preserves pending.gift
+  // Save roundtrip preserves V9 pending choices cleanly
   const restored = decodeSave(JSON.parse(encodeSave(player)))
-  assert.deepEqual(restored.pending?.gift, player.pending.gift)
-
-  // Even when skipping pick-3, a curse random gift is still mandatory and auto-bound into player.deck!
-  restored.pending = {
-    stage: 1,
-    gift: { kind: 'curse', id: 'curse-blood', quality: 0, amount: 1 },
-    choices: [{ kind: 'material', id: 'dust', quality: 0, amount: 2 }]
-  }
+  assert.deepEqual(restored.pending?.choices, player.pending.choices)
   assert.equal(skipOpportunity(restored), true)
   assert.equal(restored.pending, null)
-  assert.ok(restored.deck.some(uid => cardByUid(restored, uid)?.id === 'curse-blood'))
 
-  // Cap check: once deck already has 2 curse cards, rollRandomGift never floods more curses
-  const second = awardCard(restored, 'curse-demon', 0)
-  restored.deck.push(second.uid)
-  const enemy = encounterFor(restored.seed, 5)
-  for (let i = 0; i < 30; i++) {
-    restored.rng = i + 100
-    const gift = rollRandomGift(restored, enemy)
-    assert.notEqual(gift.kind, 'curse', 'should cap negative cards at 2 in deck')
+  // Forget opportunity can remove an aux card when above the 12-card floor
+  const extra = awardCard(restored, 'aux-qingfeng', 0)
+  if (!restored.deck.includes(extra.uid)) restored.deck.push(extra.uid)
+  while (restored.deck.length <= 12) {
+    const candidate = Object.values(catalog).find(c => c.slot === '辅助' && !c.curse && !restored.collection.some(o => o.id === c.id))
+    if (!candidate) break
+    awardCard(restored, candidate.id, 0)
   }
-
-  // Purge opportunity can still permanently remove a curse card from deck!
-  const curseUid = restored.deck.find(uid => cardByUid(restored, uid)?.id === 'curse-demon')!
+  const forgetUid = restored.deck[restored.deck.length - 1]
   restored.pending = {
     stage: 2,
-    choices: [{ kind: 'purge', id: 'purge-deck', quality: 1, amount: 1 }]
+    choices: [{ kind: 'forget', id: 'forget-aux', quality: 1, amount: 70 }]
   }
-  assert.equal(takeOpportunity(restored, 0, curseUid), true)
-  assert.equal(restored.deck.includes(curseUid), false)
+  assert.equal(takeOpportunity(restored, 0, forgetUid), true)
+  assert.equal(restored.deck.includes(forgetUid), false)
 })

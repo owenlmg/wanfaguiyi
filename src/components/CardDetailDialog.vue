@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { branchChoices, cardFace, catalog, describe, describeEffects, resonances } from '../engine'
+import { branchChoices, cardFace, catalog, describe, describeEffects, manualById, resonances, treasureById } from '../engine'
+import type { CardBattleStatus } from '../engine'
+import { corruptionById, describeCorruptionStatus } from '../corruptions'
 import type { OwnedCard } from '../campaign'
 import type { ElementMatchup, FiveElement } from '../world'
 import { elementMatchup } from '../world'
@@ -13,15 +15,29 @@ const props = defineProps<{
   cardId: string
   combatLevel: number
   owned?: OwnedCard
+  temporary?: boolean
+  curseStacks?: number
+  corruption?: CardBattleStatus
   campaignGrowth?: boolean
   enemyElement?: FiveElement
   activeEffects?: number[]
   activeResonanceIds?: string[]
 }>()
 
+const corruptionDef = computed(() => props.corruption ? corruptionById[props.corruption.id] : undefined)
+
+const roleLabels: Record<string, string> = {
+  play: '出招',
+  backlash: '反噬',
+  inHand: '滞手',
+  banish: '放逐'
+}
+
 const definition = computed(() => catalog[props.cardId])
+const manualCfg = computed(() => manualById[props.cardId])
+const treasureCfg = computed(() => treasureById[props.cardId])
 const quality = computed(() => props.owned?.quality ?? definition.value.quality ?? 0)
-const face = computed(() => cardFace(definition.value, props.combatLevel, props.campaignGrowth))
+const face = computed(() => cardFace(definition.value, props.combatLevel, props.campaignGrowth, props.corruption))
 const matchup = computed<ElementMatchup | undefined>(() =>
   props.enemyElement ? elementMatchup(definition.value.element, props.enemyElement) : undefined
 )
@@ -59,27 +75,37 @@ const learnedBranches = computed(() => {
 
 <template>
   <GameCard :card="definition" size="large" class="detail-portrait" :interactive="false"
-    :level="owned?.level" :stars="owned?.stars" :quality="quality"
+    :level="temporary ? undefined : owned?.level" :stars="temporary ? undefined : owned?.stars" :quality="quality"
     :combat-level="combatLevel" :campaign-growth="campaignGrowth"
+    :curse-stacks="curseStacks" :temporary="temporary" :corruption="corruption"
     :active-effects="activeEffects" />
+  <div v-if="corruption && corruptionDef" class="cultivation-section" style="border-color: rgba(239, 68, 68, 0.55);">
+    <h3>临时侵蚀状态 · {{ corruptionDef.name }}（{{ corruptionDef.category === 'doubleEdged' ? '双刃侵蚀' : '负面侵蚀' }}）</h3>
+    <p class="detail-full-desc">{{ describeCorruptionStatus(corruption) }}</p>
+    <p class="detail-tags">仅影响本场战斗此卡牌实例，原卡牌等级、品质与插画不变；主动弃牌可放逐此受侵蚀实例，战后自动清除。</p>
+  </div>
   <div class="detail-meta-row">
     <ElementTotem :element="definition.element" />
     <span class="reward-quality-label" :data-quality="quality" :data-quality-tier="qualityTier(quality)">
       {{ qualityLabel(quality) }}
     </span>
-    <span>{{ definition.slot }}</span>
-    <span v-if="owned">Lv.{{ owned.level + 1 }}<template v-if="owned.stars"> ★{{ owned.stars }}</template></span>
+    <span>{{ definition.curse ? '劫煞辅助' : definition.slot }}</span>
+    <span v-if="temporary" class="detail-temp-tag">本场临时生成（战后清除 · 不可培养）</span>
+    <span v-else-if="owned">Lv.{{ owned.level + 1 }}<template v-if="owned.stars"> ★{{ owned.stars }}</template></span>
+    <span v-if="curseStacks && curseStacks > 0" class="detail-stack-tag">当前滞留 {{ curseStacks }} 层</span>
     <span v-if="definition.tags.length" class="detail-tags">{{ definition.tags.join(' / ') }}</span>
   </div>
 
   <div class="cultivation-section">
-    <h3>技能与触发条件</h3>
+    <h3>{{ definition.curse ? '劫煞机制（出招 / 反噬 / 滞手 / 放逐）' : '技能与触发条件' }}</h3>
+    <p v-if="manualCfg" class="detail-full-desc"><strong>{{ manualCfg.school }}</strong> · {{ manualCfg.summary }}</p>
+    <p v-else-if="treasureCfg" class="detail-full-desc">{{ treasureCfg.summary }}</p>
     <p class="detail-full-desc">{{ formatCardText(describe(definition, combatLevel, campaignGrowth)) }}</p>
     <ul v-if="face.special.length" class="detail-condition-list">
       <li v-for="eff in face.special" :key="eff.index"
         :class="activeEffects?.includes(eff.index) ? 'is-lit' : 'is-dim'">
-        <span class="detail-cond-dot">{{ activeEffects?.includes(eff.index) ? '✦ 已满足' : '○ 条件' }}</span>
-        <span :data-stat="eff.op">{{ formatCardText(eff.description) }}</span>
+        <span class="detail-cond-dot">{{ eff.role ? roleLabels[eff.role] : (activeEffects?.includes(eff.index) ? '✦ 已满足' : '○ 条件') }}</span>
+        <span :data-stat="eff.negative ? 'ward' : eff.op" :class="eff.role ? 'card-effect-role--' + eff.role : undefined">{{ formatCardText(eff.description) }}</span>
       </li>
     </ul>
   </div>
