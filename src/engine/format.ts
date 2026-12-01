@@ -24,3 +24,12 @@ export function formatExactNumber(val: number): string {
   if (!Number.isFinite(val)) return '0'
   return Math.round(val).toLocaleString('en-US')
 }
+
+export function assetUrl(p?: string): string {
+  if (!p) return ''
+  if (p.startsWith('http://') || p.startsWith('https://') || p.startsWith('data:')) return p
+  const base = (import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/'
+  const cleanBase = base.endsWith('/') ? base : `${base}/`
+  const cleanPath = p.startsWith('/') ? p.slice(1) : p
+  return `${cleanBase}${cleanPath}`
+}

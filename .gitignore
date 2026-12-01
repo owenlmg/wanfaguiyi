@@ -1,4 +1,5 @@
 node_modules/
 dist/
+.sim-cache/
 .DS_Store
 *.log

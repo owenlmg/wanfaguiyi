@@ -10,6 +10,11 @@
   src: url('/art/sans.woff2') format('woff2');
   font-display: swap;
 }
+@font-face {
+  font-family: 'WanfaSansExtra';
+  src: url('/art/sans-extra.woff2') format('woff2');
+  font-display: swap;
+}
 
 :root {
   /* Core V4 Color Tokens (from 全局与组件.md) */
@@ -51,8 +56,8 @@
   --grade-6: #FFE699; /* 仙 */
 
   /* Typography */
-  --font-serif: 'WanfaSerif', 'Noto Serif SC', 'Songti SC', Georgia, serif;
-  --font-sans: 'WanfaSans', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  --font-serif: 'WanfaSerif', 'WanfaSansExtra', 'Noto Serif SC', 'Songti SC', 'WenQuanYi Zen Hei', Georgia, serif;
+  --font-sans: 'WanfaSans', 'WanfaSansExtra', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', 'WenQuanYi Micro Hei', 'WenQuanYi Zen Hei', system-ui, sans-serif;
 
   /* Safe area & Layout */
   --safe-top: env(safe-area-inset-top, 0px);

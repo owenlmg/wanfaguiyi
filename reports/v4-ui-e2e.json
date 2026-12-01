@@ -1,0 +1,268 @@
+{
+  "generatedAt": "2026-12-01T15:05:00.895Z",
+  "consoleErrors": [],
+  "pageErrors": [],
+  "s01ReloadIdempotent": true,
+  "s03RejectedInvalid": true,
+  "hasDismantleButton": false,
+  "audits": [
+    {
+      "label": "home-390x844",
+      "viewport": "390x844",
+      "overflowX": 0,
+      "safeViolations": [],
+      "brokenImgs": [],
+      "emojiCount": 0,
+      "emojis": [],
+      "forbiddenHits": []
+    },
+    {
+      "label": "enemy-select-390x844",
+      "viewport": "390x844",
+      "overflowX": 0,
+      "safeViolations": [],
+      "brokenImgs": [],
+      "emojiCount": 0,
+      "emojis": [],
+      "forbiddenHits": []
+    },
+    {
+      "label": "battle-390x844",
+      "viewport": "390x844",
+      "overflowX": 0,
+      "safeViolations": [],
+      "brokenImgs": [],
+      "emojiCount": 0,
+      "emojis": [],
+      "forbiddenHits": []
+    },
+    {
+      "label": "victory-390x844",
+      "viewport": "390x844",
+      "overflowX": 0,
+      "safeViolations": [],
+      "brokenImgs": [],
+      "emojiCount": 0,
+      "emojis": [],
+      "forbiddenHits": []
+    },
+    {
+      "label": "cultivation-390x844",
+      "viewport": "390x844",
+      "overflowX": 0,
+      "safeViolations": [],
+      "brokenImgs": [],
+      "emojiCount": 0,
+      "emojis": [],
+      "forbiddenHits": []
+    },
+    {
+      "label": "library-390x844",
+      "viewport": "390x844",
+      "overflowX": 0,
+      "safeViolations": [],
+      "brokenImgs": [],
+      "emojiCount": 0,
+      "emojis": [],
+      "forbiddenHits": []
+    },
+    {
+      "label": "card-detail-390x844",
+      "viewport": "390x844",
+      "overflowX": 0,
+      "safeViolations": [],
+      "brokenImgs": [],
+      "emojiCount": 0,
+      "emojis": [],
+      "forbiddenHits": []
+    },
+    {
+      "label": "dao-record-390x844",
+      "viewport": "390x844",
+      "overflowX": 0,
+      "safeViolations": [],
+      "brokenImgs": [],
+      "emojiCount": 0,
+      "emojis": [],
+      "forbiddenHits": []
+    },
+    {
+      "label": "dao-record-sub-390x844",
+      "viewport": "390x844",
+      "overflowX": 0,
+      "safeViolations": [],
+      "brokenImgs": [],
+      "emojiCount": 0,
+      "emojis": [],
+      "forbiddenHits": []
+    },
+    {
+      "label": "tianji-390x844",
+      "viewport": "390x844",
+      "overflowX": 0,
+      "safeViolations": [],
+      "brokenImgs": [],
+      "emojiCount": 0,
+      "emojis": [],
+      "forbiddenHits": []
+    },
+    {
+      "label": "breakthrough-390x844",
+      "viewport": "390x844",
+      "overflowX": 0,
+      "safeViolations": [],
+      "brokenImgs": [],
+      "emojiCount": 0,
+      "emojis": [],
+      "forbiddenHits": []
+    },
+    {
+      "label": "endless-390x844",
+      "viewport": "390x844",
+      "overflowX": 0,
+      "safeViolations": [],
+      "brokenImgs": [],
+      "emojiCount": 0,
+      "emojis": [],
+      "forbiddenHits": []
+    },
+    {
+      "label": "reincarnation-390x844",
+      "viewport": "390x844",
+      "overflowX": 0,
+      "safeViolations": [],
+      "brokenImgs": [],
+      "emojiCount": 0,
+      "emojis": [],
+      "forbiddenHits": []
+    },
+    {
+      "label": "enemy-select-320x568",
+      "viewport": "320x568",
+      "overflowX": 0,
+      "safeViolations": [],
+      "brokenImgs": [],
+      "emojiCount": 0,
+      "emojis": [],
+      "forbiddenHits": []
+    },
+    {
+      "label": "battle-320x568",
+      "viewport": "320x568",
+      "overflowX": 0,
+      "safeViolations": [],
+      "brokenImgs": [],
+      "emojiCount": 0,
+      "emojis": [],
+      "forbiddenHits": []
+    },
+    {
+      "label": "enemy-select-360x800",
+      "viewport": "360x800",
+      "overflowX": 0,
+      "safeViolations": [],
+      "brokenImgs": [],
+      "emojiCount": 0,
+      "emojis": [],
+      "forbiddenHits": []
+    },
+    {
+      "label": "battle-360x800",
+      "viewport": "360x800",
+      "overflowX": 0,
+      "safeViolations": [],
+      "brokenImgs": [],
+      "emojiCount": 0,
+      "emojis": [],
+      "forbiddenHits": []
+    },
+    {
+      "label": "enemy-select-390x844",
+      "viewport": "390x844",
+      "overflowX": 0,
+      "safeViolations": [],
+      "brokenImgs": [],
+      "emojiCount": 0,
+      "emojis": [],
+      "forbiddenHits": []
+    },
+    {
+      "label": "battle-390x844",
+      "viewport": "390x844",
+      "overflowX": 0,
+      "safeViolations": [],
+      "brokenImgs": [],
+      "emojiCount": 0,
+      "emojis": [],
+      "forbiddenHits": []
+    },
+    {
+      "label": "enemy-select-414x896",
+      "viewport": "414x896",
+      "overflowX": 0,
+      "safeViolations": [],
+      "brokenImgs": [],
+      "emojiCount": 0,
+      "emojis": [],
+      "forbiddenHits": []
+    },
+    {
+      "label": "battle-414x896",
+      "viewport": "414x896",
+      "overflowX": 0,
+      "safeViolations": [],
+      "brokenImgs": [],
+      "emojiCount": 0,
+      "emojis": [],
+      "forbiddenHits": []
+    },
+    {
+      "label": "enemy-select-430x932",
+      "viewport": "430x932",
+      "overflowX": 0,
+      "safeViolations": [],
+      "brokenImgs": [],
+      "emojiCount": 0,
+      "emojis": [],
+      "forbiddenHits": []
+    },
+    {
+      "label": "battle-430x932",
+      "viewport": "430x932",
+      "overflowX": 0,
+      "safeViolations": [],
+      "brokenImgs": [],
+      "emojiCount": 0,
+      "emojis": [],
+      "forbiddenHits": []
+    },
+    {
+      "label": "enemy-select-768x1024",
+      "viewport": "768x1024",
+      "overflowX": 0,
+      "safeViolations": [],
+      "brokenImgs": [],
+      "emojiCount": 0,
+      "emojis": [],
+      "forbiddenHits": []
+    },
+    {
+      "label": "battle-768x1024",
+      "viewport": "768x1024",
+      "overflowX": 0,
+      "safeViolations": [],
+      "brokenImgs": [],
+      "emojiCount": 0,
+      "emojis": [],
+      "forbiddenHits": []
+    }
+  ],
+  "summary": {
+    "totalAudits": 25,
+    "overflowViolations": 0,
+    "safeZoneViolations": 0,
+    "brokenImagePages": 0,
+    "emojiPages": 0,
+    "forbiddenTextPages": 0
+  }
+}

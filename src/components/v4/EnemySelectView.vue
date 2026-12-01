@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { CARD_BY_ID } from '../../data/cards'
 import { ENEMY_BY_ID, TRAIT_BY_NAME } from '../../data/enemies'
-import { formatCompactNumber, formatRealmLabel } from '../../engine/format'
+import { assetUrl, formatCompactNumber, formatRealmLabel } from '../../engine/format'
 import { canStartRealmBreakthrough, getActivePreset, getRequiredCultivation } from '../../engine/progression'
 import type { PlayerSaveState } from '../../engine/types'
 import SvgIcon from './SvgIcon.vue'
@@ -105,7 +105,7 @@ const modeLabel = (mode: string) => {
       >
         <div class="cand-top">
           <img
-            :src="ENEMY_BY_ID[cand.templateId]?.artPath ?? '/art/1.webp'"
+            :src="assetUrl(ENEMY_BY_ID[cand.templateId]?.artPath ?? '/art/1.webp')"
             :alt="cand.name"
             class="cand-avatar"
           />

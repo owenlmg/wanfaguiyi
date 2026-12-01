@@ -1,0 +1,1769 @@
+{
+  "meta": {
+    "seedPrefix": "v4-r0",
+    "battlesPerCell": 4,
+    "totalBattles": 40500,
+    "elapsedSeconds": 20.82,
+    "battlesPerSecond": 1945,
+    "workers": 2,
+    "overflowCount": 0,
+    "infiniteGuardCount": 0,
+    "generatedAt": "2026-12-01T13:56:59.050Z"
+  },
+  "gates": {
+    "crossManualSpreadPct": 39.48,
+    "normalWinRateStdPct": 60.81,
+    "eliteWinRateStdPct": 42,
+    "tianjiaoWinRateStdPct": 15.19,
+    "jueshiWinRateStdPct": 1.56
+  },
+  "byManualAllTiers": {
+    "card_01": {
+      "name": "独剑问天诀",
+      "wins": 2360,
+      "battles": 8100,
+      "winRatePct": 29.14,
+      "ci95Pct": [
+        28.16,
+        30.14
+      ],
+      "avgStrikes": 3.65,
+      "avgDamage": 86134,
+      "maxDamage": 1890645,
+      "avgLossRemHpPct": 63.1
+    },
+    "card_02": {
+      "name": "万法通玄经",
+      "wins": 2667,
+      "battles": 8100,
+      "winRatePct": 32.93,
+      "ci95Pct": [
+        31.91,
+        33.96
+      ],
+      "avgStrikes": 3.71,
+      "avgDamage": 65713,
+      "maxDamage": 1337600,
+      "avgLossRemHpPct": 59.7
+    },
+    "card_03": {
+      "name": "九转玄功",
+      "wins": 4697,
+      "battles": 8100,
+      "winRatePct": 57.99,
+      "ci95Pct": [
+        56.91,
+        59.06
+      ],
+      "avgStrikes": 4.69,
+      "avgDamage": 160654,
+      "maxDamage": 3628408,
+      "avgLossRemHpPct": 59.6
+    },
+    "card_04": {
+      "name": "天工御宝经",
+      "wins": 3390,
+      "battles": 8100,
+      "winRatePct": 41.85,
+      "ci95Pct": [
+        40.78,
+        42.93
+      ],
+      "avgStrikes": 3.42,
+      "avgDamage": 78423,
+      "maxDamage": 1012846,
+      "avgLossRemHpPct": 61.4
+    },
+    "card_05": {
+      "name": "天魔逆命诀",
+      "wins": 2768,
+      "battles": 8100,
+      "winRatePct": 34.17,
+      "ci95Pct": [
+        33.15,
+        35.21
+      ],
+      "avgStrikes": 2.77,
+      "avgDamage": 63827,
+      "maxDamage": 1295429,
+      "avgLossRemHpPct": 61.6
+    }
+  },
+  "byManualStandard": {
+    "card_01": {
+      "name": "独剑问天诀",
+      "wins": 658,
+      "battles": 2700,
+      "winRatePct": 24.37,
+      "ci95Pct": [
+        22.79,
+        26.03
+      ],
+      "avgStrikes": 3.8,
+      "avgDamage": 92961,
+      "maxDamage": 1574721,
+      "avgLossRemHpPct": 58.6,
+      "p50Damage": 17261,
+      "p95Damage": 678197
+    },
+    "card_02": {
+      "name": "万法通玄经",
+      "wins": 847,
+      "battles": 2700,
+      "winRatePct": 31.37,
+      "ci95Pct": [
+        29.65,
+        33.15
+      ],
+      "avgStrikes": 3.77,
+      "avgDamage": 70204,
+      "maxDamage": 1337600,
+      "avgLossRemHpPct": 57.6,
+      "p50Damage": 21430,
+      "p95Damage": 320211
+    },
+    "card_03": {
+      "name": "九转玄功",
+      "wins": 1724,
+      "battles": 2700,
+      "winRatePct": 63.85,
+      "ci95Pct": [
+        62.02,
+        65.64
+      ],
+      "avgStrikes": 4.8,
+      "avgDamage": 205341,
+      "maxDamage": 3628408,
+      "avgLossRemHpPct": 41.3,
+      "p50Damage": 32400,
+      "p95Damage": 1291336
+    },
+    "card_04": {
+      "name": "天工御宝经",
+      "wins": 1085,
+      "battles": 2700,
+      "winRatePct": 40.19,
+      "ci95Pct": [
+        38.35,
+        42.05
+      ],
+      "avgStrikes": 3.57,
+      "avgDamage": 84168,
+      "maxDamage": 1012846,
+      "avgLossRemHpPct": 54.7,
+      "p50Damage": 26942,
+      "p95Damage": 472500
+    },
+    "card_05": {
+      "name": "天魔逆命诀",
+      "wins": 816,
+      "battles": 2700,
+      "winRatePct": 30.22,
+      "ci95Pct": [
+        28.52,
+        31.98
+      ],
+      "avgStrikes": 2.82,
+      "avgDamage": 58883,
+      "maxDamage": 1291336,
+      "avgLossRemHpPct": 60.1,
+      "p50Damage": 19585,
+      "p95Damage": 301700
+    }
+  },
+  "byQualityAllTiers": {
+    "平庸": {
+      "wins": 5304,
+      "battles": 8100,
+      "winRatePct": 65.48,
+      "ci95Pct": [
+        64.44,
+        66.51
+      ],
+      "avgStrikes": 3.05,
+      "avgDamage": 72556,
+      "maxDamage": 1012846,
+      "avgLossRemHpPct": 53.8
+    },
+    "普通": {
+      "wins": 4425,
+      "battles": 8100,
+      "winRatePct": 54.63,
+      "ci95Pct": [
+        53.54,
+        55.71
+      ],
+      "avgStrikes": 3.42,
+      "avgDamage": 84326,
+      "maxDamage": 1350461,
+      "avgLossRemHpPct": 54.8
+    },
+    "精英": {
+      "wins": 3312,
+      "battles": 8100,
+      "winRatePct": 40.89,
+      "ci95Pct": [
+        39.82,
+        41.96
+      ],
+      "avgStrikes": 3.69,
+      "avgDamage": 94139,
+      "maxDamage": 1890645,
+      "avgLossRemHpPct": 57.3
+    },
+    "天骄": {
+      "wins": 1962,
+      "battles": 8100,
+      "winRatePct": 24.22,
+      "ci95Pct": [
+        23.3,
+        25.17
+      ],
+      "avgStrikes": 3.96,
+      "avgDamage": 98021,
+      "maxDamage": 2700922,
+      "avgLossRemHpPct": 62.5
+    },
+    "绝世": {
+      "wins": 879,
+      "battles": 8100,
+      "winRatePct": 10.85,
+      "ci95Pct": [
+        10.19,
+        11.55
+      ],
+      "avgStrikes": 4.12,
+      "avgDamage": 105708,
+      "maxDamage": 3628408,
+      "avgLossRemHpPct": 68.8
+    }
+  },
+  "byQualityStandard": {
+    "平庸": {
+      "wins": 1902,
+      "battles": 2700,
+      "winRatePct": 70.44,
+      "ci95Pct": [
+        68.7,
+        72.14
+      ],
+      "avgStrikes": 3.03,
+      "avgDamage": 83841,
+      "maxDamage": 1012846,
+      "avgLossRemHpPct": 48
+    },
+    "普通": {
+      "wins": 1642,
+      "battles": 2700,
+      "winRatePct": 60.81,
+      "ci95Pct": [
+        58.96,
+        62.64
+      ],
+      "avgStrikes": 3.52,
+      "avgDamage": 99904,
+      "maxDamage": 1350461,
+      "avgLossRemHpPct": 48
+    },
+    "精英": {
+      "wins": 1134,
+      "battles": 2700,
+      "winRatePct": 42,
+      "ci95Pct": [
+        40.15,
+        43.87
+      ],
+      "avgStrikes": 3.87,
+      "avgDamage": 108953,
+      "maxDamage": 1890645,
+      "avgLossRemHpPct": 50.3
+    },
+    "天骄": {
+      "wins": 410,
+      "battles": 2700,
+      "winRatePct": 15.19,
+      "ci95Pct": [
+        13.88,
+        16.59
+      ],
+      "avgStrikes": 4.14,
+      "avgDamage": 107970,
+      "maxDamage": 2700922,
+      "avgLossRemHpPct": 54.5
+    },
+    "绝世": {
+      "wins": 42,
+      "battles": 2700,
+      "winRatePct": 1.56,
+      "ci95Pct": [
+        1.15,
+        2.1
+      ],
+      "avgStrikes": 4.2,
+      "avgDamage": 110889,
+      "maxDamage": 3628408,
+      "avgLossRemHpPct": 66
+    }
+  },
+  "byRealmAllTiers": {
+    "1": {
+      "wins": 2794,
+      "battles": 4500,
+      "winRatePct": 62.09,
+      "ci95Pct": [
+        60.66,
+        63.5
+      ],
+      "avgStrikes": 3.3,
+      "avgDamage": 756,
+      "maxDamage": 2604,
+      "avgLossRemHpPct": 40.2
+    },
+    "2": {
+      "wins": 2569,
+      "battles": 4500,
+      "winRatePct": 57.09,
+      "ci95Pct": [
+        55.64,
+        58.53
+      ],
+      "avgStrikes": 3.39,
+      "avgDamage": 1737,
+      "maxDamage": 6366,
+      "avgLossRemHpPct": 45.1
+    },
+    "3": {
+      "wins": 2518,
+      "battles": 4500,
+      "winRatePct": 55.96,
+      "ci95Pct": [
+        54.5,
+        57.4
+      ],
+      "avgStrikes": 3.44,
+      "avgDamage": 4384,
+      "maxDamage": 16206,
+      "avgLossRemHpPct": 45.7
+    },
+    "4": {
+      "wins": 2287,
+      "battles": 4500,
+      "winRatePct": 50.82,
+      "ci95Pct": [
+        49.36,
+        52.28
+      ],
+      "avgStrikes": 3.5,
+      "avgDamage": 10330,
+      "maxDamage": 40514,
+      "avgLossRemHpPct": 48.4
+    },
+    "5": {
+      "wins": 2006,
+      "battles": 4500,
+      "winRatePct": 44.58,
+      "ci95Pct": [
+        43.13,
+        46.03
+      ],
+      "avgStrikes": 3.55,
+      "avgDamage": 24239,
+      "maxDamage": 104178,
+      "avgLossRemHpPct": 53
+    },
+    "6": {
+      "wins": 977,
+      "battles": 4500,
+      "winRatePct": 21.71,
+      "ci95Pct": [
+        20.53,
+        22.94
+      ],
+      "avgStrikes": 3.93,
+      "avgDamage": 38748,
+      "maxDamage": 260446,
+      "avgLossRemHpPct": 65.2
+    },
+    "7": {
+      "wins": 1337,
+      "battles": 4500,
+      "winRatePct": 29.71,
+      "ci95Pct": [
+        28.39,
+        31.06
+      ],
+      "avgStrikes": 3.76,
+      "avgDamage": 108240,
+      "maxDamage": 636646,
+      "avgLossRemHpPct": 68.2
+    },
+    "8": {
+      "wins": 740,
+      "battles": 4500,
+      "winRatePct": 16.44,
+      "ci95Pct": [
+        15.39,
+        17.56
+      ],
+      "avgStrikes": 3.96,
+      "avgDamage": 181361,
+      "maxDamage": 1620553,
+      "avgLossRemHpPct": 76.5
+    },
+    "9": {
+      "wins": 654,
+      "battles": 4500,
+      "winRatePct": 14.53,
+      "ci95Pct": [
+        13.53,
+        15.59
+      ],
+      "avgStrikes": 4,
+      "avgDamage": 448757,
+      "maxDamage": 3628408,
+      "avgLossRemHpPct": 74.9
+    }
+  },
+  "byRealmStandard": {
+    "1": {
+      "wins": 868,
+      "battles": 1500,
+      "winRatePct": 57.87,
+      "ci95Pct": [
+        55.35,
+        60.34
+      ],
+      "avgStrikes": 3.44,
+      "avgDamage": 721,
+      "maxDamage": 1719,
+      "avgLossRemHpPct": 40
+    },
+    "2": {
+      "wins": 866,
+      "battles": 1500,
+      "winRatePct": 57.73,
+      "ci95Pct": [
+        55.22,
+        60.21
+      ],
+      "avgStrikes": 3.49,
+      "avgDamage": 1764,
+      "maxDamage": 4244,
+      "avgLossRemHpPct": 39.6
+    },
+    "3": {
+      "wins": 901,
+      "battles": 1500,
+      "winRatePct": 60.07,
+      "ci95Pct": [
+        57.57,
+        62.52
+      ],
+      "avgStrikes": 3.47,
+      "avgDamage": 4583,
+      "maxDamage": 10804,
+      "avgLossRemHpPct": 39.2
+    },
+    "4": {
+      "wins": 811,
+      "battles": 1500,
+      "winRatePct": 54.07,
+      "ci95Pct": [
+        51.54,
+        56.57
+      ],
+      "avgStrikes": 3.62,
+      "avgDamage": 10689,
+      "maxDamage": 27671,
+      "avgLossRemHpPct": 42.7
+    },
+    "5": {
+      "wins": 738,
+      "battles": 1500,
+      "winRatePct": 49.2,
+      "ci95Pct": [
+        46.68,
+        51.73
+      ],
+      "avgStrikes": 3.6,
+      "avgDamage": 26194,
+      "maxDamage": 72677,
+      "avgLossRemHpPct": 44.8
+    },
+    "6": {
+      "wins": 264,
+      "battles": 1500,
+      "winRatePct": 17.6,
+      "ci95Pct": [
+        15.76,
+        19.61
+      ],
+      "avgStrikes": 4.04,
+      "avgDamage": 38021,
+      "maxDamage": 102843,
+      "avgLossRemHpPct": 59.4
+    },
+    "7": {
+      "wins": 286,
+      "battles": 1500,
+      "winRatePct": 19.07,
+      "ci95Pct": [
+        17.16,
+        21.13
+      ],
+      "avgStrikes": 4.04,
+      "avgDamage": 96496,
+      "maxDamage": 370617,
+      "avgLossRemHpPct": 60.5
+    },
+    "8": {
+      "wins": 81,
+      "battles": 1500,
+      "winRatePct": 5.4,
+      "ci95Pct": [
+        4.37,
+        6.66
+      ],
+      "avgStrikes": 4.17,
+      "avgDamage": 133443,
+      "maxDamage": 516534,
+      "avgLossRemHpPct": 74.6
+    },
+    "9": {
+      "wins": 315,
+      "battles": 1500,
+      "winRatePct": 21,
+      "ci95Pct": [
+        19.01,
+        23.13
+      ],
+      "avgStrikes": 3.91,
+      "avgDamage": 608894,
+      "maxDamage": 3628408,
+      "avgLossRemHpPct": 65.6
+    }
+  },
+  "byTier": {
+    "novice": {
+      "wins": 1788,
+      "battles": 13500,
+      "winRatePct": 13.24,
+      "ci95Pct": [
+        12.68,
+        13.83
+      ],
+      "avgStrikes": 4.11,
+      "avgDamage": 26531,
+      "maxDamage": 1023806,
+      "avgLossRemHpPct": 69.8
+    },
+    "standard": {
+      "wins": 5130,
+      "battles": 13500,
+      "winRatePct": 38,
+      "ci95Pct": [
+        37.18,
+        38.82
+      ],
+      "avgStrikes": 3.75,
+      "avgDamage": 102312,
+      "maxDamage": 3628408,
+      "avgLossRemHpPct": 55.9
+    },
+    "advanced": {
+      "wins": 8964,
+      "battles": 13500,
+      "winRatePct": 66.4,
+      "ci95Pct": [
+        65.6,
+        67.19
+      ],
+      "avgStrikes": 3.08,
+      "avgDamage": 144008,
+      "maxDamage": 3368852,
+      "avgLossRemHpPct": 48.8
+    }
+  },
+  "matchupMatrixStandard": {
+    "card_01": {
+      "剑修": {
+        "wins": 138,
+        "battles": 540,
+        "winRatePct": 25.56,
+        "ci95Pct": [
+          22.06,
+          29.4
+        ],
+        "avgStrikes": 3.79,
+        "avgDamage": 92225,
+        "maxDamage": 1574721,
+        "avgLossRemHpPct": 59.3
+      },
+      "法修": {
+        "wins": 135,
+        "battles": 540,
+        "winRatePct": 25,
+        "ci95Pct": [
+          21.53,
+          28.82
+        ],
+        "avgStrikes": 3.8,
+        "avgDamage": 102973,
+        "maxDamage": 1412722,
+        "avgLossRemHpPct": 57.8
+      },
+      "体修": {
+        "wins": 132,
+        "battles": 540,
+        "winRatePct": 24.44,
+        "ci95Pct": [
+          21.01,
+          28.24
+        ],
+        "avgStrikes": 3.8,
+        "avgDamage": 89441,
+        "maxDamage": 1400371,
+        "avgLossRemHpPct": 58.4
+      },
+      "器修": {
+        "wins": 124,
+        "battles": 540,
+        "winRatePct": 22.96,
+        "ci95Pct": [
+          19.61,
+          26.69
+        ],
+        "avgStrikes": 3.82,
+        "avgDamage": 85747,
+        "maxDamage": 1472085,
+        "avgLossRemHpPct": 58.6
+      },
+      "魔修": {
+        "wins": 129,
+        "battles": 540,
+        "winRatePct": 23.89,
+        "ci95Pct": [
+          20.48,
+          27.66
+        ],
+        "avgStrikes": 3.81,
+        "avgDamage": 94421,
+        "maxDamage": 1429358,
+        "avgLossRemHpPct": 58.6
+      }
+    },
+    "card_02": {
+      "剑修": {
+        "wins": 172,
+        "battles": 540,
+        "winRatePct": 31.85,
+        "ci95Pct": [
+          28.06,
+          35.9
+        ],
+        "avgStrikes": 3.78,
+        "avgDamage": 73723,
+        "maxDamage": 1230872,
+        "avgLossRemHpPct": 57.5
+      },
+      "法修": {
+        "wins": 168,
+        "battles": 540,
+        "winRatePct": 31.11,
+        "ci95Pct": [
+          27.35,
+          35.14
+        ],
+        "avgStrikes": 3.77,
+        "avgDamage": 68611,
+        "maxDamage": 922383,
+        "avgLossRemHpPct": 57.7
+      },
+      "体修": {
+        "wins": 167,
+        "battles": 540,
+        "winRatePct": 30.93,
+        "ci95Pct": [
+          27.17,
+          34.95
+        ],
+        "avgStrikes": 3.77,
+        "avgDamage": 65766,
+        "maxDamage": 845960,
+        "avgLossRemHpPct": 58.1
+      },
+      "器修": {
+        "wins": 165,
+        "battles": 540,
+        "winRatePct": 30.56,
+        "ci95Pct": [
+          26.82,
+          34.57
+        ],
+        "avgStrikes": 3.77,
+        "avgDamage": 68821,
+        "maxDamage": 807191,
+        "avgLossRemHpPct": 57.2
+      },
+      "魔修": {
+        "wins": 175,
+        "battles": 540,
+        "winRatePct": 32.41,
+        "ci95Pct": [
+          28.6,
+          36.47
+        ],
+        "avgStrikes": 3.76,
+        "avgDamage": 74099,
+        "maxDamage": 1337600,
+        "avgLossRemHpPct": 57.3
+      }
+    },
+    "card_03": {
+      "剑修": {
+        "wins": 351,
+        "battles": 540,
+        "winRatePct": 65,
+        "ci95Pct": [
+          60.88,
+          68.9
+        ],
+        "avgStrikes": 4.78,
+        "avgDamage": 209173,
+        "maxDamage": 3564821,
+        "avgLossRemHpPct": 42
+      },
+      "法修": {
+        "wins": 344,
+        "battles": 540,
+        "winRatePct": 63.7,
+        "ci95Pct": [
+          59.56,
+          67.65
+        ],
+        "avgStrikes": 4.8,
+        "avgDamage": 205826,
+        "maxDamage": 2700922,
+        "avgLossRemHpPct": 41.3
+      },
+      "体修": {
+        "wins": 350,
+        "battles": 540,
+        "winRatePct": 64.81,
+        "ci95Pct": [
+          60.7,
+          68.73
+        ],
+        "avgStrikes": 4.82,
+        "avgDamage": 208419,
+        "maxDamage": 3628408,
+        "avgLossRemHpPct": 42.6
+      },
+      "器修": {
+        "wins": 341,
+        "battles": 540,
+        "winRatePct": 63.15,
+        "ci95Pct": [
+          59,
+          67.11
+        ],
+        "avgStrikes": 4.8,
+        "avgDamage": 201197,
+        "maxDamage": 2936252,
+        "avgLossRemHpPct": 40.4
+      },
+      "魔修": {
+        "wins": 338,
+        "battles": 540,
+        "winRatePct": 62.59,
+        "ci95Pct": [
+          58.44,
+          66.57
+        ],
+        "avgStrikes": 4.79,
+        "avgDamage": 202092,
+        "maxDamage": 2700922,
+        "avgLossRemHpPct": 40.1
+      }
+    },
+    "card_04": {
+      "剑修": {
+        "wins": 222,
+        "battles": 540,
+        "winRatePct": 41.11,
+        "ci95Pct": [
+          37.04,
+          45.31
+        ],
+        "avgStrikes": 3.55,
+        "avgDamage": 81529,
+        "maxDamage": 922383,
+        "avgLossRemHpPct": 56.1
+      },
+      "法修": {
+        "wins": 213,
+        "battles": 540,
+        "winRatePct": 39.44,
+        "ci95Pct": [
+          35.41,
+          43.63
+        ],
+        "avgStrikes": 3.58,
+        "avgDamage": 87255,
+        "maxDamage": 805928,
+        "avgLossRemHpPct": 53.1
+      },
+      "体修": {
+        "wins": 216,
+        "battles": 540,
+        "winRatePct": 40,
+        "ci95Pct": [
+          35.95,
+          44.19
+        ],
+        "avgStrikes": 3.59,
+        "avgDamage": 85817,
+        "maxDamage": 1012846,
+        "avgLossRemHpPct": 54.3
+      },
+      "器修": {
+        "wins": 219,
+        "battles": 540,
+        "winRatePct": 40.56,
+        "ci95Pct": [
+          36.5,
+          44.75
+        ],
+        "avgStrikes": 3.57,
+        "avgDamage": 84100,
+        "maxDamage": 1011517,
+        "avgLossRemHpPct": 55.1
+      },
+      "魔修": {
+        "wins": 215,
+        "battles": 540,
+        "winRatePct": 39.81,
+        "ci95Pct": [
+          35.77,
+          44
+        ],
+        "avgStrikes": 3.57,
+        "avgDamage": 82141,
+        "maxDamage": 705947,
+        "avgLossRemHpPct": 54.7
+      }
+    },
+    "card_05": {
+      "剑修": {
+        "wins": 170,
+        "battles": 540,
+        "winRatePct": 31.48,
+        "ci95Pct": [
+          27.71,
+          35.52
+        ],
+        "avgStrikes": 2.83,
+        "avgDamage": 60271,
+        "maxDamage": 1291336,
+        "avgLossRemHpPct": 60.6
+      },
+      "法修": {
+        "wins": 159,
+        "battles": 540,
+        "winRatePct": 29.44,
+        "ci95Pct": [
+          25.76,
+          33.42
+        ],
+        "avgStrikes": 2.82,
+        "avgDamage": 57373,
+        "maxDamage": 818104,
+        "avgLossRemHpPct": 59.3
+      },
+      "体修": {
+        "wins": 160,
+        "battles": 540,
+        "winRatePct": 29.63,
+        "ci95Pct": [
+          25.93,
+          33.61
+        ],
+        "avgStrikes": 2.82,
+        "avgDamage": 60719,
+        "maxDamage": 674051,
+        "avgLossRemHpPct": 59.3
+      },
+      "器修": {
+        "wins": 163,
+        "battles": 540,
+        "winRatePct": 30.19,
+        "ci95Pct": [
+          26.46,
+          34.19
+        ],
+        "avgStrikes": 2.81,
+        "avgDamage": 58561,
+        "maxDamage": 968509,
+        "avgLossRemHpPct": 60.8
+      },
+      "魔修": {
+        "wins": 164,
+        "battles": 540,
+        "winRatePct": 30.37,
+        "ci95Pct": [
+          26.64,
+          34.38
+        ],
+        "avgStrikes": 2.82,
+        "avgDamage": 57490,
+        "maxDamage": 847507,
+        "avgLossRemHpPct": 60.4
+      }
+    }
+  },
+  "manualQualityMatrixStandard": {
+    "card_01": {
+      "平庸": {
+        "wins": 327,
+        "battles": 540,
+        "winRatePct": 60.56,
+        "ci95Pct": [
+          56.37,
+          64.59
+        ],
+        "avgStrikes": 3.36,
+        "avgDamage": 73160,
+        "maxDamage": 1012846,
+        "avgLossRemHpPct": 52.8
+      },
+      "普通": {
+        "wins": 233,
+        "battles": 540,
+        "winRatePct": 43.15,
+        "ci95Pct": [
+          39.03,
+          47.36
+        ],
+        "avgStrikes": 3.73,
+        "avgDamage": 89817,
+        "maxDamage": 1350461,
+        "avgLossRemHpPct": 47.1
+      },
+      "精英": {
+        "wins": 92,
+        "battles": 540,
+        "winRatePct": 17.04,
+        "ci95Pct": [
+          14.1,
+          20.44
+        ],
+        "avgStrikes": 3.94,
+        "avgDamage": 105246,
+        "maxDamage": 1482210,
+        "avgLossRemHpPct": 49.8
+      },
+      "天骄": {
+        "wins": 6,
+        "battles": 540,
+        "winRatePct": 1.11,
+        "ci95Pct": [
+          0.51,
+          2.4
+        ],
+        "avgStrikes": 3.99,
+        "avgDamage": 101843,
+        "maxDamage": 1574721,
+        "avgLossRemHpPct": 58.8
+      },
+      "绝世": {
+        "wins": 0,
+        "battles": 540,
+        "winRatePct": 0,
+        "ci95Pct": [
+          0,
+          0.71
+        ],
+        "avgStrikes": 4,
+        "avgDamage": 94741,
+        "maxDamage": 1412722,
+        "avgLossRemHpPct": 74.4
+      }
+    },
+    "card_02": {
+      "平庸": {
+        "wins": 350,
+        "battles": 540,
+        "winRatePct": 64.81,
+        "ci95Pct": [
+          60.7,
+          68.73
+        ],
+        "avgStrikes": 3.26,
+        "avgDamage": 68886,
+        "maxDamage": 770473,
+        "avgLossRemHpPct": 46.3
+      },
+      "普通": {
+        "wins": 298,
+        "battles": 540,
+        "winRatePct": 55.19,
+        "ci95Pct": [
+          50.97,
+          59.33
+        ],
+        "avgStrikes": 3.67,
+        "avgDamage": 81363,
+        "maxDamage": 1230872,
+        "avgLossRemHpPct": 45.8
+      },
+      "精英": {
+        "wins": 172,
+        "battles": 540,
+        "winRatePct": 31.85,
+        "ci95Pct": [
+          28.06,
+          35.9
+        ],
+        "avgStrikes": 3.91,
+        "avgDamage": 77617,
+        "maxDamage": 1202640,
+        "avgLossRemHpPct": 48.5
+      },
+      "天骄": {
+        "wins": 26,
+        "battles": 540,
+        "winRatePct": 4.81,
+        "ci95Pct": [
+          3.31,
+          6.96
+        ],
+        "avgStrikes": 4,
+        "avgDamage": 58497,
+        "maxDamage": 784899,
+        "avgLossRemHpPct": 58.7
+      },
+      "绝世": {
+        "wins": 1,
+        "battles": 540,
+        "winRatePct": 0.19,
+        "ci95Pct": [
+          0.03,
+          1.04
+        ],
+        "avgStrikes": 4,
+        "avgDamage": 64657,
+        "maxDamage": 1337600,
+        "avgLossRemHpPct": 72
+      }
+    },
+    "card_03": {
+      "平庸": {
+        "wins": 525,
+        "battles": 540,
+        "winRatePct": 97.22,
+        "ci95Pct": [
+          95.47,
+          98.31
+        ],
+        "avgStrikes": 3.19,
+        "avgDamage": 132526,
+        "maxDamage": 1012846,
+        "avgLossRemHpPct": 15.1
+      },
+      "普通": {
+        "wins": 494,
+        "battles": 540,
+        "winRatePct": 91.48,
+        "ci95Pct": [
+          88.82,
+          93.55
+        ],
+        "avgStrikes": 4.15,
+        "avgDamage": 169314,
+        "maxDamage": 1350461,
+        "avgLossRemHpPct": 25.4
+      },
+      "精英": {
+        "wins": 421,
+        "battles": 540,
+        "winRatePct": 77.96,
+        "ci95Pct": [
+          74.28,
+          81.25
+        ],
+        "avgStrikes": 4.9,
+        "avgDamage": 213325,
+        "maxDamage": 1890645,
+        "avgLossRemHpPct": 35.5
+      },
+      "天骄": {
+        "wins": 244,
+        "battles": 540,
+        "winRatePct": 45.19,
+        "ci95Pct": [
+          41.04,
+          49.4
+        ],
+        "avgStrikes": 5.75,
+        "avgDamage": 245983,
+        "maxDamage": 2700922,
+        "avgLossRemHpPct": 37
+      },
+      "绝世": {
+        "wins": 40,
+        "battles": 540,
+        "winRatePct": 7.41,
+        "ci95Pct": [
+          5.49,
+          9.93
+        ],
+        "avgStrikes": 5.99,
+        "avgDamage": 265559,
+        "maxDamage": 3628408,
+        "avgLossRemHpPct": 47.4
+      }
+    },
+    "card_04": {
+      "平庸": {
+        "wins": 390,
+        "battles": 540,
+        "winRatePct": 72.22,
+        "ci95Pct": [
+          68.3,
+          75.83
+        ],
+        "avgStrikes": 2.85,
+        "avgDamage": 85619,
+        "maxDamage": 1012846,
+        "avgLossRemHpPct": 41.9
+      },
+      "普通": {
+        "wins": 344,
+        "battles": 540,
+        "winRatePct": 63.7,
+        "ci95Pct": [
+          59.56,
+          67.65
+        ],
+        "avgStrikes": 3.31,
+        "avgDamage": 93692,
+        "maxDamage": 1011517,
+        "avgLossRemHpPct": 46.8
+      },
+      "精英": {
+        "wins": 256,
+        "battles": 540,
+        "winRatePct": 47.41,
+        "ci95Pct": [
+          43.23,
+          51.62
+        ],
+        "avgStrikes": 3.71,
+        "avgDamage": 86353,
+        "maxDamage": 882000,
+        "avgLossRemHpPct": 52.1
+      },
+      "天骄": {
+        "wins": 94,
+        "battles": 540,
+        "winRatePct": 17.41,
+        "ci95Pct": [
+          14.44,
+          20.83
+        ],
+        "avgStrikes": 3.98,
+        "avgDamage": 78316,
+        "maxDamage": 798655,
+        "avgLossRemHpPct": 52.8
+      },
+      "绝世": {
+        "wins": 1,
+        "battles": 540,
+        "winRatePct": 0.19,
+        "ci95Pct": [
+          0.03,
+          1.04
+        ],
+        "avgStrikes": 4,
+        "avgDamage": 76861,
+        "maxDamage": 653907,
+        "avgLossRemHpPct": 64
+      }
+    },
+    "card_05": {
+      "平庸": {
+        "wins": 310,
+        "battles": 540,
+        "winRatePct": 57.41,
+        "ci95Pct": [
+          53.2,
+          61.51
+        ],
+        "avgStrikes": 2.47,
+        "avgDamage": 59014,
+        "maxDamage": 691787,
+        "avgLossRemHpPct": 51.2
+      },
+      "普通": {
+        "wins": 273,
+        "battles": 540,
+        "winRatePct": 50.56,
+        "ci95Pct": [
+          46.35,
+          54.75
+        ],
+        "avgStrikes": 2.73,
+        "avgDamage": 65336,
+        "maxDamage": 1019598,
+        "avgLossRemHpPct": 55.7
+      },
+      "精英": {
+        "wins": 193,
+        "battles": 540,
+        "winRatePct": 35.74,
+        "ci95Pct": [
+          31.81,
+          39.87
+        ],
+        "avgStrikes": 2.91,
+        "avgDamage": 62222,
+        "maxDamage": 1291336,
+        "avgLossRemHpPct": 56.4
+      },
+      "天骄": {
+        "wins": 40,
+        "battles": 540,
+        "winRatePct": 7.41,
+        "ci95Pct": [
+          5.49,
+          9.93
+        ],
+        "avgStrikes": 3,
+        "avgDamage": 55213,
+        "maxDamage": 978869,
+        "avgLossRemHpPct": 57.4
+      },
+      "绝世": {
+        "wins": 0,
+        "battles": 540,
+        "winRatePct": 0,
+        "ci95Pct": [
+          0,
+          0.71
+        ],
+        "avgStrikes": 3,
+        "avgDamage": 52629,
+        "maxDamage": 606839,
+        "avgLossRemHpPct": 70.8
+      }
+    }
+  },
+  "topCards": [
+    {
+      "cardId": "card_19",
+      "name": "庚金剑气",
+      "plays": 14239,
+      "winRateWhenPlayedPct": 37.24
+    },
+    {
+      "cardId": "card_34",
+      "name": "赤炎火种",
+      "plays": 12322,
+      "winRateWhenPlayedPct": 42.27
+    },
+    {
+      "cardId": "card_37",
+      "name": "红莲业火",
+      "plays": 10491,
+      "winRateWhenPlayedPct": 41.89
+    },
+    {
+      "cardId": "card_20",
+      "name": "破法金针",
+      "plays": 9720,
+      "winRateWhenPlayedPct": 28.5
+    },
+    {
+      "cardId": "card_35",
+      "name": "星火燎原",
+      "plays": 8362,
+      "winRateWhenPlayedPct": 41.23
+    },
+    {
+      "cardId": "card_38",
+      "name": "焚天印",
+      "plays": 5405,
+      "winRateWhenPlayedPct": 52.19
+    },
+    {
+      "cardId": "card_29",
+      "name": "玄水灵泉",
+      "plays": 5022,
+      "winRateWhenPlayedPct": 33.15
+    },
+    {
+      "cardId": "card_39",
+      "name": "戊土灵石",
+      "plays": 4497,
+      "winRateWhenPlayedPct": 31.28
+    },
+    {
+      "cardId": "card_27",
+      "name": "百草聚灵",
+      "plays": 4384,
+      "winRateWhenPlayedPct": 36.93
+    },
+    {
+      "cardId": "card_25",
+      "name": "枯木逢春",
+      "plays": 4327,
+      "winRateWhenPlayedPct": 37.76
+    },
+    {
+      "cardId": "card_26",
+      "name": "青藤缠丝",
+      "plays": 4031,
+      "winRateWhenPlayedPct": 26.8
+    },
+    {
+      "cardId": "card_45",
+      "name": "御风无痕",
+      "plays": 3589,
+      "winRateWhenPlayedPct": 37.38
+    },
+    {
+      "cardId": "card_40",
+      "name": "镇岳真诀",
+      "plays": 3520,
+      "winRateWhenPlayedPct": 25.68
+    },
+    {
+      "cardId": "card_24",
+      "name": "青木灵种",
+      "plays": 2850,
+      "winRateWhenPlayedPct": 13.78
+    },
+    {
+      "cardId": "card_31",
+      "name": "沧海潮生",
+      "plays": 2337,
+      "winRateWhenPlayedPct": 28.63
+    },
+    {
+      "cardId": "card_23",
+      "name": "剑心通明",
+      "plays": 2124,
+      "winRateWhenPlayedPct": 22.58
+    },
+    {
+      "cardId": "card_36",
+      "name": "三昧真火",
+      "plays": 1958,
+      "winRateWhenPlayedPct": 34.13
+    },
+    {
+      "cardId": "card_33",
+      "name": "上善若水",
+      "plays": 1223,
+      "winRateWhenPlayedPct": 26.16
+    },
+    {
+      "cardId": "card_41",
+      "name": "地脉之力",
+      "plays": 1108,
+      "winRateWhenPlayedPct": 15.74
+    },
+    {
+      "cardId": "card_44",
+      "name": "九霄劫雷",
+      "plays": 1034,
+      "winRateWhenPlayedPct": 35.15
+    },
+    {
+      "cardId": "card_28",
+      "name": "长生真意",
+      "plays": 877,
+      "winRateWhenPlayedPct": 13.95
+    },
+    {
+      "cardId": "card_42",
+      "name": "不动如山",
+      "plays": 841,
+      "winRateWhenPlayedPct": 16.86
+    },
+    {
+      "cardId": "card_46",
+      "name": "太阴真意",
+      "plays": 835,
+      "winRateWhenPlayedPct": 44.87
+    },
+    {
+      "cardId": "card_43",
+      "name": "厚德载物",
+      "plays": 830,
+      "winRateWhenPlayedPct": 37.42
+    },
+    {
+      "cardId": "card_30",
+      "name": "水镜映月",
+      "plays": 737,
+      "winRateWhenPlayedPct": 12.55
+    },
+    {
+      "cardId": "card_47",
+      "name": "纯阳真意",
+      "plays": 649,
+      "winRateWhenPlayedPct": 42.33
+    },
+    {
+      "cardId": "card_32",
+      "name": "润物无声",
+      "plays": 517,
+      "winRateWhenPlayedPct": 10.91
+    },
+    {
+      "cardId": "card_22",
+      "name": "分光剑影",
+      "plays": 288,
+      "winRateWhenPlayedPct": 13.11
+    },
+    {
+      "cardId": "card_21",
+      "name": "藏锋诀",
+      "plays": 265,
+      "winRateWhenPlayedPct": 17.55
+    }
+  ],
+  "failureSamples": [
+    {
+      "seed": "v4-r0-1-5-card_01-魔修-普通-standard-3",
+      "realm": 1,
+      "layer": 5,
+      "manualId": "card_01",
+      "style": "魔修",
+      "quality": "普通",
+      "tier": "standard",
+      "remainingHpRatio": 0.007,
+      "totalDamage": 589
+    },
+    {
+      "seed": "v4-r0-1-9-card_01-剑修-普通-standard-1",
+      "realm": 1,
+      "layer": 9,
+      "manualId": "card_01",
+      "style": "剑修",
+      "quality": "普通",
+      "tier": "standard",
+      "remainingHpRatio": 0.113,
+      "totalDamage": 770
+    },
+    {
+      "seed": "v4-r0-1-9-card_01-剑修-普通-standard-2",
+      "realm": 1,
+      "layer": 9,
+      "manualId": "card_01",
+      "style": "剑修",
+      "quality": "普通",
+      "tier": "standard",
+      "remainingHpRatio": 0.073,
+      "totalDamage": 805
+    },
+    {
+      "seed": "v4-r0-1-9-card_01-法修-普通-standard-2",
+      "realm": 1,
+      "layer": 9,
+      "manualId": "card_01",
+      "style": "法修",
+      "quality": "普通",
+      "tier": "standard",
+      "remainingHpRatio": 0.152,
+      "totalDamage": 736
+    },
+    {
+      "seed": "v4-r0-1-9-card_01-法修-普通-standard-3",
+      "realm": 1,
+      "layer": 9,
+      "manualId": "card_01",
+      "style": "法修",
+      "quality": "普通",
+      "tier": "standard",
+      "remainingHpRatio": 0.039,
+      "totalDamage": 834
+    },
+    {
+      "seed": "v4-r0-1-9-card_01-体修-普通-standard-0",
+      "realm": 1,
+      "layer": 9,
+      "manualId": "card_01",
+      "style": "体修",
+      "quality": "普通",
+      "tier": "standard",
+      "remainingHpRatio": 0.053,
+      "totalDamage": 822
+    },
+    {
+      "seed": "v4-r0-1-9-card_01-器修-普通-standard-1",
+      "realm": 1,
+      "layer": 9,
+      "manualId": "card_01",
+      "style": "器修",
+      "quality": "普通",
+      "tier": "standard",
+      "remainingHpRatio": 0.016,
+      "totalDamage": 854
+    },
+    {
+      "seed": "v4-r0-1-9-card_01-魔修-普通-standard-0",
+      "realm": 1,
+      "layer": 9,
+      "manualId": "card_01",
+      "style": "魔修",
+      "quality": "普通",
+      "tier": "standard",
+      "remainingHpRatio": 0.097,
+      "totalDamage": 784
+    },
+    {
+      "seed": "v4-r0-1-9-card_01-魔修-普通-standard-1",
+      "realm": 1,
+      "layer": 9,
+      "manualId": "card_01",
+      "style": "魔修",
+      "quality": "普通",
+      "tier": "standard",
+      "remainingHpRatio": 0.067,
+      "totalDamage": 810
+    },
+    {
+      "seed": "v4-r0-1-9-card_01-魔修-普通-standard-2",
+      "realm": 1,
+      "layer": 9,
+      "manualId": "card_01",
+      "style": "魔修",
+      "quality": "普通",
+      "tier": "standard",
+      "remainingHpRatio": 0.009,
+      "totalDamage": 860
+    },
+    {
+      "seed": "v4-r0-1-9-card_02-法修-普通-standard-0",
+      "realm": 1,
+      "layer": 9,
+      "manualId": "card_02",
+      "style": "法修",
+      "quality": "普通",
+      "tier": "standard",
+      "remainingHpRatio": 0.243,
+      "totalDamage": 657
+    },
+    {
+      "seed": "v4-r0-1-9-card_02-法修-普通-standard-2",
+      "realm": 1,
+      "layer": 9,
+      "manualId": "card_02",
+      "style": "法修",
+      "quality": "普通",
+      "tier": "standard",
+      "remainingHpRatio": 0.135,
+      "totalDamage": 751
+    },
+    {
+      "seed": "v4-r0-1-9-card_02-体修-普通-standard-3",
+      "realm": 1,
+      "layer": 9,
+      "manualId": "card_02",
+      "style": "体修",
+      "quality": "普通",
+      "tier": "standard",
+      "remainingHpRatio": 0.175,
+      "totalDamage": 716
+    },
+    {
+      "seed": "v4-r0-1-9-card_02-器修-普通-standard-1",
+      "realm": 1,
+      "layer": 9,
+      "manualId": "card_02",
+      "style": "器修",
+      "quality": "普通",
+      "tier": "standard",
+      "remainingHpRatio": 0.037,
+      "totalDamage": 836
+    },
+    {
+      "seed": "v4-r0-1-9-card_02-器修-普通-standard-3",
+      "realm": 1,
+      "layer": 9,
+      "manualId": "card_02",
+      "style": "器修",
+      "quality": "普通",
+      "tier": "standard",
+      "remainingHpRatio": 0.086,
+      "totalDamage": 793
+    },
+    {
+      "seed": "v4-r0-1-9-card_02-魔修-普通-standard-3",
+      "realm": 1,
+      "layer": 9,
+      "manualId": "card_02",
+      "style": "魔修",
+      "quality": "普通",
+      "tier": "standard",
+      "remainingHpRatio": 0.115,
+      "totalDamage": 768
+    },
+    {
+      "seed": "v4-r0-1-9-card_05-法修-普通-standard-3",
+      "realm": 1,
+      "layer": 9,
+      "manualId": "card_05",
+      "style": "法修",
+      "quality": "普通",
+      "tier": "standard",
+      "remainingHpRatio": 0.05,
+      "totalDamage": 825
+    },
+    {
+      "seed": "v4-r0-3-5-card_01-剑修-普通-standard-0",
+      "realm": 3,
+      "layer": 5,
+      "manualId": "card_01",
+      "style": "剑修",
+      "quality": "普通",
+      "tier": "standard",
+      "remainingHpRatio": 0.018,
+      "totalDamage": 3624
+    },
+    {
+      "seed": "v4-r0-3-5-card_01-法修-普通-standard-1",
+      "realm": 3,
+      "layer": 5,
+      "manualId": "card_01",
+      "style": "法修",
+      "quality": "普通",
+      "tier": "standard",
+      "remainingHpRatio": 0.105,
+      "totalDamage": 3303
+    },
+    {
+      "seed": "v4-r0-3-5-card_01-器修-普通-standard-3",
+      "realm": 3,
+      "layer": 5,
+      "manualId": "card_01",
+      "style": "器修",
+      "quality": "普通",
+      "tier": "standard",
+      "remainingHpRatio": 0.198,
+      "totalDamage": 2959
+    },
+    {
+      "seed": "v4-r0-3-5-card_01-魔修-普通-standard-0",
+      "realm": 3,
+      "layer": 5,
+      "manualId": "card_01",
+      "style": "魔修",
+      "quality": "普通",
+      "tier": "standard",
+      "remainingHpRatio": 0.01,
+      "totalDamage": 3653
+    },
+    {
+      "seed": "v4-r0-3-5-card_05-体修-普通-standard-0",
+      "realm": 3,
+      "layer": 5,
+      "manualId": "card_05",
+      "style": "体修",
+      "quality": "普通",
+      "tier": "standard",
+      "remainingHpRatio": 0.01,
+      "totalDamage": 3652
+    },
+    {
+      "seed": "v4-r0-3-9-card_01-剑修-普通-standard-0",
+      "realm": 3,
+      "layer": 9,
+      "manualId": "card_01",
+      "style": "剑修",
+      "quality": "普通",
+      "tier": "standard",
+      "remainingHpRatio": 0.24,
+      "totalDamage": 4104
+    },
+    {
+      "seed": "v4-r0-3-9-card_01-剑修-普通-standard-1",
+      "realm": 3,
+      "layer": 9,
+      "manualId": "card_01",
+      "style": "剑修",
+      "quality": "普通",
+      "tier": "standard",
+      "remainingHpRatio": 0.263,
+      "totalDamage": 3981
+    },
+    {
+      "seed": "v4-r0-3-9-card_01-法修-普通-standard-0",
+      "realm": 3,
+      "layer": 9,
+      "manualId": "card_01",
+      "style": "法修",
+      "quality": "普通",
+      "tier": "standard",
+      "remainingHpRatio": 0.147,
+      "totalDamage": 4609
+    },
+    {
+      "seed": "v4-r0-2-5-card_01-体修-普通-standard-3",
+      "realm": 2,
+      "layer": 5,
+      "manualId": "card_01",
+      "style": "体修",
+      "quality": "普通",
+      "tier": "standard",
+      "remainingHpRatio": 0.119,
+      "totalDamage": 1276
+    },
+    {
+      "seed": "v4-r0-2-9-card_01-剑修-普通-standard-0",
+      "realm": 2,
+      "layer": 9,
+      "manualId": "card_01",
+      "style": "剑修",
+      "quality": "普通",
+      "tier": "standard",
+      "remainingHpRatio": 0.19,
+      "totalDamage": 1718
+    },
+    {
+      "seed": "v4-r0-2-9-card_01-剑修-普通-standard-1",
+      "realm": 2,
+      "layer": 9,
+      "manualId": "card_01",
+      "style": "剑修",
+      "quality": "普通",
+      "tier": "standard",
+      "remainingHpRatio": 0.26,
+      "totalDamage": 1571
+    },
+    {
+      "seed": "v4-r0-2-9-card_01-剑修-普通-standard-2",
+      "realm": 2,
+      "layer": 9,
+      "manualId": "card_01",
+      "style": "剑修",
+      "quality": "普通",
+      "tier": "standard",
+      "remainingHpRatio": 0.006,
+      "totalDamage": 2109
+    },
+    {
+      "seed": "v4-r0-2-9-card_01-剑修-普通-standard-3",
+      "realm": 2,
+      "layer": 9,
+      "manualId": "card_01",
+      "style": "剑修",
+      "quality": "普通",
+      "tier": "standard",
+      "remainingHpRatio": 0.159,
+      "totalDamage": 1785
+    }
+  ]
+}

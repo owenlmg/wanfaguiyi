@@ -6,7 +6,7 @@ import { OPPORTUNITY_BY_NAME } from '../../data/opportunities'
 import { canActivateDaoArt, getDaoArtCost, hasAwakening, hasEvo } from '../../engine/card-helpers'
 import { validateSelection } from '../../engine/combat'
 import type { TreasureActiveAction } from '../../engine/combat'
-import { formatCompactNumber, formatExactNumber, formatRealmLabel } from '../../engine/format'
+import { assetUrl, formatCompactNumber, formatExactNumber, formatRealmLabel } from '../../engine/format'
 import { getRequiredCultivation } from '../../engine/progression'
 import { EVOLUTION_TIER_KEYS } from '../../engine/types'
 import type { BattleState, EvolutionOption, PlayerSaveState } from '../../engine/types'
@@ -213,7 +213,7 @@ const manualDisplayName = computed(() => CARD_BY_ID[props.battle.manualId]?.name
       </div>
 
       <div class="enemy-inner">
-        <img :src="enemyTpl?.artPath ?? '/art/1.webp'" :alt="battle.enemy.name" class="enemy-avatar" />
+        <img :src="assetUrl(enemyTpl?.artPath ?? '/art/1.webp')" :alt="battle.enemy.name" class="enemy-avatar" />
         <div class="enemy-meta">
           <div class="enemy-name-line">
             <span class="enemy-name">{{ battle.enemy.name }}</span>

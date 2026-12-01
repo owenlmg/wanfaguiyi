@@ -1,0 +1,339 @@
+{
+  "generatedAt": "2026-12-01T15:12:56.237Z",
+  "strategies": {
+    "random": {
+      "wins": 138,
+      "battles": 225,
+      "winRatePct": 61.33,
+      "avgDmg": 37668
+    },
+    "greedy": {
+      "wins": 168,
+      "battles": 225,
+      "winRatePct": 74.67,
+      "avgDmg": 41136
+    },
+    "resonance": {
+      "wins": 177,
+      "battles": 225,
+      "winRatePct": 78.67,
+      "avgDmg": 41731
+    },
+    "growth": {
+      "wins": 171,
+      "battles": 225,
+      "winRatePct": 76,
+      "avgDmg": 42005
+    },
+    "resource": {
+      "wins": 162,
+      "battles": 225,
+      "winRatePct": 72,
+      "avgDmg": 40656
+    },
+    "search": {
+      "wins": 80,
+      "battles": 90,
+      "winRatePct": 88.89,
+      "avgDmg": 43319
+    }
+  },
+  "evolutions720": {
+    "tested": 720,
+    "positiveGainCount": 342,
+    "highImpactCount": 2,
+    "lowImpactCount": 560,
+    "highImpactNodes": [
+      {
+        "id": "card_02_5B",
+        "cardId": "card_02",
+        "name": "万法齐出：每轮出牌上限+2",
+        "deltaPct": 134.5
+      },
+      {
+        "id": "card_03_5B",
+        "cardId": "card_03",
+        "name": "九转不灭：最后一招未取胜时额外出招两次，每场一次",
+        "deltaPct": 126.5
+      }
+    ],
+    "sampleNeutralNodes": [
+      {
+        "id": "card_01_1A",
+        "cardId": "card_01",
+        "name": "单牌基础收益+30%",
+        "deltaPct": 4
+      },
+      {
+        "id": "card_01_1B",
+        "cardId": "card_01",
+        "name": "手牌数量+1",
+        "deltaPct": 4.4
+      },
+      {
+        "id": "card_01_1C",
+        "cardId": "card_01",
+        "name": "本命灵牌收益+25%",
+        "deltaPct": 4.5
+      },
+      {
+        "id": "card_01_2C",
+        "cardId": "card_01",
+        "name": "非保证轮本命灵牌出现概率+25个百分点（先抽本命",
+        "deltaPct": 3.3
+      },
+      {
+        "id": "card_01_3A",
+        "cardId": "card_01",
+        "name": "单牌出招穿透15个百分点减伤",
+        "deltaPct": 0
+      },
+      {
+        "id": "card_01_3C",
+        "cardId": "card_01",
+        "name": "本命灵牌获得双倍使用经验",
+        "deltaPct": 0
+      },
+      {
+        "id": "card_02_1A",
+        "cardId": "card_02",
+        "name": "手牌数量+1",
+        "deltaPct": 4
+      },
+      {
+        "id": "card_02_1C",
+        "cardId": "card_02",
+        "name": "五行相生收益+25%",
+        "deltaPct": 2.2
+      },
+      {
+        "id": "card_02_2C",
+        "cardId": "card_02",
+        "name": "同属性共鸣收益+30%",
+        "deltaPct": 1.6
+      },
+      {
+        "id": "card_02_3A",
+        "cardId": "card_02",
+        "name": "增加一个本命灵牌位置",
+        "deltaPct": 0
+      },
+      {
+        "id": "card_02_3C",
+        "cardId": "card_02",
+        "name": "稀有属性参与特殊共鸣",
+        "deltaPct": 0
+      },
+      {
+        "id": "card_02_4A",
+        "cardId": "card_02",
+        "name": "每轮额外抽取1张牌",
+        "deltaPct": 0
+      },
+      {
+        "id": "card_02_4C",
+        "cardId": "card_02",
+        "name": "五行相生收益+50%",
+        "deltaPct": 2.9
+      },
+      {
+        "id": "card_02_5C",
+        "cardId": "card_02",
+        "name": "五行归一：集齐五行时最终伤害×2",
+        "deltaPct": 0
+      },
+      {
+        "id": "card_03_1A",
+        "cardId": "card_03",
+        "name": "基础P+20%",
+        "deltaPct": 2.1
+      },
+      {
+        "id": "card_03_1C",
+        "cardId": "card_03",
+        "name": "普通数值削弱抵抗+20%",
+        "deltaPct": 0.8
+      },
+      {
+        "id": "card_03_2C",
+        "cardId": "card_03",
+        "name": "每场抵消一次普通负面状态",
+        "deltaPct": 0
+      },
+      {
+        "id": "card_03_3C",
+        "cardId": "card_03",
+        "name": "普通数值削弱抵抗+30%",
+        "deltaPct": 1.7
+      },
+      {
+        "id": "card_03_5C",
+        "cardId": "card_03",
+        "name": "万劫不侵：免疫普通数值削弱",
+        "deltaPct": 3
+      },
+      {
+        "id": "card_04_1B",
+        "cardId": "card_04",
+        "name": "法宝基础收益+25%",
+        "deltaPct": 0.6
+      }
+    ]
+  },
+  "campaign": {
+    "card_01": {
+      "name": "独剑问天诀",
+      "ascended": false,
+      "totalBattles": 3500,
+      "totalWins": 506,
+      "finalRealm": 9,
+      "finalLayer": 9,
+      "reincarnations": 6
+    },
+    "card_02": {
+      "name": "万法通玄经",
+      "ascended": false,
+      "totalBattles": 3500,
+      "totalWins": 490,
+      "finalRealm": 9,
+      "finalLayer": 8,
+      "reincarnations": 4
+    },
+    "card_03": {
+      "name": "九转玄功",
+      "ascended": false,
+      "totalBattles": 3500,
+      "totalWins": 265,
+      "finalRealm": 7,
+      "finalLayer": 9,
+      "reincarnations": 8
+    },
+    "card_04": {
+      "name": "天工御宝经",
+      "ascended": true,
+      "totalBattles": 3293,
+      "totalWins": 551,
+      "finalRealm": 9,
+      "finalLayer": 9,
+      "reincarnations": 8
+    },
+    "card_05": {
+      "name": "天魔逆命诀",
+      "ascended": true,
+      "totalBattles": 1342,
+      "totalWins": 646,
+      "finalRealm": 9,
+      "finalLayer": 9,
+      "reincarnations": 0
+    }
+  },
+  "endless": {
+    "card_01": {
+      "name": "独剑问天诀",
+      "maxFloorCleared": 9,
+      "avgDmgFloor1": 234000
+    },
+    "card_02": {
+      "name": "万法通玄经",
+      "maxFloorCleared": 5,
+      "avgDmgFloor1": 234000
+    },
+    "card_03": {
+      "name": "九转玄功",
+      "maxFloorCleared": 60,
+      "avgDmgFloor1": 234000
+    },
+    "card_04": {
+      "name": "天工御宝经",
+      "maxFloorCleared": 27,
+      "avgDmgFloor1": 234000
+    },
+    "card_05": {
+      "name": "天魔逆命诀",
+      "maxFloorCleared": 9,
+      "avgDmgFloor1": 234000
+    }
+  },
+  "stressCombos": [
+    {
+      "combo": "太阴+破军",
+      "battles": 30,
+      "overflowCount": 0,
+      "infiniteGuardCount": 0,
+      "maxTotalDamage": 1332653,
+      "pass": true
+    },
+    {
+      "combo": "水镜+乾坤镜+岁月",
+      "battles": 30,
+      "overflowCount": 0,
+      "infiniteGuardCount": 0,
+      "maxTotalDamage": 1406168,
+      "pass": true
+    },
+    {
+      "combo": "长生+光阴轮",
+      "battles": 30,
+      "overflowCount": 0,
+      "infiniteGuardCount": 0,
+      "maxTotalDamage": 1410611,
+      "pass": true
+    },
+    {
+      "combo": "岁月+光阴轮",
+      "battles": 30,
+      "overflowCount": 0,
+      "infiniteGuardCount": 0,
+      "maxTotalDamage": 1406168,
+      "pass": true
+    },
+    {
+      "combo": "御风+独剑",
+      "battles": 30,
+      "overflowCount": 0,
+      "infiniteGuardCount": 0,
+      "maxTotalDamage": 1349921,
+      "pass": true
+    },
+    {
+      "combo": "厚德+天工",
+      "battles": 30,
+      "overflowCount": 0,
+      "infiniteGuardCount": 0,
+      "maxTotalDamage": 784221,
+      "pass": true
+    },
+    {
+      "combo": "戊土+太阴",
+      "battles": 30,
+      "overflowCount": 0,
+      "infiniteGuardCount": 0,
+      "maxTotalDamage": 1299299,
+      "pass": true
+    },
+    {
+      "combo": "纯阳+不动",
+      "battles": 30,
+      "overflowCount": 0,
+      "infiniteGuardCount": 0,
+      "maxTotalDamage": 1103061,
+      "pass": true
+    },
+    {
+      "combo": "劫雷+惊鸿",
+      "battles": 30,
+      "overflowCount": 0,
+      "infiniteGuardCount": 0,
+      "maxTotalDamage": 1406168,
+      "pass": true
+    },
+    {
+      "combo": "镇岳+金针",
+      "battles": 30,
+      "overflowCount": 0,
+      "infiniteGuardCount": 0,
+      "maxTotalDamage": 210921,
+      "pass": true
+    }
+  ]
+}

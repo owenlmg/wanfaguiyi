@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { CARD_BY_ID, getCardDisplayName } from '../../data/cards'
+import { assetUrl } from '../../engine/format'
 import { EVOLUTION_TIER_KEYS, GRADE_NAMES } from '../../engine/types'
 import type { CardElement, OwnedCardState } from '../../engine/types'
 import SvgIcon from './SvgIcon.vue'
@@ -70,7 +71,7 @@ const elIconName = computed(() => `el-${el.value}` as `el-${CardElement}`)
   >
     <!-- Top 50% Card Art -->
     <div class="tile-art-wrap">
-      <img :src="def?.artPath" :alt="displayName" class="tile-art" loading="lazy" />
+      <img :src="assetUrl(def?.artPath)" :alt="displayName" class="tile-art" loading="lazy" />
       <div class="tile-art-fade" />
 
       <!-- Element badge top-left -->
@@ -311,14 +312,15 @@ const elIconName = computed(() => `el-${el.value}` as `el-${CardElement}`)
 
 .tile-runes {
   display: flex;
-  gap: 3px;
-  justify-content: center;
+  gap: 2px;
+  justify-content: flex-start;
+  padding-right: 24px;
   margin-top: 2px;
 }
 
 .rune-dot {
-  width: 14px;
-  height: 14px;
+  width: 12px;
+  height: 12px;
   border-radius: 3px;
   border: 1px solid rgba(121, 97, 58, 0.45);
   background: rgba(11, 16, 25, 0.65);

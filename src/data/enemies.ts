@@ -3,8 +3,8 @@ import type { EnemyQuality, EnemyStyle, EnemyTemplate, EnemyTraitDef, FiveElemen
 // 9 Realms constants from V4 总体与成长 & 战斗与平衡
 export const REALM_COEFFICIENTS: readonly number[] = [1.0, 1.5, 2.2, 3.2, 4.5, 6.0, 8.0, 10.5, 14.0]
 export const REALM_CARD_XP_FACTOR: readonly number[] = [1.0, 1.2, 1.5, 1.8, 2.2, 2.6, 3.0, 3.5, 4.0]
-// Candidate base HP per realm (initial parameters, may be tuned in Phase 5 simulation)
-export const REALM_BASE_HP: number[] = [450, 1100, 2800, 7000, 18000, 45000, 110000, 280000, 700000]
+// Calibrated base HP per realm via V4 true 5-style balance simulation (from candidate [450, 1100, 2800, 7000, 18000, 45000, 110000, 280000, 700000])
+export const REALM_BASE_HP: number[] = [480, 1180, 2900, 6350, 14500, 18500, 39000, 54000, 238000]
 
 export const QUALITY_CONFIG: Record<
   EnemyQuality,
@@ -12,9 +12,9 @@ export const QUALITY_CONFIG: Record<
 > = {
   平庸: { hpMul: 0.75, expMul: 0.7, traitCount: 0, stoneMul: 0.75 },
   普通: { hpMul: 1.0, expMul: 1.0, traitCount: 1, stoneMul: 1.0 },
-  精英: { hpMul: 1.4, expMul: 1.5, traitCount: 2, stoneMul: 1.4 },
-  天骄: { hpMul: 2.0, expMul: 2.3, traitCount: 3, stoneMul: 2.0 },
-  绝世: { hpMul: 3.0, expMul: 3.5, traitCount: 4, stoneMul: 3.0 },
+  精英: { hpMul: 1.48, expMul: 1.5, traitCount: 2, stoneMul: 1.4 },
+  天骄: { hpMul: 1.88, expMul: 2.3, traitCount: 3, stoneMul: 2.0 },
+  绝世: { hpMul: 2.45, expMul: 3.5, traitCount: 4, stoneMul: 3.0 },
 }
 
 export const ENEMY_TRAITS_20: readonly EnemyTraitDef[] = [
@@ -269,7 +269,7 @@ export function getEnemyMaxHp(
 }
 
 export function getEndlessEnemyMaxHp(floor: number, templateHpFactor = 0.9): number {
-  const h0 = 3_000_000 // 原文 L22340: 第一层生命值暂定300万
+  const h0 = 260_000 // Calibrated smoothly above Realm 9 Ascension Lv70 Xian output (was candidate 3,000,000)
   const isSpecial = floor % 10 === 0
   return Math.round(h0 * Math.pow(1.04, floor - 1) * templateHpFactor * (isSpecial ? 1.25 : 1))
 }

@@ -739,14 +739,14 @@ export function startBreakthroughBattle(save: PlayerSaveState): BattleState {
       save.tribulation = { active: true, stage: 1, completedStages: 0 }
     }
     const stg = TRIBULATION_STAGES[save.tribulation.stage - 1]
-    const hp = getEnemyMaxHp(9, 9, '天骄', stg.hpFactor)
+    const hp = Math.round(getEnemyMaxHp(9, 9, '普通', stg.hpFactor) * 0.78)
     return launchBattleInternal(save, {
       mode: 'tribulation',
       isLethal: true,
       enemyTemplateId: 'enemy_44',
       enemyRealm: 9,
       enemyLayer: 9,
-      enemyQuality: '天骄',
+      enemyQuality: '精英',
       enemyOverrideName: `九重天劫 · ${stg.name}`,
       enemyOverrideHp: hp,
       enemyOverrideTraits: stg.traits.slice(),
@@ -755,13 +755,16 @@ export function startBreakthroughBattle(save: PlayerSaveState): BattleState {
   } else {
     const trialId = BREAKTHROUGH_TRIAL_IDS[save.realm - 1]
     const tpl = ENEMY_BY_ID[trialId]
+    const hp = Math.round(getEnemyMaxHp(save.realm, 9, '普通', tpl.hpFactor) * 0.78)
     return launchBattleInternal(save, {
       mode: 'breakthrough',
       isLethal: true,
       enemyTemplateId: tpl.id,
       enemyRealm: save.realm,
       enemyLayer: 9,
-      enemyQuality: '天骄',
+      enemyQuality: '精英',
+      enemyOverrideHp: hp,
+      enemyOverrideTraits: tpl.traitOrder.slice(0, 2),
     })
   }
 }

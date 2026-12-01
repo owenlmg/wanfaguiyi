@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 import { CARD_BY_ID, getCardDisplayName } from '../../data/cards'
 import { getPlayerBaseP } from '../../data/enemies'
 import { getMaxNatalAuxSlots, getUnlockedTreasureSlots } from '../../engine/card-helpers'
-import { formatCompactNumber, formatRealmLabel } from '../../engine/format'
+import { assetUrl, formatCompactNumber, formatRealmLabel } from '../../engine/format'
 import {
   canStartRealmBreakthrough,
   getActivePreset,
@@ -141,7 +141,7 @@ function saveRename() {
 
         <!-- Centerpiece artwork -->
         <div class="altar-center">
-          <img src="/assets/cultivator-meditate.jpg" alt="打坐修行" class="meditate-img" />
+          <img :src="assetUrl('/assets/cultivator-meditate.jpg')" alt="打坐修行" class="meditate-img" />
         </div>
 
         <button type="button" class="slot-node" @click="modalKind = 'treasure'">

@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import { CARD_BY_ID, getCardDisplayName } from '../../data/cards'
 import { EVOLUTIONS_BY_CARD } from '../../data/evolutions'
-import { formatCompactNumber } from '../../engine/format'
+import { assetUrl, formatCompactNumber } from '../../engine/format'
 import {
   FULL_RESPEC_DAO_YUAN_COST,
   RESPEC_DAO_YUAN_COST,
@@ -92,7 +92,7 @@ function showMsg(msg: string) {
     <div class="v4-page-scroll no-nav detail-body">
       <!-- Hero Large Card Art + Core Header -->
       <div class="v4-panel hero-card" :class="`grade-border-${grade}`">
-        <img :src="def?.artPath" :alt="displayName" class="hero-art" />
+        <img :src="assetUrl(def?.artPath)" :alt="displayName" class="hero-art" />
         <div class="hero-info">
           <div class="hi-top">
             <span class="v4-pill" :style="{ color: `var(--grade-${grade})`, borderColor: `var(--grade-${grade})` }">
