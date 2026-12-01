@@ -1,13 +1,11 @@
 import { createApp } from 'vue'
 import App from './App.vue'
-import './styles/tokens.css'
-import './styles/base.css'
-import './styles/cards.css'
-import './styles/battle.css'
-import './styles/campaign.css'
-import './styles/rituals.css'
+import './styles/v4-theme.css'
 import { audioManager } from './sound'
 
-window.addEventListener('pointerdown', audioManager.unlock, { passive: true })
-window.addEventListener('keydown', audioManager.unlock)
+if (typeof window !== 'undefined') {
+  window.addEventListener('pointerdown', audioManager.unlock, { passive: true })
+  window.addEventListener('keydown', audioManager.unlock, { passive: true })
+}
+
 createApp(App).mount('#app')

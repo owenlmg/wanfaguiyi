@@ -1,0 +1,521 @@
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import { CARD_BY_ID, getCardDisplayName } from '../../data/cards'
+import { EVOLUTIONS_BY_CARD } from '../../data/evolutions'
+import { formatCompactNumber } from '../../engine/format'
+import {
+  FULL_RESPEC_DAO_YUAN_COST,
+  RESPEC_DAO_YUAN_COST,
+  canBreakthroughCard,
+  getCardExpForNextLevel,
+  getCardLevelCapForGrade,
+  getCatchUpMultiplier,
+} from '../../engine/progression'
+import { EVOLUTION_TIER_GRADES, EVOLUTION_TIER_KEYS, GRADE_NAMES, REALM_NAMES } from '../../engine/types'
+import type { EvolutionOption, EvolutionTierKey, PlayerSaveState } from '../../engine/types'
+import SvgIcon from './SvgIcon.vue'
+
+const props = defineProps<{
+  save: PlayerSaveState
+  cardId: string
+  readOnly: boolean // true during active battle
+  freeRespecScope?: 'xuan' | 'any_tier' | 'full_card' | null
+}>()
+
+const emit = defineEmits<{
+  (e: 'back'): void
+  (e: 'cultivate', cardId: string, kind: 'exp' | 'mastery', times: number): void
+  (e: 'breakthrough', cardId: string, option?: EvolutionOption): void
+  (e: 'respec-single', cardId: string, tierKey: EvolutionTierKey, opt: EvolutionOption, free: boolean): void
+  (e: 'respec-full', cardId: string, map: Partial<Record<EvolutionTierKey, EvolutionOption>>, free: boolean): void
+}>()
+
+const tab = ref<'attr' | 'cultivate' | 'evo' | 'record'>(props.freeRespecScope ? 'evo' : 'attr')
+const chosenBtOpt = ref<EvolutionOption>('A')
+const respecTier = ref<EvolutionTierKey>('xuan')
+const respecOpt = ref<EvolutionOption>('A')
+const fullMap = ref<Partial<Record<EvolutionTierKey, EvolutionOption>>>({
+  xuan: 'A', di: 'A', tian: 'A', sheng: 'A', xian: 'A',
+})
+const feedback = ref('')
+
+const def = computed(() => CARD_BY_ID[props.cardId])
+const owned = computed(() => props.save.ownedCards[props.cardId] ?? null)
+const grade = computed(() => owned.value?.grade ?? 0)
+const displayName = computed(() => getCardDisplayName(props.cardId, grade.value, owned.value?.customName))
+const evos = computed(() => EVOLUTIONS_BY_CARD[props.cardId] ?? [])
+const btCheck = computed(() => canBreakthroughCard(props.save, props.cardId))
+const nextLvReq = computed(() => (owned.value ? getCardExpForNextLevel(owned.value.level) : 20))
+const lvCap = computed(() => getCardLevelCapForGrade(grade.value))
+const catchUp = computed(() => getCatchUpMultiplier(props.save, props.cardId))
+
+const stonesToCapCount = computed(() => {
+  if (!owned.value) return 0
+  let lv = owned.value.level
+  let exp = owned.value.exp
+  let need = 0
+  while (lv < lvCap.value) {
+    const req = getCardExpForNextLevel(lv)
+    if (exp >= req) {
+      exp -= req
+      lv++
+    } else {
+      need += req - exp
+      exp = 0
+      lv++
+    }
+  }
+  const times = Math.ceil(need / 100)
+  return Math.min(times, Math.floor(props.save.spiritStones / 100))
+})
+
+function evoFor(tierIdx: number, opt: EvolutionOption) {
+  return evos.value.find(e => e.id === `${props.cardId}_${tierIdx + 1}${opt}`)
+}
+
+function showMsg(msg: string) {
+  feedback.value = msg
+  setTimeout(() => { feedback.value = '' }, 2200)
+}
+</script>
+
+<template>
+  <div class="detail-page">
+    <header class="v4-topbar">
+      <button type="button" class="v4-back-btn" @click="emit('back')">
+        <SvgIcon name="back" :size="16" />返回
+      </button>
+      <h2 class="v4-title" style="font-size: 18px">{{ displayName }}</h2>
+      <span />
+    </header>
+
+    <div class="v4-page-scroll no-nav detail-body">
+      <!-- Hero Large Card Art + Core Header -->
+      <div class="v4-panel hero-card" :class="`grade-border-${grade}`">
+        <img :src="def?.artPath" :alt="displayName" class="hero-art" />
+        <div class="hero-info">
+          <div class="hi-top">
+            <span class="v4-pill" :style="{ color: `var(--grade-${grade})`, borderColor: `var(--grade-${grade})` }">
+              {{ GRADE_NAMES[grade] }}
+            </span>
+            <span v-if="owned" class="v4-pill v4-pill-gold v4-num">Lv.{{ owned.level }} / {{ lvCap }}</span>
+            <span v-else class="v4-pill">未获得</span>
+            <span v-if="def?.element !== '无'" class="v4-pill">{{ def?.element }}属性</span>
+          </div>
+          <div class="hi-role">{{ def?.roleTag }}</div>
+          <p class="hi-flavor">「{{ def?.flavor }}」</p>
+          <div v-if="!owned" class="unlock-note">获取方式：{{ def?.unlockNote }}</div>
+        </div>
+      </div>
+
+      <!-- 4 Sub-tabs (NO dismantle!) -->
+      <div class="sub-tabs">
+        <button type="button" class="sub-tab" :class="{ active: tab === 'attr' }" @click="tab = 'attr'">属性</button>
+        <button type="button" class="sub-tab" :class="{ active: tab === 'cultivate' }" :disabled="readOnly || !owned" @click="tab = 'cultivate'">培养</button>
+        <button type="button" class="sub-tab" :class="{ active: tab === 'evo' }" @click="tab = 'evo'">进化与重修</button>
+        <button type="button" class="sub-tab" :class="{ active: tab === 'record' }" :disabled="!owned" @click="tab = 'record'">道录</button>
+      </div>
+
+      <div v-if="feedback" class="v4-pill v4-pill-gold" style="align-self: center">{{ feedback }}</div>
+
+      <!-- TAB 1: Attributes -->
+      <div v-if="tab === 'attr'" class="v4-panel info-stack">
+        <div class="info-block">
+          <span class="ib-title">基础能力</span>
+          <p class="ib-text">{{ def?.baseSummary }}</p>
+        </div>
+        <div class="info-block">
+          <span class="ib-title">灵品觉醒 · {{ def?.awakeningName }} {{ grade >= 1 ? '（已觉醒）' : '（灵品解锁）' }}</span>
+          <p class="ib-text">{{ def?.awakeningSummary }}</p>
+        </div>
+        <div v-if="def?.manualConfig" class="info-block">
+          <span class="ib-title">本命神通 · {{ def.manualConfig.daoArtName }}（金丹解锁）</span>
+          <p class="ib-text">{{ def.manualConfig.daoArtDesc }}</p>
+        </div>
+        <div class="info-block">
+          <span class="ib-title">专属参悟条件</span>
+          <p class="ib-text">{{ def?.masteryCondition }}</p>
+        </div>
+        <div v-if="owned" class="v4-num stat-line">
+          <span>当前经验：{{ owned.exp }} / {{ nextLvReq }}</span>
+          <span>累计参悟：{{ owned.mastery }}</span>
+          <span v-if="catchUp > 1" style="color: var(--success)">大道反哺 ×{{ catchUp }}</span>
+        </div>
+      </div>
+
+      <!-- TAB 2: Spirit Stone Cultivation -->
+      <div v-else-if="tab === 'cultivate' && owned" class="v4-panel info-stack">
+        <div class="stat-line v4-num">
+          <span>拥有灵石：{{ formatCompactNumber(save.spiritStones) }}</span>
+          <span>当前等级：Lv.{{ owned.level }} / {{ lvCap }}</span>
+          <span>累计参悟：{{ owned.mastery }}</span>
+        </div>
+
+        <div class="cult-btns">
+          <button
+            type="button"
+            class="v4-btn v4-btn-primary"
+            :disabled="save.spiritStones < 100"
+            @click="emit('cultivate', cardId, 'exp', 1); showMsg('注入100经验')"
+          >
+            静心参悟（100灵石 → +100经验）
+          </button>
+          <button
+            type="button"
+            class="v4-btn"
+            :disabled="stonesToCapCount <= 0"
+            @click="emit('cultivate', cardId, 'exp', stonesToCapCount); showMsg(`批量培养至当前上限（消耗${stonesToCapCount * 100}灵石）`)"
+          >
+            一键培养至当前上限（需 {{ stonesToCapCount * 100 }} 灵石）
+          </button>
+          <button
+            type="button"
+            class="v4-btn"
+            :disabled="save.spiritStones < 300"
+            @click="emit('cultivate', cardId, 'mastery', 1); showMsg('参悟进度+10')"
+          >
+            悟道修行（300灵石 → +10参悟）
+          </button>
+        </div>
+
+        <!-- Breakthrough trigger -->
+        <div class="bt-section">
+          <div class="ib-title">品阶突破</div>
+          <div v-if="grade >= 6" style="font-size: 13px; color: var(--gold-bright)">已臻仙品最高品阶！</div>
+          <template v-else>
+            <div v-if="btCheck.nextReq" class="bt-reqs v4-num">
+              <span>目标：{{ btCheck.nextReq.gradeName }}</span>
+              <span>等级 Lv.{{ btCheck.nextReq.reqLevel }}</span>
+              <span>境界 {{ REALM_NAMES[btCheck.nextReq.reqRealm - 1] }}</span>
+              <span>参悟 {{ owned.mastery }} / {{ btCheck.nextReq.reqMastery }}</span>
+            </div>
+            <div v-if="btCheck.can && btCheck.nextReq && btCheck.nextReq.targetGrade >= 2" class="bt-pick-row">
+              <div style="font-size: 12px; color: var(--gold); margin-bottom: 6px">
+                选择突破领悟方向（各品阶独立三选一，不限制后续品阶选择）：
+              </div>
+              <button
+                v-for="opt in (['A', 'B', 'C'] as const)"
+                :key="opt"
+                type="button"
+                class="evo-opt-btn"
+                :class="{ active: chosenBtOpt === opt }"
+                @click="chosenBtOpt = opt"
+              >
+                <strong>{{ opt }}</strong>
+                <span>{{ evoFor(btCheck.nextReq.targetGrade - 2, opt)?.effective_rule }}</span>
+              </button>
+            </div>
+            <button
+              type="button"
+              class="v4-btn v4-btn-primary"
+              style="width: 100%; margin-top: 8px"
+              :disabled="!btCheck.can"
+              @click="emit('breakthrough', cardId, btCheck.nextReq && btCheck.nextReq.targetGrade >= 2 ? chosenBtOpt : undefined)"
+            >
+              {{ btCheck.can ? `突破至${btCheck.nextReq?.gradeName}` : btCheck.reason }}
+            </button>
+          </template>
+        </div>
+      </div>
+
+      <!-- TAB 3: 5-Tier Independent Evolutions & Dao Yuan Respec -->
+      <div v-else-if="tab === 'evo'" class="info-stack">
+        <div class="v4-panel" style="font-size: 12px; color: var(--gold)">
+          五阶独立三选一（243种自由组合）：任意品阶选择均不限制下一品阶方向。
+        </div>
+
+        <div v-for="(tk, idx) in EVOLUTION_TIER_KEYS" :key="tk" class="v4-panel tier-card">
+          <div class="tc-head">
+            <strong :style="{ color: `var(--grade-${idx + 2})` }">{{ EVOLUTION_TIER_GRADES[idx] }}进化</strong>
+            <span class="v4-pill" :class="{ 'v4-pill-gold': owned && owned.grade >= idx + 2 }">
+              {{ owned && owned.grade >= idx + 2 ? `已选 ${owned.evolutions[tk] ?? '未选'}` : '未解锁' }}
+            </span>
+          </div>
+          <div class="tc-opts">
+            <div
+              v-for="opt in (['A', 'B', 'C'] as const)"
+              :key="opt"
+              class="tc-opt"
+              :class="{ chosen: owned?.evolutions[tk] === opt }"
+            >
+              <span class="opt-letter">{{ opt }}</span>
+              <span class="opt-rule">{{ evoFor(idx, opt)?.effective_rule }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dao Yuan Respec Controls (Non-battle & grade >= 2) -->
+        <div v-if="!readOnly && owned && owned.grade >= 2" class="v4-panel info-stack">
+          <div class="ib-title">
+            {{ freeRespecScope ? '免费重修机缘生效中' : `大道重修（当前道源：${save.daoYuan}）` }}
+          </div>
+          <div class="respec-row">
+            <select v-model="respecTier" class="v4-select">
+              <option
+                v-for="(tk, idx) in EVOLUTION_TIER_KEYS"
+                :key="tk"
+                :value="tk"
+                :disabled="owned.grade < idx + 2 || (freeRespecScope === 'xuan' && tk !== 'xuan')"
+              >
+                {{ EVOLUTION_TIER_GRADES[idx] }}（{{ freeRespecScope ? '免费' : `${RESPEC_DAO_YUAN_COST[tk]}道源` }}）
+              </option>
+            </select>
+            <select v-model="respecOpt" class="v4-select">
+              <option value="A">改选 A</option>
+              <option value="B">改选 B</option>
+              <option value="C">改选 C</option>
+            </select>
+            <button
+              type="button"
+              class="v4-btn v4-btn-primary v4-btn-sm"
+              @click="emit('respec-single', cardId, respecTier, respecOpt, Boolean(freeRespecScope))"
+            >
+              重修单阶
+            </button>
+          </div>
+          <button
+            v-if="freeRespecScope === 'full_card' || save.daoYuan >= FULL_RESPEC_DAO_YUAN_COST"
+            type="button"
+            class="v4-btn v4-btn-sm"
+            @click="emit('respec-full', cardId, fullMap, freeRespecScope === 'full_card')"
+          >
+            整卡重修全部已解锁阶（{{ freeRespecScope === 'full_card' ? '免费' : `${FULL_RESPEC_DAO_YUAN_COST}道源` }}）
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB 4: Card Dao Record -->
+      <div v-else-if="tab === 'record' && owned" class="v4-panel info-stack v4-num">
+        <div class="rec-row"><span>累计出战次数</span><strong>{{ owned.timesPlayed }}</strong></div>
+        <div class="rec-row"><span>参与胜利场次</span><strong>{{ owned.timesWon }}</strong></div>
+        <div class="rec-row"><span>最高同场单招伤害</span><strong>{{ formatCompactNumber(owned.bestContribution) }}</strong></div>
+        <div class="rec-row"><span>累计参悟进度</span><strong>{{ owned.mastery }}</strong></div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.detail-page {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+.detail-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hero-card {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.hero-art {
+  width: 88px;
+  height: 112px;
+  border-radius: 6px;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.hero-info {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.hi-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.hi-role {
+  font-size: 13px;
+  color: var(--gold);
+  font-weight: 600;
+}
+
+.hi-flavor {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-sub);
+  font-style: italic;
+}
+
+.unlock-note {
+  font-size: 12px;
+  color: var(--gold-bright);
+}
+
+.sub-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.sub-tab {
+  min-height: 44px;
+  border-radius: 6px;
+  border: 1px solid var(--border-soft);
+  background: var(--panel);
+  color: var(--text-sub);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sub-tab.active {
+  border-color: var(--gold-bright);
+  color: var(--gold-bright);
+  background: rgba(121, 97, 58, 0.32);
+}
+
+.sub-tab:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.info-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ib-title {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--gold);
+  margin-bottom: 4px;
+}
+
+.ib-text {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.stat-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--text-sub);
+  padding-top: 8px;
+  border-top: 1px solid var(--border-soft);
+}
+
+.cult-btns {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bt-section {
+  padding-top: 10px;
+  border-top: 1px solid var(--border-soft);
+}
+
+.bt-reqs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-sub);
+  margin-bottom: 8px;
+}
+
+.bt-pick-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.evo-opt-btn {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border-soft);
+  background: rgba(11, 16, 25, 0.78);
+  color: var(--text);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.evo-opt-btn.active {
+  border-color: var(--gold-bright);
+  background: rgba(121, 97, 58, 0.35);
+}
+
+.tc-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.tc-opts {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.tc-opt {
+  display: flex;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: rgba(11, 16, 25, 0.65);
+  border: 1px solid transparent;
+  font-size: 13px;
+}
+
+.tc-opt.chosen {
+  border-color: var(--gold);
+  background: rgba(121, 97, 58, 0.25);
+}
+
+.opt-letter {
+  font-weight: 800;
+  color: var(--gold-bright);
+  width: 16px;
+  flex-shrink: 0;
+}
+
+.respec-row {
+  display: grid;
+  grid-template-columns: 1.2fr 0.9fr auto;
+  gap: 6px;
+}
+
+.v4-select {
+  min-height: 44px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border-soft);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 13px;
+}
+
+.rec-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border-soft);
+}
+</style>

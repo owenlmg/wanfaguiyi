@@ -1,0 +1,150 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import { CARD_BY_ID } from '../../data/cards'
+import { EVENT_BRANCH_BY_NAME } from '../../data/opportunities'
+import type { PlayerSaveState } from '../../engine/types'
+import SvgIcon from './SvgIcon.vue'
+
+const props = defineProps<{
+  save: PlayerSaveState
+}>()
+
+const emit = defineEmits<{
+  (e: 'event-choice', choiceIndex: 0 | 1, confirmedRisk: boolean): void
+  (e: 'picker-select', option: string | null): void
+  (e: 'open-free-respec', cardId: string): void
+}>()
+
+const evDef = computed(() =>
+  props.save.pendingEvent ? EVENT_BRANCH_BY_NAME[props.save.pendingEvent.name] : null,
+)
+</script>
+
+<template>
+  <!-- 1. Pending 12-Event Branch Modal -->
+  <div v-if="save.pendingEvent && evDef" class="v4-modal-backdrop">
+    <div class="v4-modal">
+      <div class="v4-modal-head">
+        <span class="v4-pill v4-pill-gold">修行奇遇</span>
+        <h2 class="v4-title" style="font-size: 18px">{{ evDef.name }}</h2>
+      </div>
+      <div class="v4-modal-body" style="display: flex; flex-direction: column; gap: 12px">
+        <p style="margin: 0; color: var(--text)">{{ evDef.intro }}</p>
+
+        <div v-if="save.pendingEvent.stage > 0 && !save.pendingEvent.awaitingRiskConfirm" class="v4-panel">
+          <div style="color: var(--gold-bright); font-weight: 700; margin-bottom: 6px">
+            第 {{ save.pendingEvent.stage }} 阵准备就绪（关间可先调整配置）
+          </div>
+          <button
+            type="button"
+            class="v4-btn v4-btn-primary"
+            style="width: 100%"
+            @click="emit('event-choice', (save.pendingEvent.chosenIndex ?? 0) as 0 | 1, true)"
+          >
+            继续迎战
+          </button>
+        </div>
+
+        <div v-else-if="save.pendingEvent.awaitingRiskConfirm" class="v4-panel" style="border-color: var(--danger)">
+          <div style="display: flex; align-items: center; gap: 6px; color: var(--danger); font-weight: 700; margin-bottom: 6px">
+            <SvgIcon name="danger" :size="18" />
+            <span>生死风险二次确认</span>
+          </div>
+          <p style="margin: 0 0 10px; font-size: 13px; color: var(--text)">
+            此奇遇分支为致死战斗，战败将进入三世轮回。确认接受挑战吗？
+          </p>
+          <div style="display: flex; gap: 8px">
+            <button type="button" class="v4-btn" style="flex: 1" @click="emit('event-choice', 1, false)">放弃离开</button>
+            <button
+              type="button"
+              class="v4-btn v4-btn-danger"
+              style="flex: 1"
+              @click="emit('event-choice', (save.pendingEvent.chosenIndex ?? 0) as 0 | 1, true)"
+            >
+              确认生死一战
+            </button>
+          </div>
+        </div>
+
+        <div v-else style="display: flex; flex-direction: column; gap: 8px">
+          <button
+            v-for="(ch, idx) in evDef.choices"
+            :key="ch.label"
+            type="button"
+            class="v4-panel"
+            style="text-align: left; cursor: pointer; width: 100%"
+            :style="ch.isLethal ? { borderColor: 'var(--danger)' } : {}"
+            @click="emit('event-choice', idx as 0 | 1, false)"
+          >
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px">
+              <strong style="color: var(--gold-bright)">{{ ch.label }}</strong>
+              <span v-if="ch.isLethal" class="v4-pill v4-pill-danger">有死亡风险</span>
+            </div>
+            <div style="font-size: 13px; color: var(--text-sub)">{{ ch.resultText }}</div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Pending Picker Modal (Slot Replace / First Treasure / Pick New Aux / Free Respec) -->
+  <div v-else-if="save.pendingPicker" class="v4-modal-backdrop">
+    <div class="v4-modal">
+      <div class="v4-modal-head">
+        <h2 class="v4-title" style="font-size: 17px">{{ save.pendingPicker.title }}</h2>
+      </div>
+      <div class="v4-modal-body" style="display: flex; flex-direction: column; gap: 8px">
+        <template v-if="save.pendingPicker.kind === 'replace_slot'">
+          <p style="margin: 0; font-size: 13px; color: var(--text-sub)">
+            新机缘：{{ save.pendingPicker.incomingOpp?.name }}（{{ save.pendingPicker.incomingOpp?.quality }}）
+          </p>
+          <button
+            v-for="opt in save.pendingPicker.options"
+            :key="opt"
+            type="button"
+            class="v4-btn v4-btn-primary"
+            style="width: 100%"
+            @click="emit('picker-select', opt)"
+          >
+            替换「{{ opt }}」
+          </button>
+          <button type="button" class="v4-btn" style="width: 100%" @click="emit('picker-select', null)">
+            保留原槽位（放弃新机缘）
+          </button>
+        </template>
+
+        <template v-else-if="save.pendingPicker.kind === 'pick_free_respec'">
+          <button
+            v-for="cid in save.pendingPicker.options"
+            :key="cid"
+            type="button"
+            class="v4-btn"
+            style="width: 100%; justify-content: space-between"
+            @click="emit('open-free-respec', cid)"
+          >
+            <span>{{ CARD_BY_ID[cid]?.name }}</span>
+            <span style="color: var(--gold)">前往免费重修</span>
+          </button>
+          <button type="button" class="v4-btn" style="width: 100%" @click="emit('picker-select', null)">暂不重修</button>
+        </template>
+
+        <template v-else>
+          <button
+            v-for="cid in save.pendingPicker.options"
+            :key="cid"
+            type="button"
+            class="v4-panel"
+            style="width: 100%; text-align: left; cursor: pointer"
+            @click="emit('picker-select', cid)"
+          >
+            <div style="display: flex; justify-content: space-between; margin-bottom: 4px">
+              <strong style="color: var(--gold-bright)">{{ CARD_BY_ID[cid]?.name }}</strong>
+              <span class="v4-pill">{{ CARD_BY_ID[cid]?.roleTag }}</span>
+            </div>
+            <div style="font-size: 12px; color: var(--text-sub)">{{ CARD_BY_ID[cid]?.baseSummary }}</div>
+          </button>
+        </template>
+      </div>
+    </div>
+  </div>
+</template>
