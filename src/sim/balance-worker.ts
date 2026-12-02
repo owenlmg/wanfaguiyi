@@ -136,7 +136,8 @@ function runSlice(input: WorkerSliceInput): WorkerSliceOutput {
 
               for (let i = 0; i < input.battlesPerCell; i++) {
                 const tplId = templates[i % templates.length]
-                const seed = `${input.seedPrefix}-${realm}-${layer}-${manualId}-${style}-${quality}-${tier}-${i}`
+                // True paired-seed across all 5 manuals (WF-006): omit manualId from seed!
+                const seed = `${input.seedPrefix}-${realm}-${layer}-${style}-${quality}-${tier}-${i}`
                 const res = runSimulatedBattle({
                   realm,
                   layer,

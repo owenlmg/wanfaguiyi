@@ -89,7 +89,7 @@ function makeEnemy(
     type,
     style,
     traitOrder: STYLE_TRAITS[style],
-    hpFactor: STYLE_HP_FACTOR[style],
+    hpFactor: type === '试炼' ? 0.56 : STYLE_HP_FACTOR[style],
     realmMin,
     element: element ?? STYLE_DEFAULT_ELEMENT[style],
     title: title ?? `${style}道修士`,
@@ -247,13 +247,30 @@ export const REINCARNATION_STAGES: readonly {
   },
 ]
 
+/**
+ * Overflow-safe strictly monotonic power-of-10 helper:
+ * - Exact 10^log10Val for all normal/high realms & endless floors (log10Val <= 150, i.e. up to 1e150)
+ * - Smoothly compressed strictly monotonic exponent beyond 1e150 (capped below 1e260) so
+ *   unbounded Dao Level (e.g. 100,000) and Endless Floor (e.g. 20,000) NEVER overflow to Infinity,
+ *   remain strictly ordered (f(n) > f(n-1)), JSON-serializable, and safely displayable.
+ */
+function safeMonotonicPow10(log10Val: number): number {
+  if (!Number.isFinite(log10Val)) return 1e260
+  if (log10Val <= 150) return Math.pow(10, log10Val)
+  const excess = log10Val - 150
+  const compressed = 150 + 110 * (excess / (excess + 500))
+  return Math.pow(10, compressed)
+}
+
 export function getPlayerBaseP(realm: RealmIndex, layer: number, ascended = false, daoLevel = 0): number {
   const base = 20 * Math.pow(1.6, realm - 1) * (1 + 0.05 * (layer - 1))
   if (!ascended || daoLevel <= 0) return base
   const ascendedBase = 20 * Math.pow(1.6, 8) * (1 + 0.05 * 8) // 渡劫九层基准
-  const linear = ascendedBase * (1 + 0.01 * daoLevel)
-  const tierBoost = Math.pow(1.25, Math.floor(daoLevel / 25))
-  return linear * tierBoost
+  const log10Val =
+    Math.log10(ascendedBase) +
+    Math.log10(1 + 0.008 * daoLevel) +
+    Math.floor(daoLevel / 25) * Math.log10(1.15)
+  return safeMonotonicPow10(log10Val)
 }
 
 export function getEnemyMaxHp(
@@ -269,9 +286,58 @@ export function getEnemyMaxHp(
 }
 
 export function getEndlessEnemyMaxHp(floor: number, templateHpFactor = 0.9): number {
-  const h0 = 260_000 // Calibrated smoothly above Realm 9 Ascension Lv70 Xian output (was candidate 3,000,000)
+  const h0 = 240_000 // Calibrated smoothly above Realm 9 Ascension Lv70 Xian output (V4 candidate h0; frozen 1.04^(n-1))
   const isSpecial = floor % 10 === 0
-  return Math.round(h0 * Math.pow(1.04, floor - 1) * templateHpFactor * (isSpecial ? 1.25 : 1))
+  const safeFloor = Math.max(1, Math.floor(floor))
+  const log10Val =
+    Math.log10(h0 * templateHpFactor * (isSpecial ? 1.25 : 1)) +
+    (safeFloor - 1) * Math.log10(1.04)
+  const val = safeMonotonicPow10(log10Val)
+  return val < 1e15 ? Math.round(val) : val
+}
+
+/**
+ * Single source of truth for Realm 1-8 Breakthrough Trials (frozen V3/V4 rule: same-realm layer-9 天骄)
+ * and Realm 9 九重天劫 (3-stage 天骄 tribulation). Consumed by BOTH BreakthroughView UI and startBreakthroughBattle.
+ */
+export function getBreakthroughTrialConfig(realm: RealmIndex, tribulationStage: 1 | 2 | 3 = 1): {
+  isTribulation: boolean
+  templateId: string
+  name: string
+  quality: EnemyQuality
+  realm: RealmIndex
+  layer: number
+  hp: number
+  traits: string[]
+} {
+  if (realm === 9) {
+    const stg = TRIBULATION_STAGES[Math.max(0, Math.min(2, tribulationStage - 1))]
+    const hp = getEnemyMaxHp(9, 9, '天骄', stg.hpFactor * 0.34)
+    return {
+      isTribulation: true,
+      templateId: 'enemy_44',
+      name: `九重天劫 · ${stg.name}`,
+      quality: '天骄',
+      realm: 9,
+      layer: 9,
+      hp,
+      traits: stg.traits.slice(),
+    }
+  }
+  const trialId = BREAKTHROUGH_TRIAL_IDS[realm - 1]
+  const tpl = ENEMY_BY_ID[trialId]
+  const traits = getTraitsForEnemy(tpl, '天骄', realm)
+  const hp = getEnemyMaxHp(realm, 9, '天骄', tpl.hpFactor * 0.54)
+  return {
+    isTribulation: false,
+    templateId: tpl.id,
+    name: tpl.name,
+    quality: '天骄',
+    realm,
+    layer: 9,
+    hp,
+    traits,
+  }
 }
 
 export function getGuChangfengTraitsForRealm(realm: RealmIndex, quality: EnemyQuality): string[] {

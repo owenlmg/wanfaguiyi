@@ -6,6 +6,7 @@ import type { GameSettings, StrikeSettlementLog } from '../../engine/types'
 const props = defineProps<{
   log: StrikeSettlementLog
   settings: GameSettings
+  equippedEffect?: string | null
 }>()
 
 const emit = defineEmits<{
@@ -67,10 +68,16 @@ onUnmounted(clearTimers)
 </script>
 
 <template>
-  <div class="settle-backdrop" :class="{ 'v4-shaking': shakeActive }" @click="skipOrClose">
-    <div class="settle-card" @click.stop>
+  <div
+    class="settle-backdrop"
+    :class="{ 'v4-shaking': shakeActive, 'zixiao-fx': equippedEffect === '紫霄仙光' }"
+    :data-destiny-effect="equippedEffect || 'default'"
+    @click="skipOrClose"
+  >
+    <div class="settle-card" :class="{ 'zixiao-card': equippedEffect === '紫霄仙光' }" @click.stop>
       <div class="settle-head">
         <span class="settle-tag">万法演化 · 第{{ log.strikeIndex }}招</span>
+        <span v-if="equippedEffect === '紫霄仙光'" class="v4-pill zixiao-pill">紫霄仙光</span>
         <span v-if="log.isDaoArt" class="v4-pill v4-pill-gold">神通爆发</span>
         <span v-if="log.isCrit" class="v4-pill v4-pill-danger">天劫暴击 ×{{ log.critMultiplier.toFixed(2) }}</span>
         <span v-if="log.isOneShotKill" class="v4-pill v4-pill-gold">一招破敌</span>
@@ -304,5 +311,17 @@ onUnmounted(clearTimers)
   display: flex;
   justify-content: space-between;
   gap: 8px;
+}
+
+/* WF-009: 紫霄仙光 destiny strike aura (purely cosmetic, zero stat bonus) */
+.settle-card.zixiao-card {
+  border-color: #C79CFF;
+  box-shadow: 0 0 36px rgba(177, 140, 255, 0.45), inset 0 0 24px rgba(255, 226, 161, 0.16);
+  background: radial-gradient(circle at 50% 0%, rgba(155, 124, 227, 0.25) 0%, #121826 60%);
+}
+.zixiao-pill {
+  color: #E7D2FF;
+  border-color: #B18CFF;
+  background: rgba(155, 124, 227, 0.28);
 }
 </style>

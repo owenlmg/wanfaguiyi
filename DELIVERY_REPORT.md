@@ -1,15 +1,15 @@
 # 《万法归一》V4 全量自主开发最终交付报告（DELIVERY_REPORT.md）
 
 - **项目名称**：《万法归一》（纯前端 Vue 3 + TypeScript + Vite 暗金仙侠卡牌游戏）
-- **交付日期**：2026-12-01
+- **交付日期**：2026-12-02（验收整改复验版）
 - **交付状态**：**开发完成，等待GPT独立验收**
 - **核心开发提交链（`main` 分支）**：
   - `0b68cfd` — 阶段0：V4 全量规范审查与追踪体系建立
   - `4276379` — 阶段1–2：V4 确定性 10 阶段战斗引擎、48 张卡牌与 720 项进化能力映射及测试
   - `15cbb2b` — 阶段3：81 层修行成长、44 敌/20 特性、75 机缘、12 奇遇、轮回、九重天劫、无尽问道与 IndexedDB V4 存档
   - `a0b80b0` — 阶段4：V4 暗金仙侠 UI、4 张独立定制场景原画、矢量 SVG 图标、分组结算动画与音效接入
-  - `c10b1b7` — 阶段5–6：2,025,000 场自动平衡模拟与参数校准、6 视口真实无头浏览器 E2E 验证与 25 张实测截图
-  - （本交付报告位于 `c10b1b7` 之后的最终文档提交）
+  - `c10b1b7` / `1218bd4` — 阶段5–6：2,025,000 场自动平衡模拟、6 视口 E2E 验证与初版交付
+  - （最新提交：完成独立验收报告 `WF-001`–`WF-012` 全量修复、设计原型图对照对齐、26 项自动化测试 + 25 项 E2E/触控目标审核全绿及 `:8443/xx/` 重新构建部署）
 
 ---
 
@@ -18,11 +18,11 @@
 | 序号 | 交付项 | 位置 / 说明 | 状态 |
 |---:|---|---|---|
 | 1 | 完整可运行的项目源码 | `src/engine/`, `src/data/`, `src/components/v4/`, `src/styles/v4-theme.css`, `src/App.vue`, `src/main.ts`, `src/sound.ts` | **已完成并验证** |
-| 2 | 正式生产构建产物 | `dist/`（`npm run build`：`vue-tsc --noEmit && vite build`，0 TS 错误，构建耗时 3.25s；`index.html` + 41.29 KB CSS + 816.11 KB JS / gzip 166.94 KB） | **已完成并验证** |
+| 2 | 正式生产构建产物 | `dist/`（`npm run build`：`vue-tsc --noEmit && vite build`，0 TS 错误，构建耗时 3.48s；`index.html` + 44.94 KB CSS + 838.04 KB JS / gzip 173.03 KB） | **已完成并验证** |
 | 3 | 完整游戏数据与美术资源 | `src/data/{cards,evolutions,enemies,opportunities,achievements}.ts`, `src/data/effect-manifest.json`（768/768 `MAPPED`）；`public/assets/*.jpg`（4张定制原画）、`public/cards/*.webp`（48张卡面）、`public/art/1..8.webp`（8张修士立绘）、`src/components/v4/SvgIcon.vue`（全矢量SVG，零Emoji） | **已完成并验证** |
 | 4 | 需求追踪矩阵 | `REQUIREMENTS_TRACEABILITY.md`（全量 28 项需求全部 `VERIFIED`）+ `DEVELOPMENT_PLAN.md` + `DEVELOPMENT_PROGRESS.md` + `DESIGN_DECISIONS.md` | **已完成并验证** |
-| 5 | 自动化测试代码及运行结果 | `tests/v4-{combat-engine,evolutions-720,progression-storage,data-integrity}.test.ts`（`npm test`：**17/17 PASS**，耗时 1.74s）+ `scripts/verify-ui-e2e.mjs`（`npm run verify:e2e`：**25/25 浏览器审查 100% PASS**） | **已完成并验证** |
-| 6 | 数值平衡模拟程序及原始结果 | `src/sim/{strategies,balance-worker,balance-sim,special-sim}.ts`；原始数据 `reports/v4-balance-sim.json`（**2,025,000 场**）、`reports/v4-balance-round0-baseline.json`、`reports/v4-special-sim.json`；分析报告 `BALANCE_REPORT.md` | **已完成并验证** |
+| 5 | 自动化测试代码及运行结果 | `tests/v4-{combat-engine,evolutions-720,progression-storage,data-integrity,regression-acceptance}.test.ts`（`npm test`：**26/26 PASS**）+ `scripts/verify-ui-e2e.mjs`（`npm run verify:e2e`：**25/25 浏览器审查 100% PASS，含 ≥44×44 触控检查**） | **已完成并验证** |
+| 6 | 数值平衡模拟程序及原始结果 | `src/sim/{strategies,balance-worker,balance-sim,special-sim}.ts`；原始数据 `reports/v4-balance-sim.json`（2,025,000 场）、`reports/v4-balance-sim-paired.json`（**202,500 场真配对统一策略，极差 5.04 pp**）、`reports/v4-special-sim.json`（五派全部飞升、无尽 28–36 层极差 8 层）；分析报告 `BALANCE_REPORT.md` | **已完成并验证** |
 | 7 | 各页面多分辨率实测截图 | `screenshots/`（共 **25 张** PNG，覆盖全部 V4 页面及 `320×568` / `360×800` / `390×844` / `414×896` / `430×932` / `768×1024` 6 种视口） | **已完成并目视复核** |
 | 8 | 存档及兼容性说明 | 见本报告第三节（`wanfa-guiyi-v4` 独立 IndexedDB、3 槽位 + 5 自动备份、JSON 校验导入导出、零破坏保留旧 V9 存档） | **已完成并验证** |
 | 9 | 部署与运行说明 | 见本报告第四节 | **已完成** |

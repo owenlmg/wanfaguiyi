@@ -21,6 +21,7 @@ const props = defineProps<{
   isFreePlay?: boolean
   isRefined?: boolean
   compact?: boolean
+  cardBack?: string | null
 }>()
 
 const emit = defineEmits<{
@@ -62,8 +63,10 @@ const elIconName = computed(() => `el-${el.value}` as `el-${CardElement}`)
         eroded: isEroded,
         locked: isLocked,
         compact: compact,
+        'destiny-cardback': cardBack === '仙缘照影',
       },
     ]"
+    :data-card-back="cardBack || 'default'"
     role="button"
     tabindex="0"
     @click="emit('click')"
@@ -126,15 +129,16 @@ const elIconName = computed(() => `el-${el.value}` as `el-${CardElement}`)
       </div>
     </div>
 
-    <!-- Explicit inspect trigger in battle so tapping inspect never misfires strike -->
+    <!-- Explicit inspect trigger in battle (44x44 touch target with sleek inner pill) -->
     <button
       v-if="!compact"
       type="button"
       class="tile-inspect-btn"
       title="查看详情"
+      aria-label="查看详情"
       @click.stop="emit('inspect')"
     >
-      详
+      <span class="inspect-pill">详</span>
     </button>
   </div>
 </template>
@@ -339,19 +343,54 @@ const elIconName = computed(() => `el-${el.value}` as `el-${CardElement}`)
 
 .tile-inspect-btn {
   position: absolute;
-  right: 3px;
-  bottom: 3px;
-  width: 22px;
-  height: 22px;
-  border-radius: 4px;
-  border: 1px solid var(--border-soft);
-  background: rgba(11, 16, 25, 0.85);
-  color: var(--gold);
-  font-size: 11px;
+  right: 0;
+  bottom: 0;
+  width: 44px;
+  height: 44px;
+  border: none;
+  background: transparent;
   cursor: pointer;
   display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: 0 3px 3px 0;
+}
+
+.inspect-pill {
+  width: 24px;
+  height: 20px;
+  border-radius: 4px;
+  border: 1px solid var(--border-soft);
+  background: rgba(11, 16, 25, 0.88);
+  color: var(--gold);
+  font-size: 11px;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0;
+}
+
+/* WF-009: 仙缘照影 destiny card back/frame shimmer (purely cosmetic) */
+.v4-card-tile.destiny-cardback {
+  box-shadow: inset 0 0 0 1px rgba(255, 226, 161, 0.65), 0 0 12px rgba(232, 196, 123, 0.25);
+  background-image: radial-gradient(circle at 85% 15%, rgba(255, 226, 161, 0.16), transparent 52%);
+}
+
+@media (max-height: 640px) {
+  .v4-card-tile {
+    aspect-ratio: 3 / 3.05;
+  }
+  .tile-art-wrap {
+    flex: 0 0 44%;
+  }
+  .tile-body {
+    padding: 3px 5px 3px;
+    gap: 1px;
+  }
+  .tile-name {
+    font-size: 12px;
+  }
+  .tile-runes {
+    display: none;
+  }
 }
 </style>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import BattleView from './components/v4/BattleView.vue'
 import BreakthroughView from './components/v4/BreakthroughView.vue'
 import CardDetailView from './components/v4/CardDetailView.vue'
@@ -15,7 +15,7 @@ import SettlementOverlay from './components/v4/SettlementOverlay.vue'
 import SvgIcon from './components/v4/SvgIcon.vue'
 import TianjiView from './components/v4/TianjiView.vue'
 import VictoryRewardView from './components/v4/VictoryRewardView.vue'
-import { executeStrike, toggleDaoArt, useTreasureActive } from './engine/combat'
+import { designateWanfaCard, executeStrike, toggleDaoArt, useTreasureActive } from './engine/combat'
 import type { TreasureActiveAction } from './engine/combat'
 import {
   breakthroughCard,
@@ -53,6 +53,7 @@ import {
   loadSlotBackups,
   restoreBackupToSlot,
   saveToSlot,
+  subscribeSlotSync,
 } from './engine/storage'
 import type { SaveBackupEntry, SlotSummary } from './engine/storage'
 import type {
@@ -82,6 +83,8 @@ const subView = ref<SubView>(null)
 const cardDetailId = ref<string | null>(null)
 const freeRespecScope = ref<'xuan' | 'any_tier' | 'full_card' | null>(null)
 const reincAdjustingCultivation = ref(false)
+const eventAdjustingCultivation = ref(false)
+let unsubscribeSlotSync: (() => void) | null = null
 
 const activeSettlementLog = ref<StrikeSettlementLog | null>(null)
 const strikeBusy = ref(false)
@@ -158,21 +161,29 @@ async function refreshStorageLists() {
   }
 }
 
-async function persistSave(backupLabel?: string) {
+async function persistSave(backupLabel?: string, opts?: { forceOverwrite?: boolean }) {
   if (!save.value) return
   // Trigger Vue reactivity reliably on nested engine mutations
   save.value = { ...save.value }
-  await saveToSlot(save.value, backupLabel)
+  const res = await saveToSlot(save.value, backupLabel, opts)
+  if (!res.ok && res.conflict && res.latest) {
+    // WF-010: Cross-tab optimistic locking prevented clobbering newer committed state
+    save.value = res.latest
+    showToast('检测到另一标签页已更新该存档，已自动同步最新进度', 3800)
+  }
   await refreshStorageLists()
 }
 
 function enterLoadedSave(loaded: PlayerSaveState) {
   // Recover cleanly if reloaded right on a finished battle before settlement ran
+  let needsSave = false
   if (loaded.activeBattle && loaded.activeBattle.status !== 'ongoing') {
     settleFinishedBattle(loaded)
+    needsSave = true
   }
-  if (loaded.enemyCandidates.length === 0) {
+  if (!Array.isArray(loaded.enemyCandidates) || loaded.enemyCandidates.length === 0) {
     loaded.enemyCandidates = generateEnemyCandidates(loaded)
+    needsSave = true
   }
   save.value = loaded
   homeMode.value = false
@@ -181,18 +192,46 @@ function enterLoadedSave(loaded: PlayerSaveState) {
   cardDetailId.value = null
   freeRespecScope.value = null
   reincAdjustingCultivation.value = false
+  eventAdjustingCultivation.value = false
   activeSettlementLog.value = null
   strikeBusy.value = false
   activeTab.value = 'battle'
-  void persistSave()
+  if (needsSave) {
+    void persistSave()
+  } else {
+    void refreshStorageLists()
+  }
 }
 
 onMounted(async () => {
+  unsubscribeSlotSync = subscribeSlotSync(async (slotId, revision) => {
+    await refreshStorageLists()
+    if (!save.value || save.value.slotId !== slotId) return
+    const localRev = save.value.saveRevision ?? 0
+    if (revision > localRev || revision === 0) {
+      const latest = await loadFromSlot(slotId)
+      if (!latest) {
+        save.value = null
+        homeMode.value = true
+        showToast(`槽位 ${slotId} 已在另一标签页中清空`, 3500)
+        return
+      }
+      save.value = latest
+      showToast('另一标签页已更新此存档，已自动同步最新进度', 3200)
+    }
+  })
   try {
     slots.value = await listSlotSummaries()
     legacyV9Detected.value = await hasLegacyV9Save()
   } finally {
     loading.value = false
+  }
+})
+
+onUnmounted(() => {
+  if (unsubscribeSlotSync) {
+    unsubscribeSlotSync()
+    unsubscribeSlotSync = null
   }
 })
 
@@ -221,7 +260,7 @@ async function handleCreateChar(payload: { slotId: 1 | 2 | 3; name: string; star
   subView.value = null
   cardDetailId.value = null
   activeTab.value = 'battle'
-  await persistSave('初入仙途')
+  await persistSave('初入仙途', { forceOverwrite: true })
   showToast(`${fresh.name} 踏入问道之途`)
 }
 
@@ -346,6 +385,16 @@ function handleToggleDemonBurn() {
   void persistSave()
 }
 
+function handleDesignateWanfa(cardId: string) {
+  if (!save.value?.activeBattle) return
+  const res = designateWanfaCard(save.value.activeBattle, cardId)
+  audioManager.play(res.ok ? 'resonance' : 'release')
+  showToast(res.message, 2600)
+  if (res.ok) {
+    void persistSave()
+  }
+}
+
 function handleStrike(selectedUids: string[]) {
   if (!save.value?.activeBattle || strikeBusy.value) return
   const battle = save.value.activeBattle
@@ -423,6 +472,9 @@ function handleRerollOpportunities() {
 function handleEventChoice(choiceIndex: 0 | 1, confirmedRisk: boolean) {
   if (!save.value) return
   const res = resolveEventBranch(save.value, choiceIndex, confirmedRisk)
+  if (res.startedBattle || !save.value.pendingEvent) {
+    eventAdjustingCultivation.value = false
+  }
   audioManager.play(res.startedBattle ? 'boss' : res.ok ? 'reward' : 'release')
   showToast(res.message, 3500)
   void persistSave()
@@ -571,14 +623,40 @@ function handleEquipTitle(titleId: string | null) {
   void persistSave()
 }
 
+function handleEquipEffect(effectId: string | null) {
+  if (!save.value) return
+  save.value.equippedEffect = effectId
+  audioManager.play('select')
+  showToast(effectId ? `已启用特效「${effectId}」` : '已关闭天命特效', 2200)
+  void persistSave()
+}
+
+function handleEquipCardBack(cardBackId: string | null) {
+  if (!save.value) return
+  save.value.equippedCardBack = cardBackId
+  audioManager.play('select')
+  showToast(cardBackId ? `已启用卡背「${cardBackId}」` : '已恢复默认卡背', 2200)
+  void persistSave()
+}
+
+function handleNavClick(tabId: MainTab) {
+  if (save.value?.activeBattle) {
+    if (tabId !== 'battle') {
+      showToast('斗法进行中，请先完成本场战斗（可点击灵牌查看只读详情）', 2600)
+    }
+    return
+  }
+  activeTab.value = tabId
+  audioManager.play('select')
+}
+
 const showBottomNav = computed(() => {
   if (homeMode.value || !save.value) return false
   if (cardDetailId.value) return false
-  if (save.value.activeBattle) return false
   if (save.value.reincarnation && !reincAdjustingCultivation.value) return false
   if (save.value.pendingReward) return false
   if (subView.value !== null) return false
-  if (reincAdjustingCultivation.value) return false
+  if (reincAdjustingCultivation.value || eventAdjustingCultivation.value) return false
   return true
 })
 
@@ -657,7 +735,30 @@ const navTabs: { id: MainTab; label: string; icon: 'nav-battle' | 'nav-cultivate
         @inspect-card="cardDetailId = $event"
         @toggle-sanmei-burn="handleToggleSanmeiBurn"
         @toggle-demon-burn="handleToggleDemonBurn"
+        @designate-wanfa="handleDesignateWanfa"
       />
+
+      <!-- Event Inter-Stage Adjusting Cultivation Mode (WF-005: 天骄盛会战间备战) -->
+      <div v-else-if="save.pendingEvent && eventAdjustingCultivation" class="reinc-cult-wrap">
+        <header class="v4-topbar">
+          <button type="button" class="v4-back-btn" @click="eventAdjustingCultivation = false">
+            <SvgIcon name="back" :size="16" />返回奇遇迎战
+          </button>
+          <h2 class="v4-title" style="font-size: 16px">奇遇战间 · 调整配置</h2>
+          <span />
+        </header>
+        <div style="flex: 1; min-height: 0; overflow: hidden">
+          <CultivationView
+            :save="save"
+            @switch-preset="handleSwitchPreset"
+            @rename-preset="handleRenamePreset"
+            @copy-preset="handleCopyPreset"
+            @update-preset="handleUpdatePreset"
+            @open-breakthrough="eventAdjustingCultivation = false"
+            @start-inheritance="handleStartInheritance"
+          />
+        </div>
+      </div>
 
       <!-- Reincarnation Adjusting Cultivation Mode -->
       <div v-else-if="save.reincarnation && reincAdjustingCultivation" class="reinc-cult-wrap">
@@ -746,6 +847,8 @@ const navTabs: { id: MainTab; label: string; icon: 'nav-battle' | 'nav-cultivate
           v-else-if="activeTab === 'record'"
           :save="save"
           @equip-title="handleEquipTitle"
+          @equip-effect="handleEquipEffect"
+          @equip-card-back="handleEquipCardBack"
         />
         <TianjiView
           v-else-if="activeTab === 'tianji'"
@@ -767,16 +870,18 @@ const navTabs: { id: MainTab; label: string; icon: 'nav-battle' | 'nav-cultivate
         v-if="activeSettlementLog"
         :log="activeSettlementLog"
         :settings="save.settings"
+        :equipped-effect="save.equippedEffect"
         @done="handleSettlementDone"
       />
 
       <!-- 12 Event Branches & Pending Pickers Modal -->
       <EventAndPickerModal
-        v-if="!save.activeBattle && !cardDetailId && (save.pendingEvent || save.pendingPicker)"
+        v-if="!save.activeBattle && !cardDetailId && !eventAdjustingCultivation && (save.pendingEvent || save.pendingPicker)"
         :save="save"
         @event-choice="handleEventChoice"
         @picker-select="handlePickerSelect"
         @open-free-respec="handleOpenFreeRespec"
+        @open-cultivation="eventAdjustingCultivation = true"
       />
 
       <!-- Fixed 5-Tab Bottom Navigation -->
@@ -786,8 +891,8 @@ const navTabs: { id: MainTab; label: string; icon: 'nav-battle' | 'nav-cultivate
           :key="tab.id"
           type="button"
           class="v4-nav-item"
-          :class="{ active: activeTab === tab.id }"
-          @click="activeTab = tab.id; audioManager.play('select')"
+          :class="{ active: (save.activeBattle ? 'battle' : activeTab) === tab.id }"
+          @click="handleNavClick(tab.id)"
         >
           <SvgIcon :name="tab.icon" :size="20" />
           <span>{{ tab.label }}</span>

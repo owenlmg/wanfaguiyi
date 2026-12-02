@@ -34,9 +34,39 @@ const tab = ref<'attr' | 'cultivate' | 'evo' | 'record'>(props.freeRespecScope ?
 const chosenBtOpt = ref<EvolutionOption>('A')
 const respecTier = ref<EvolutionTierKey>('xuan')
 const respecOpt = ref<EvolutionOption>('A')
+const showFullRespec = ref(props.freeRespecScope === 'full_card')
 const fullMap = ref<Partial<Record<EvolutionTierKey, EvolutionOption>>>({
-  xuan: 'A', di: 'A', tian: 'A', sheng: 'A', xian: 'A',
+  xuan: props.save.ownedCards[props.cardId]?.evolutions.xuan ?? 'A',
+  di: props.save.ownedCards[props.cardId]?.evolutions.di ?? 'A',
+  tian: props.save.ownedCards[props.cardId]?.evolutions.tian ?? 'A',
+  sheng: props.save.ownedCards[props.cardId]?.evolutions.sheng ?? 'A',
+  xian: props.save.ownedCards[props.cardId]?.evolutions.xian ?? 'A',
 })
+
+function openFullRespecEditor() {
+  const ev = owned.value?.evolutions ?? {}
+  fullMap.value = {
+    xuan: ev.xuan ?? 'A',
+    di: ev.di ?? 'A',
+    tian: ev.tian ?? 'A',
+    sheng: ev.sheng ?? 'A',
+    xian: ev.xian ?? 'A',
+  }
+  showFullRespec.value = true
+}
+
+function submitFullRespec() {
+  if (!owned.value) return
+  const payload: Partial<Record<EvolutionTierKey, EvolutionOption>> = {}
+  for (let i = 0; i < EVOLUTION_TIER_KEYS.length; i++) {
+    const tk = EVOLUTION_TIER_KEYS[i]
+    if (owned.value.grade >= i + 2) {
+      payload[tk] = fullMap.value[tk] ?? 'A'
+    }
+  }
+  emit('respec-full', props.cardId, payload, props.freeRespecScope === 'full_card')
+  showFullRespec.value = false
+}
 const feedback = ref('')
 
 const def = computed(() => CARD_BY_ID[props.cardId])
@@ -273,14 +303,60 @@ function showMsg(msg: string) {
               重修单阶
             </button>
           </div>
-          <button
-            v-if="freeRespecScope === 'full_card' || save.daoYuan >= FULL_RESPEC_DAO_YUAN_COST"
-            type="button"
-            class="v4-btn v4-btn-sm"
-            @click="emit('respec-full', cardId, fullMap, freeRespecScope === 'full_card')"
-          >
-            整卡重修全部已解锁阶（{{ freeRespecScope === 'full_card' ? '免费' : `${FULL_RESPEC_DAO_YUAN_COST}道源` }}）
-          </button>
+          <!-- WF-004: Per-tier independent A/B/C full-card respec selector -->
+          <div style="border-top: 1px solid var(--border-soft); padding-top: 10px; margin-top: 4px">
+            <button
+              v-if="!showFullRespec"
+              type="button"
+              class="v4-btn"
+              style="width: 100%"
+              :disabled="freeRespecScope !== 'full_card' && save.daoYuan < FULL_RESPEC_DAO_YUAN_COST"
+              @click="openFullRespecEditor"
+            >
+              整卡重修 · 逐阶自选（{{ freeRespecScope === 'full_card' ? '免费' : `${FULL_RESPEC_DAO_YUAN_COST}道源` }}）
+            </button>
+            <div v-else class="full-respec-box">
+              <div style="font-size: 13px; color: var(--gold-bright); font-weight: 700">
+                整卡重修：为各已解锁品阶分别选择 A / B / C（保留等级与经验）
+              </div>
+              <div
+                v-for="(tk, idx) in EVOLUTION_TIER_KEYS"
+                :key="`fr-${tk}`"
+                class="fr-tier-row"
+                :class="{ locked: owned.grade < idx + 2 }"
+              >
+                <span class="fr-tier-lbl" :style="{ color: `var(--grade-${idx + 2})` }">
+                  {{ EVOLUTION_TIER_GRADES[idx] }}
+                </span>
+                <div v-if="owned.grade >= idx + 2" class="fr-opt-group">
+                  <button
+                    v-for="opt in (['A', 'B', 'C'] as const)"
+                    :key="`fr-${tk}-${opt}`"
+                    type="button"
+                    class="v4-btn v4-btn-sm fr-opt-btn"
+                    :class="{ 'v4-btn-primary': fullMap[tk] === opt }"
+                    :aria-label="`${EVOLUTION_TIER_GRADES[idx]}选${opt}`"
+                    @click="fullMap[tk] = opt"
+                  >
+                    {{ opt }}
+                  </button>
+                </div>
+                <span v-else class="v4-pill">未解锁</span>
+              </div>
+              <div style="display: flex; gap: 8px; margin-top: 6px">
+                <button type="button" class="v4-btn" style="flex: 1" @click="showFullRespec = false">取消</button>
+                <button
+                  type="button"
+                  class="v4-btn v4-btn-primary"
+                  style="flex: 2"
+                  :disabled="freeRespecScope !== 'full_card' && save.daoYuan < FULL_RESPEC_DAO_YUAN_COST"
+                  @click="submitFullRespec"
+                >
+                  确认整卡重修（{{ freeRespecScope === 'full_card' ? '免费' : `${FULL_RESPEC_DAO_YUAN_COST}道源` }}）
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -517,5 +593,43 @@ function showMsg(msg: string) {
   font-size: 14px;
   padding: 6px 0;
   border-bottom: 1px solid var(--border-soft);
+}
+
+.full-respec-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: rgba(11, 16, 25, 0.8);
+}
+
+.fr-tier-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.fr-tier-row.locked {
+  opacity: 0.55;
+}
+
+.fr-tier-lbl {
+  font-size: 13px;
+  font-weight: 700;
+  min-width: 48px;
+}
+
+.fr-opt-group {
+  display: flex;
+  gap: 6px;
+}
+
+.fr-opt-btn {
+  min-width: 44px;
+  min-height: 44px;
+  font-weight: 700;
 }
 </style>

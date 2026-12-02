@@ -19,6 +19,7 @@ import {
   skipReincarnation,
   startBreakthroughBattle,
   startCandidateBattle,
+  startInheritanceBattle,
 } from '../engine/progression'
 import { getUnlockedTreasureSlots } from '../engine/card-helpers'
 import { SeededRNG } from '../engine/rng'
@@ -239,6 +240,7 @@ function runMainlineCampaignSim() {
     const rng = new SeededRNG(`camp-ai-${manualId}`)
     const strat = defaultStrategyForTier('standard', manualId)
     let btCooldown = 0
+    let lastBattleLost = false
 
     let guard = 0
     while (!save.ascended && guard < 3500) {
@@ -257,6 +259,9 @@ function runMainlineCampaignSim() {
 
       // Auto-equip newly unlocked treasures & natal slots cleanly
       const preset = getActivePreset(save)
+      if (manualId === 'card_03' && save.realm >= 2) {
+        preset.useBodyAsWeapon = true
+      }
       const maxTreasures = getUnlockedTreasureSlots(save.realm, preset.manualId)
       if (preset.treasureIds.length < maxTreasures) {
         const ownedTreasures = Object.keys(save.ownedCards).filter(
@@ -269,44 +274,90 @@ function runMainlineCampaignSim() {
       if (save.realm >= 3 && preset.natalAuxIds.length === 0 && preset.enabledAuxIds.length > 0) {
         preset.natalAuxIds = [preset.enabledAuxIds[0]]
       }
+      if (save.realm >= 6 && preset.natalAuxIds.length < 2 && preset.enabledAuxIds.length > 1) {
+        preset.natalAuxIds = preset.enabledAuxIds.slice(0, 2)
+      }
+      if (save.realm >= 5 && !preset.natalTreasureId && preset.treasureIds.length > 0) {
+        preset.natalTreasureId = preset.treasureIds[0]
+      }
       normalizePreset(save, preset)
 
-      // Spend spirit stones to cultivate & break through active preset cards (smart player!)
-      const activeIds = [
+      // Spend spirit stones prioritizing core fixed cards first, then active aux cards (100/exp, 300/mastery)
+      const coreIds = [
         preset.manualId,
         ...(preset.equipmentId && !preset.useBodyAsWeapon ? [preset.equipmentId] : []),
         preset.moveId,
         ...preset.treasureIds,
-        ...preset.enabledAuxIds,
       ]
+      const activeIds = [...coreIds, ...preset.enabledAuxIds]
+      // First pass: breakthrough any eligible cards, and check if a core card needs 300-stone mastery
+      let savingForMastery = false
       for (const cid of activeIds) {
         const card = save.ownedCards[cid]
-        if (!card) continue
-        if (card.grade < 6) {
-          const chk = canBreakthroughCard(save, cid)
-          if (chk.can) {
-            breakthroughCard(save, cid, manualId === 'card_02' ? 'C' : manualId === 'card_05' ? 'B' : 'A')
-          } else if (chk.reason?.includes('参悟') && save.spiritStones >= 50) {
-            cultivateCardWithStones(save, cid, 'mastery', Math.min(5, Math.floor(save.spiritStones / 50)))
+        if (!card || card.grade >= 6) continue
+        const chk = canBreakthroughCard(save, cid)
+        if (chk.can) {
+          const evoOpt: EvolutionOption =
+            cid === 'card_11'
+              ? 'A'
+              : manualId === 'card_02'
+                ? 'C'
+                : manualId === 'card_05'
+                  ? 'B'
+                  : 'A'
+          breakthroughCard(save, cid, evoOpt)
+        } else if (chk.reason?.includes('参悟')) {
+          if (save.spiritStones >= 300) {
+            cultivateCardWithStones(save, cid, 'mastery', Math.min(3, Math.floor(save.spiritStones / 300)))
+          } else if (coreIds.includes(cid)) {
+            savingForMastery = true
           }
         }
-        if (card.level < 70 && save.spiritStones >= 250) {
-          cultivateCardWithStones(save, cid, 'exp', 5)
-        } else if (card.level < 70 && save.spiritStones >= 50) {
-          cultivateCardWithStones(save, cid, 'exp', 1)
+      }
+      // Second pass: invest stones into lowest-level core cards first, then aux (avoid starving 300-stone mastery!)
+      if (!savingForMastery) {
+        const levelCapForRealm = Math.min(70, save.realm * 10)
+        for (const cid of activeIds) {
+          const card = save.ownedCards[cid]
+          if (!card || card.level >= levelCapForRealm) continue
+          if (save.spiritStones >= 500) {
+            cultivateCardWithStones(save, cid, 'exp', 5)
+          } else if (save.spiritStones >= 100) {
+            cultivateCardWithStones(save, cid, 'exp', 1)
+          }
         }
       }
 
-      // Check breakthrough / tribulation readiness (wait cooldown after a failed trial to farm stronger cards!)
+      // Check breakthrough / tribulation readiness or unlock extra treasure via inheritance
       const bt = canStartRealmBreakthrough(save)
+      const missingTreasure =
+        preset.treasureIds.length < maxTreasures
+          ? ['card_14', 'card_15', 'card_16', 'card_17', 'card_18'].find(
+              tid => !save.ownedCards[tid] && (CARD_BY_ID[tid]?.unlockRealm ?? 99) <= save.realm,
+            )
+          : undefined
       if (bt.can && btCooldown <= 0) {
         startBreakthroughBattle(save)
+      } else if (missingTreasure && btCooldown <= 0 && guard % 15 === 0) {
+        try {
+          startInheritanceBattle(save, missingTreasure)
+        } catch {
+          const safe = save.enemyCandidates.filter(c => !c.isLethal).sort((a, b) => b.baseCultivation - a.baseCultivation)
+          const chosen = safe[0] ?? save.enemyCandidates[0]
+          if (!chosen) break
+          startCandidateBattle(save, chosen.candidateId)
+        }
       } else {
         if (btCooldown > 0) btCooldown--
         const cands = save.enemyCandidates
-        // Pick highest cultivation reward among non-lethal candidates (or safe sparring)
-        const safe = cands.filter(c => !c.isLethal).sort((a, b) => b.baseCultivation - a.baseCultivation)
-        const chosen = safe[0] ?? cands[0]
+        // Realistic player: if previous fight was a loss, switch to the easiest safe target instead of banging head on the same Elite
+        const safe = cands.filter(c => !c.isLethal)
+        const pool = safe.length > 0 ? safe : cands
+        const chosen = lastBattleLost
+          ? pool.slice().sort((a, b) => a.maxHp - b.maxHp)[0]
+          : (pool
+              .filter(c => c.quality === '普通' || c.quality === '平庸' || c.quality === '精英')
+              .sort((a, b) => b.baseCultivation - a.baseCultivation)[0] ?? pool[0])
         if (!chosen) break
         startCandidateBattle(save, chosen.candidateId)
       }
@@ -324,6 +375,7 @@ function runMainlineCampaignSim() {
 
       const wasBt = battle.mode === 'breakthrough' || battle.mode === 'tribulation'
       const won = battle.status === 'victory'
+      lastBattleLost = !won
       settleFinishedBattle(save)
       if (wasBt && !won) {
         btCooldown = 6 // Farm 6 safe battles to level up before retrying breakthrough
@@ -359,14 +411,16 @@ function runEndlessProgressionSim() {
     let maxFloor = 0
     let dmgF1 = 0
 
+    const styleReps = (['剑', '法', '体', '器', '魔'] as const).map(
+      st => ENEMIES_44.find(e => e.type === '核心修士' && e.style === st) ?? ENEMIES_44[0],
+    )
     for (let floor = 1; floor <= 60; floor++) {
-      const pool = ENEMIES_44.filter(e => e.type === '核心修士')
-      const tpl = pool[(floor - 1) % pool.length]
-      const hp = getEndlessEnemyMaxHp(floor, tpl.hpFactor)
-      // Simulate 5 tries per floor; cleared if >= 2/5 wins
+      // Fair paired-seed 5-style round-robin per floor (avoids single-style RNG coin-flip on floor 5)
       let wins = 0
       let dmgSum = 0
       for (let i = 0; i < 5; i++) {
+        const tpl = styleReps[(floor + i) % styleReps.length]
+        const hp = getEndlessEnemyMaxHp(floor, tpl.hpFactor)
         const res = runSimulatedBattle({
           realm: 9,
           layer: 9,
@@ -374,7 +428,7 @@ function runEndlessProgressionSim() {
           enemyTemplateId: tpl.id,
           enemyQuality: floor % 10 === 0 ? '绝世' : floor % 5 === 0 ? '天骄' : '精英',
           strategy: strat,
-          seed: `endless-${manualId}-f${floor}-${i}`,
+          seed: `endless-f${floor}-${i}`,
           maxHpOverride: hp,
           mode: 'endless',
           endlessFloor: floor,

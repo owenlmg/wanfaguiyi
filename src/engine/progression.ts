@@ -15,6 +15,7 @@ import {
   REALM_COEFFICIENTS,
   REINCARNATION_STAGES,
   TRIBULATION_STAGES,
+  getBreakthroughTrialConfig,
   getEndlessEnemyMaxHp,
   getEnemyMaxHp,
   getTraitsForEnemy,
@@ -221,6 +222,7 @@ export function createNewPlayerSave(params: {
     schemaVersion: 4,
     contentVersion: '4.0.0',
     slotId: params.slotId,
+    saveRevision: 1,
     createdAt: now,
     updatedAt: now,
     name: params.name.trim() || '问道修士',
@@ -738,33 +740,31 @@ export function startBreakthroughBattle(save: PlayerSaveState): BattleState {
     if (!save.tribulation || !save.tribulation.active) {
       save.tribulation = { active: true, stage: 1, completedStages: 0 }
     }
-    const stg = TRIBULATION_STAGES[save.tribulation.stage - 1]
-    const hp = Math.round(getEnemyMaxHp(9, 9, '普通', stg.hpFactor) * 0.78)
+    const spec = getBreakthroughTrialConfig(9, save.tribulation.stage)
     return launchBattleInternal(save, {
       mode: 'tribulation',
       isLethal: true,
-      enemyTemplateId: 'enemy_44',
-      enemyRealm: 9,
-      enemyLayer: 9,
-      enemyQuality: '精英',
-      enemyOverrideName: `九重天劫 · ${stg.name}`,
-      enemyOverrideHp: hp,
-      enemyOverrideTraits: stg.traits.slice(),
-      contextMeta: { tribulationStage: stg.stage },
+      enemyTemplateId: spec.templateId,
+      enemyRealm: spec.realm,
+      enemyLayer: spec.layer,
+      enemyQuality: spec.quality,
+      enemyOverrideName: spec.name,
+      enemyOverrideHp: spec.hp,
+      enemyOverrideTraits: spec.traits,
+      contextMeta: { tribulationStage: save.tribulation.stage },
     })
   } else {
-    const trialId = BREAKTHROUGH_TRIAL_IDS[save.realm - 1]
-    const tpl = ENEMY_BY_ID[trialId]
-    const hp = Math.round(getEnemyMaxHp(save.realm, 9, '普通', tpl.hpFactor) * 0.78)
+    const spec = getBreakthroughTrialConfig(save.realm)
     return launchBattleInternal(save, {
       mode: 'breakthrough',
       isLethal: true,
-      enemyTemplateId: tpl.id,
-      enemyRealm: save.realm,
-      enemyLayer: 9,
-      enemyQuality: '精英',
-      enemyOverrideHp: hp,
-      enemyOverrideTraits: tpl.traitOrder.slice(0, 2),
+      enemyTemplateId: spec.templateId,
+      enemyRealm: spec.realm,
+      enemyLayer: spec.layer,
+      enemyQuality: spec.quality,
+      enemyOverrideName: spec.name,
+      enemyOverrideHp: spec.hp,
+      enemyOverrideTraits: spec.traits,
     })
   }
 }
@@ -830,6 +830,7 @@ export function generateOpportunityChoices(
   enemyQuality: EnemyQuality,
   rng: SeededRNG,
   forceKuangShiPlus = false,
+  updatePity = true,
 ): OpportunityChoice[] {
   const eligible = OPPORTUNITIES_75.filter(o => isOpportunityEligible(save, o.name))
   const weights = OPPORTUNITY_QUALITY_WEIGHTS[enemyQuality]
@@ -869,9 +870,11 @@ export function generateOpportunityChoices(
     chosen.push(pick)
   }
 
-  const hasKuangShiPlus = chosen.some(c => c.quality === '旷世' || c.quality === '天命')
-  if (hasKuangShiPlus) save.winsSinceKuangShi = 0
-  else save.winsSinceKuangShi += 1
+  if (updatePity) {
+    const hasKuangShiPlus = chosen.some(c => c.quality === '旷世' || c.quality === '天命')
+    if (hasKuangShiPlus) save.winsSinceKuangShi = 0
+    else save.winsSinceKuangShi += 1
+  }
 
   return chosen.map(o => ({
     id: o.id,
@@ -1525,7 +1528,8 @@ export function rerollVictoryOpportunities(save: PlayerSaveState): { ok: boolean
   if (save.daoYuan < REROLL_OPP_DAO_YUAN_COST) return { ok: false, message: `道源不足（需要${REROLL_OPP_DAO_YUAN_COST}点道源）` }
   save.daoYuan -= REROLL_OPP_DAO_YUAN_COST
   const rng = SeededRNG.fromState(save.rngState)
-  rew.choices = generateOpportunityChoices(save, rew.enemyQuality, rng)
+  // WF-002: Rerolling NEVER counts as a new valid victory toward 30-win pity!
+  rew.choices = generateOpportunityChoices(save, rew.enemyQuality, rng, false, false)
   rew.rerolled = true
   save.rngState = rng.state
   save.updatedAt = Date.now()
@@ -1634,11 +1638,13 @@ export function applyOpportunityReward(save: PlayerSaveState, oppName: string): 
     }
     if (def.cosmeticType === 'effect' && def.cosmeticId) {
       if (!save.unlockedEffects.includes(def.cosmeticId)) save.unlockedEffects.push(def.cosmeticId)
-      return `解锁专属特效「${def.cosmeticId}」`
+      if (!save.equippedEffect) save.equippedEffect = def.cosmeticId
+      return `解锁并启用专属特效「${def.cosmeticId}」`
     }
     if (def.cosmeticType === 'cardBack' && def.cosmeticId) {
       if (!save.unlockedCardBacks.includes(def.cosmeticId)) save.unlockedCardBacks.push(def.cosmeticId)
-      return `解锁专属卡背「${def.cosmeticId}」`
+      if (!save.equippedCardBack) save.equippedCardBack = def.cosmeticId
+      return `解锁并启用专属卡背「${def.cosmeticId}」`
     }
     if (def.name === '万象归藏') {
       const cands = CARDS_48.filter(c => c.category === 'auxiliary' && c.unlockMethod !== 'inheritance' && (save.ascended || save.realm >= c.unlockRealm) && !save.ownedCards[c.id]).map(c => c.id)

@@ -11,6 +11,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   (e: 'event-choice', choiceIndex: 0 | 1, confirmedRisk: boolean): void
+  (e: 'open-cultivation'): void
   (e: 'picker-select', option: string | null): void
   (e: 'open-free-respec', cardId: string): void
 }>()
@@ -32,17 +33,27 @@ const evDef = computed(() =>
         <p style="margin: 0; color: var(--text)">{{ evDef.intro }}</p>
 
         <div v-if="save.pendingEvent.stage > 0 && !save.pendingEvent.awaitingRiskConfirm" class="v4-panel">
-          <div style="color: var(--gold-bright); font-weight: 700; margin-bottom: 6px">
+          <div style="color: var(--gold-bright); font-weight: 700; margin-bottom: 8px">
             第 {{ save.pendingEvent.stage }} 阵准备就绪（关间可先调整配置）
           </div>
-          <button
-            type="button"
-            class="v4-btn v4-btn-primary"
-            style="width: 100%"
-            @click="emit('event-choice', (save.pendingEvent.chosenIndex ?? 0) as 0 | 1, true)"
-          >
-            继续迎战
-          </button>
+          <div style="display: flex; gap: 8px">
+            <button
+              type="button"
+              class="v4-btn"
+              style="flex: 1"
+              @click="emit('open-cultivation')"
+            >
+              调整配置
+            </button>
+            <button
+              type="button"
+              class="v4-btn v4-btn-primary"
+              style="flex: 1.4"
+              @click="emit('event-choice', (save.pendingEvent.chosenIndex ?? 0) as 0 | 1, true)"
+            >
+              继续迎战
+            </button>
+          </div>
         </div>
 
         <div v-else-if="save.pendingEvent.awaitingRiskConfirm" class="v4-panel" style="border-color: var(--danger)">

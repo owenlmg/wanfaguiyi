@@ -17,7 +17,7 @@ const emit = defineEmits<{
 const activeCat = ref<'all' | CardCategory>('all')
 const filterGrade = ref<'all' | number>('all')
 const filterEl = ref<'all' | CardElement>('all')
-const filterStatus = ref<'all' | 'owned' | 'unowned' | 'enabled' | 'cultivatable'>('all')
+const filterStatus = ref<'all' | 'owned' | 'unowned' | 'enabled' | 'natal' | 'cultivatable'>('all')
 
 const activePreset = computed(() => getActivePreset(props.save))
 const ownedCount = computed(() => Object.keys(props.save.ownedCards).length)
@@ -50,6 +50,12 @@ const filteredCards = computed(() =>
     if (filterStatus.value === 'owned' && !owned) return false
     if (filterStatus.value === 'unowned' && owned) return false
     if (filterStatus.value === 'enabled' && !activePreset.value.enabledAuxIds.includes(c.id)) return false
+    if (
+      filterStatus.value === 'natal' &&
+      !(activePreset.value.natalAuxIds.includes(c.id) || activePreset.value.natalTreasureId === c.id)
+    ) {
+      return false
+    }
     if (filterStatus.value === 'cultivatable' && !(isCardBreakable(c.id) || isCardUpgradeable(c.id))) return false
     return true
   }),
@@ -98,6 +104,7 @@ const filteredCards = computed(() =>
           <option value="owned">已拥有</option>
           <option value="unowned">未获得</option>
           <option value="enabled">牌池已启用</option>
+          <option value="natal">本命灵牌</option>
           <option value="cultivatable">可升级/可突破</option>
         </select>
       </div>
@@ -117,6 +124,7 @@ const filteredCards = computed(() =>
         :is-enabled="activePreset.enabledAuxIds.includes(card.id)"
         :can-breakthrough="isCardBreakable(card.id)"
         :can-upgrade="isCardUpgradeable(card.id)"
+        :card-back="save.equippedCardBack"
         compact
         @click="emit('open-card', card.id)"
       />
@@ -156,7 +164,8 @@ const filteredCards = computed(() =>
 }
 
 .cat-tab {
-  min-height: 36px;
+  min-height: 44px;
+  min-width: 44px;
   padding: 4px 10px;
   border-radius: 6px;
   border: 1px solid var(--border-soft);

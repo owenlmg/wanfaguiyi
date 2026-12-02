@@ -11,9 +11,13 @@ export function formatRealmLabel(realm: RealmIndex, layer: number, ascended = fa
 }
 
 export function formatCompactNumber(val: number): string {
-  if (!Number.isFinite(val)) return '0'
+  if (Number.isNaN(val)) return '0'
+  if (!Number.isFinite(val)) return val > 0 ? '极境∞' : '-极境∞'
   const abs = Math.abs(val)
   const sign = val < 0 ? '-' : ''
+  if (abs >= 1e24) return `${sign}${abs.toExponential(2)}`
+  if (abs >= 1e20) return `${sign}${(abs / 1e20).toFixed(2)}垓`
+  if (abs >= 1e16) return `${sign}${(abs / 1e16).toFixed(2)}京`
   if (abs >= 1e12) return `${sign}${(abs / 1e12).toFixed(2)}兆`
   if (abs >= 1e8) return `${sign}${(abs / 1e8).toFixed(2)}亿`
   if (abs >= 1e5) return `${sign}${(abs / 1e4).toFixed(1)}万`
@@ -21,7 +25,9 @@ export function formatCompactNumber(val: number): string {
 }
 
 export function formatExactNumber(val: number): string {
-  if (!Number.isFinite(val)) return '0'
+  if (Number.isNaN(val)) return '0'
+  if (!Number.isFinite(val)) return val > 0 ? '极境∞' : '-极境∞'
+  if (Math.abs(val) >= 1e15) return val.toExponential(4)
   return Math.round(val).toLocaleString('en-US')
 }
 

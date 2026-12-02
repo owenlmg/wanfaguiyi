@@ -23,6 +23,7 @@ const emit = defineEmits<{
   (e: 'strike', selectedUids: string[]): void
   (e: 'toggle-dao-art'): void
   (e: 'treasure-action', action: TreasureActiveAction): void
+  (e: 'designate-wanfa', cardId: string): void
   (e: 'inspect-card', cardId: string): void
   (e: 'toggle-sanmei-burn'): void
   (e: 'toggle-demon-burn'): void
@@ -31,8 +32,13 @@ const emit = defineEmits<{
 const selectedUids = ref<string[]>([])
 const showTraitModal = ref<string | null>(null)
 const showOppModal = ref(false)
+const showWanfaModal = ref(false)
 const activeTreasureModal = ref<string | null>(null)
 const treasureFeedback = ref('')
+
+const isWanfaLawActive = computed(
+  () => (props.battle.activeDaoLaw ?? props.battle.flags.currentReincarnationLaw ?? null) === '万法随心',
+)
 
 // Clear selection whenever hand refreshes
 watch(
@@ -205,15 +211,20 @@ const manualDisplayName = computed(() => CARD_BY_ID[props.battle.manualId]?.name
       </div>
     </header>
 
-    <!-- 2. Enemy Zone (~24% height) with background HP bar -->
+    <!-- 2. Enemy Hero Zone (~24% height, aligned with Prototype 28 wide enemy illustration + integrated HP bar) -->
     <section class="enemy-zone">
+      <img
+        :src="assetUrl(enemyTpl?.artPath ?? '/art/1.webp')"
+        :alt="battle.enemy.name"
+        class="enemy-hero-backdrop"
+      />
+      <div class="enemy-hero-veil" />
       <div class="enemy-hp-backdrop">
         <div class="enemy-hp-fill" :style="{ width: `${enemyHpPct}%` }" />
         <div v-if="battle.enemy.shield > 0" class="enemy-shield-fill" :style="{ width: `${enemyShieldPct}%` }" />
       </div>
 
       <div class="enemy-inner">
-        <img :src="assetUrl(enemyTpl?.artPath ?? '/art/1.webp')" :alt="battle.enemy.name" class="enemy-avatar" />
         <div class="enemy-meta">
           <div class="enemy-name-line">
             <span class="enemy-name">{{ battle.enemy.name }}</span>
@@ -229,41 +240,55 @@ const manualDisplayName = computed(() => CARD_BY_ID[props.battle.manualId]?.name
               抗{{ battle.enemy.currentResistElement }}
             </span>
           </div>
-          <div class="enemy-traits-row">
-            <button
-              v-for="t in battle.enemy.traits"
-              :key="t"
-              type="button"
-              class="trait-tag"
-              :class="{ sealed: Boolean(battle.enemy.sealedTraits[t]) }"
-              @click="showTraitModal = t"
-            >
-              {{ t }}<span v-if="battle.enemy.sealedTraits[t]">(封)</span>
-            </button>
-            <span v-if="battle.enemy.entangleStacks > 0" class="debuff-tag">缠绕{{ battle.enemy.entangleStacks }}</span>
-            <span v-if="battle.enemy.flawStacks > 0" class="debuff-tag">破绽{{ battle.enemy.flawStacks }}</span>
-          </div>
+        </div>
+        <div v-if="battle.enemy.traits.length > 0 || battle.enemy.entangleStacks > 0 || battle.enemy.flawStacks > 0" class="enemy-traits-row">
+          <button
+            v-for="t in battle.enemy.traits"
+            :key="t"
+            type="button"
+            class="trait-tag"
+            :class="{ sealed: Boolean(battle.enemy.sealedTraits[t]) }"
+            @click="showTraitModal = t"
+          >
+            <span class="trait-pill">{{ t }}<span v-if="battle.enemy.sealedTraits[t]">(封)</span></span>
+          </button>
+          <span v-if="battle.enemy.entangleStacks > 0" class="debuff-tag">缠绕{{ battle.enemy.entangleStacks }}</span>
+          <span v-if="battle.enemy.flawStacks > 0" class="debuff-tag">破绽{{ battle.enemy.flawStacks }}</span>
         </div>
       </div>
     </section>
 
-    <!-- 3. Compact Fixed Equipment & Treasures Strip (~10% height) -->
+    <!-- 3. Compact Fixed Equipment & Treasures Strip (~10% height, thumbnail + name per UI spec, >=44px tall) -->
     <section class="fixed-strip">
       <button type="button" class="fixed-chip" @click="emit('inspect-card', battle.manualId)">
-        <span class="fc-label">功法</span>
-        <span class="fc-name">{{ manualDisplayName }}</span>
+        <img :src="assetUrl(CARD_BY_ID[battle.manualId]?.artPath)" alt="功法" class="fc-thumb" />
+        <div class="fc-txt">
+          <span class="fc-label">功法</span>
+          <span class="fc-name">{{ manualDisplayName }}</span>
+        </div>
       </button>
       <button
         type="button"
         class="fixed-chip"
         @click="battle.equipmentId && emit('inspect-card', battle.equipmentId)"
       >
-        <span class="fc-label">装备</span>
-        <span class="fc-name">{{ equipDisplayName }}</span>
+        <img
+          v-if="battle.equipmentId && !battle.useBodyAsWeapon"
+          :src="assetUrl(CARD_BY_ID[battle.equipmentId]?.artPath)"
+          alt="装备"
+          class="fc-thumb"
+        />
+        <div class="fc-txt">
+          <span class="fc-label">装备</span>
+          <span class="fc-name">{{ equipDisplayName }}</span>
+        </div>
       </button>
       <button type="button" class="fixed-chip" @click="emit('inspect-card', battle.moveId)">
-        <span class="fc-label">招式</span>
-        <span class="fc-name">{{ moveDisplayName }}</span>
+        <img :src="assetUrl(CARD_BY_ID[battle.moveId]?.artPath)" alt="招式" class="fc-thumb" />
+        <div class="fc-txt">
+          <span class="fc-label">招式</span>
+          <span class="fc-name">{{ moveDisplayName }}</span>
+        </div>
       </button>
       <button
         v-for="tid in battle.treasureIds"
@@ -272,12 +297,15 @@ const manualDisplayName = computed(() => CARD_BY_ID[props.battle.manualId]?.name
         class="fixed-chip treasure-chip"
         @click="activeTreasureModal = tid"
       >
-        <span class="fc-label"><SvgIcon name="treasure" :size="11" />法宝</span>
-        <span class="fc-name">
-          {{ getCardDisplayName(tid, battle.cards[tid]?.grade ?? 0) }}
-          <small v-if="tid === 'card_14'" class="v4-num">({{ battle.flags.gourdStoredQi }})</small>
-          <small v-else-if="tid === 'card_18'" class="v4-num">({{ Math.floor(battle.flags.wheelTime) }})</small>
-        </span>
+        <img :src="assetUrl(CARD_BY_ID[tid]?.artPath)" alt="法宝" class="fc-thumb" />
+        <div class="fc-txt">
+          <span class="fc-label"><SvgIcon name="treasure" :size="11" />法宝</span>
+          <span class="fc-name">
+            {{ getCardDisplayName(tid, battle.cards[tid]?.grade ?? 0) }}
+            <small v-if="tid === 'card_14'" class="v4-num">({{ battle.flags.gourdStoredQi }})</small>
+            <small v-else-if="tid === 'card_18'" class="v4-num">({{ Math.floor(battle.flags.wheelTime) }})</small>
+          </span>
+        </div>
       </button>
     </section>
 
@@ -287,14 +315,27 @@ const manualDisplayName = computed(() => CARD_BY_ID[props.battle.manualId]?.name
         <span class="hand-count v4-num">
           手牌 {{ battle.hand.length }} 张 · 已选 {{ selectedUids.length }} / {{ battle.flags.currentRoundMaxPlay }}
         </span>
-        <button
-          v-if="selectedUids.length > 0"
-          type="button"
-          class="clear-sel-btn"
-          @click="selectedUids = []"
-        >
-          取消选择
-        </button>
+        <div style="display: flex; gap: 6px; align-items: center">
+          <!-- WF-003: 万法随心 per-round designated draw button -->
+          <button
+            v-if="isWanfaLawActive"
+            type="button"
+            class="v4-btn v4-btn-sm wanfa-btn"
+            :class="{ 'v4-btn-primary': !battle.flags.wanfaUsedThisRound }"
+            :disabled="busy || Boolean(battle.flags.wanfaUsedThisRound)"
+            @click="showWanfaModal = true"
+          >
+            {{ battle.flags.wanfaUsedThisRound ? '万法随心(本轮已用)' : '万法随心 · 指定手牌' }}
+          </button>
+          <button
+            v-if="selectedUids.length > 0"
+            type="button"
+            class="clear-sel-btn"
+            @click="selectedUids = []"
+          >
+            取消选择
+          </button>
+        </div>
       </div>
 
       <div v-if="battle.hand.length === 5" class="hand-3plus2">
@@ -312,6 +353,7 @@ const manualDisplayName = computed(() => CARD_BY_ID[props.battle.manualId]?.name
             :is-mirror="h.isMirror"
             :is-free-play="h.cardId === 'card_45' && !h.isMirror"
             :is-refined="h.refinedPct > 0"
+            :card-back="save.equippedCardBack"
             @click="toggleCard(h.uid)"
             @inspect="emit('inspect-card', h.cardId)"
           />
@@ -329,6 +371,7 @@ const manualDisplayName = computed(() => CARD_BY_ID[props.battle.manualId]?.name
               :is-mirror="h.isMirror"
               :is-free-play="h.cardId === 'card_45' && !h.isMirror"
               :is-refined="h.refinedPct > 0"
+              :card-back="save.equippedCardBack"
               @click="toggleCard(h.uid)"
               @inspect="emit('inspect-card', h.cardId)"
             />
@@ -350,6 +393,7 @@ const manualDisplayName = computed(() => CARD_BY_ID[props.battle.manualId]?.name
           :is-mirror="h.isMirror"
           :is-free-play="h.cardId === 'card_45' && !h.isMirror"
           :is-refined="h.refinedPct > 0"
+          :card-back="save.equippedCardBack"
           @click="toggleCard(h.uid)"
           @inspect="emit('inspect-card', h.cardId)"
         />
@@ -468,6 +512,35 @@ const manualDisplayName = computed(() => CARD_BY_ID[props.battle.manualId]?.name
         </div>
         <div class="v4-modal-foot">
           <button type="button" class="v4-btn" @click="showOppModal = false">关闭</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 万法随心 Designated Card Modal (WF-003) -->
+    <div v-if="showWanfaModal" class="v4-modal-backdrop" @click.self="showWanfaModal = false">
+      <div class="v4-modal">
+        <div class="v4-modal-head">
+          <h3 class="v4-title" style="font-size: 17px">天道法则 · 万法随心</h3>
+        </div>
+        <div class="v4-modal-body" style="display: flex; flex-direction: column; gap: 8px">
+          <div style="font-size: 13px; color: var(--text-sub)">
+            每回合可指定 1 张已启用辅助牌立即置入手牌（不重复本命灵牌，不突破手牌上限）。
+          </div>
+          <div class="wanfa-pick-grid">
+            <button
+              v-for="cid in battle.enabledAuxIds"
+              :key="cid"
+              type="button"
+              class="v4-btn v4-btn-sm"
+              :class="{ 'v4-btn-primary': battle.flags.wanfaDesignatedCardId === cid }"
+              @click="emit('designate-wanfa', cid); showWanfaModal = false"
+            >
+              {{ getCardDisplayName(cid, battle.cards[cid]?.grade ?? 0) }}
+            </button>
+          </div>
+        </div>
+        <div class="v4-modal-foot">
+          <button type="button" class="v4-btn" @click="showWanfaModal = false">关闭</button>
         </div>
       </div>
     </div>
@@ -620,6 +693,7 @@ const manualDisplayName = computed(() => CARD_BY_ID[props.battle.manualId]?.name
   display: flex;
   flex-direction: column;
   height: 100%;
+  padding-bottom: calc(var(--nav-height) + var(--safe-bottom));
   overflow: hidden;
   background: radial-gradient(ellipse at top, #152034 0%, #0B1019 65%);
 }
@@ -654,8 +728,9 @@ const manualDisplayName = computed(() => CARD_BY_ID[props.battle.manualId]?.name
 }
 
 .opp-chip-btn {
-  min-height: 30px;
-  padding: 2px 8px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 4px 10px;
   border-radius: 999px;
   border: 1px solid var(--gold);
   background: rgba(121, 97, 58, 0.35);
@@ -675,10 +750,28 @@ const manualDisplayName = computed(() => CARD_BY_ID[props.battle.manualId]?.name
   flex-shrink: 0;
 }
 
+.enemy-hero-backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+  opacity: 0.42;
+  pointer-events: none;
+}
+
+.enemy-hero-veil {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(11, 16, 25, 0.88) 0%, rgba(11, 16, 25, 0.45) 55%, rgba(11, 16, 25, 0.82) 100%);
+  pointer-events: none;
+}
+
 .enemy-hp-backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(14, 20, 32, 0.9);
+  background: transparent;
   pointer-events: none;
 }
 
@@ -687,7 +780,7 @@ const manualDisplayName = computed(() => CARD_BY_ID[props.battle.manualId]?.name
   left: 0;
   top: 0;
   bottom: 0;
-  background: linear-gradient(90deg, rgba(160, 42, 42, 0.62) 0%, rgba(210, 74, 68, 0.45) 100%);
+  background: linear-gradient(90deg, rgba(168, 42, 42, 0.48) 0%, rgba(210, 74, 68, 0.28) 100%);
   transition: width 0.35s ease;
 }
 
@@ -705,17 +798,10 @@ const manualDisplayName = computed(() => CARD_BY_ID[props.battle.manualId]?.name
   z-index: 2;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 8px 10px;
-}
-
-.enemy-avatar {
-  width: 60px;
-  height: 60px;
-  border-radius: 8px;
-  object-fit: cover;
-  border: 1.5px solid var(--gold-dim);
-  flex-shrink: 0;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 10px;
+  min-height: 76px;
 }
 
 .enemy-meta {
@@ -769,20 +855,34 @@ const manualDisplayName = computed(() => CARD_BY_ID[props.battle.manualId]?.name
 .enemy-traits-row {
   display: flex;
   flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 4px;
+  max-width: 48%;
 }
 
 .trait-tag {
-  padding: 2px 6px;
-  border-radius: 4px;
-  border: 1px solid rgba(232, 196, 123, 0.4);
-  background: rgba(11, 16, 25, 0.78);
-  color: var(--text);
-  font-size: 11px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 2px;
+  border: none;
+  background: transparent;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.trait-tag.sealed {
+.trait-pill {
+  padding: 3px 7px;
+  border-radius: 4px;
+  border: 1px solid rgba(232, 196, 123, 0.52);
+  background: rgba(11, 16, 25, 0.84);
+  color: var(--text);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.trait-tag.sealed .trait-pill {
   opacity: 0.5;
   text-decoration: line-through;
 }
@@ -794,9 +894,10 @@ const manualDisplayName = computed(() => CARD_BY_ID[props.battle.manualId]?.name
   border: 1px solid var(--success);
   color: #B4ECCB;
   font-size: 11px;
+  align-self: center;
 }
 
-/* 3. Compact Fixed Slots Strip (~10%) */
+/* 3. Compact Fixed Slots Strip (~10%, >=44px tall with art thumbnail + name) */
 .fixed-strip {
   display: flex;
   gap: 6px;
@@ -807,18 +908,46 @@ const manualDisplayName = computed(() => CARD_BY_ID[props.battle.manualId]?.name
 
 .fixed-chip {
   flex: 1 0 auto;
-  min-width: 72px;
-  min-height: 40px;
-  padding: 4px 8px;
+  min-width: 82px;
+  min-height: 44px;
+  padding: 4px 7px;
   border-radius: 6px;
   border: 1px solid var(--border-soft);
   background: var(--panel);
   color: var(--text);
   display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.fc-thumb {
+  width: 26px;
+  height: 26px;
+  border-radius: 4px;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.fc-txt {
+  display: flex;
   flex-direction: column;
   align-items: flex-start;
-  justify-content: center;
-  cursor: pointer;
+  min-width: 0;
+}
+
+.wanfa-btn {
+  min-height: 44px;
+  padding: 4px 10px;
+  font-size: 12px;
+}
+
+.wanfa-pick-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
 }
 
 .treasure-chip {
@@ -865,11 +994,13 @@ const manualDisplayName = computed(() => CARD_BY_ID[props.battle.manualId]?.name
 }
 
 .clear-sel-btn {
+  min-width: 44px;
+  min-height: 44px;
   border: 1px solid var(--border-soft);
   background: transparent;
   color: var(--gold);
-  border-radius: 4px;
-  padding: 2px 8px;
+  border-radius: 6px;
+  padding: 4px 10px;
   font-size: 12px;
   cursor: pointer;
 }
@@ -903,15 +1034,53 @@ const manualDisplayName = computed(() => CARD_BY_ID[props.battle.manualId]?.name
   gap: 6px;
 }
 
-/* 5. Action Zone */
+/* 5. Action Zone (sits cleanly above fixed 5-tab battle bottom nav!) */
 .action-zone {
   flex-shrink: 0;
-  padding: 8px 10px calc(10px + var(--safe-bottom));
+  padding: 6px 10px 6px;
   background: linear-gradient(180deg, rgba(14, 21, 34, 0.92) 0%, #090D15 100%);
   border-top: 1px solid var(--border);
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
+}
+
+@media (max-height: 640px) {
+  .battle-topbar {
+    min-height: 56px;
+    padding-top: 6px;
+    padding-bottom: 4px;
+  }
+  .enemy-zone {
+    margin: 3px 8px;
+  }
+  .enemy-inner {
+    min-height: 52px;
+    padding: 4px 8px;
+  }
+  .fixed-strip {
+    padding: 0 8px 3px;
+  }
+  .hand-zone {
+    padding: 2px 8px;
+  }
+  .hand-header {
+    margin-bottom: 2px;
+  }
+  .hand-3plus2 {
+    gap: 4px;
+  }
+  .hand-row-3,
+  .hand-row-2 {
+    gap: 5px;
+  }
+  .action-zone {
+    padding: 4px 8px;
+    gap: 3px;
+  }
+  .strike-btn {
+    min-height: 44px;
+  }
 }
 
 .opt-switches {
@@ -962,7 +1131,7 @@ const manualDisplayName = computed(() => CARD_BY_ID[props.battle.manualId]?.name
 
 .dao-art-btn {
   width: 100%;
-  min-height: 36px;
+  min-height: 44px;
   padding: 4px 10px;
   font-size: 12px;
 }

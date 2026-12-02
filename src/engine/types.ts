@@ -284,6 +284,8 @@ export interface BattleActiveFlags {
   sanmeiBurnQi: boolean     // 三昧真火额外燃灵开关
   demonBurnAllQi: boolean   // 天魔仙C焚灵成魔开关
   freePlayTargetUid: string | null // 御风仙A指定另一张免费牌
+  wanfaDesignatedCardId?: string | null // 万法随心本轮已指定的辅助牌ID
+  wanfaUsedThisRound?: boolean          // 万法随心本轮是否已使用指定抽牌
   // Treasure active state
   gourdStoredQi: number
   gourdMaxStorage: number
@@ -629,6 +631,7 @@ export interface PlayerSaveState {
   schemaVersion: 4
   contentVersion: '4.0.0'
   slotId: 1 | 2 | 3
+  saveRevision?: number // Monotonic per-slot revision for cross-tab optimistic locking
   createdAt: number
   updatedAt: number
   name: string
@@ -697,7 +700,9 @@ export interface PlayerSaveState {
   unlockedTitles: string[]
   equippedTitle: string | null
   unlockedEffects: string[] // 紫霄仙光, 万法归一
+  equippedEffect?: string | null
   unlockedCardBacks: string[] // 仙缘照影
+  equippedCardBack?: string | null
   hiddenEventsDone: string[]
   // Last claimed settlement ID for idempotency
   lastSettlementId: string | null

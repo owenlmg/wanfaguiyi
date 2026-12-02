@@ -99,6 +99,7 @@ const qualityColor: Record<OpportunityQuality, string> = {
           :key="ch.id"
           type="button"
           class="v4-panel opp-choice-card"
+          :class="[`oq-${ch.quality}`]"
           :style="{ borderColor: qualityColor[ch.quality] }"
           @click="emit('claim', ch.name)"
         >
@@ -216,12 +217,27 @@ const qualityColor: Record<OpportunityQuality, string> = {
 
 .opp-choice-card {
   width: 100%;
+  min-height: 76px;
   text-align: left;
   cursor: pointer;
   display: flex;
   flex-direction: column;
   gap: 6px;
-  transition: transform 0.12s ease, filter 0.12s ease;
+  transition: transform 0.12s ease, filter 0.12s ease, box-shadow 0.15s ease;
+}
+
+.opp-choice-card.oq-珍稀 {
+  box-shadow: inset 0 1px 0 rgba(88, 166, 255, 0.25), 0 4px 16px rgba(88, 166, 255, 0.18);
+}
+
+.opp-choice-card.oq-旷世 {
+  box-shadow: inset 0 1px 0 rgba(181, 123, 255, 0.3), 0 4px 18px rgba(181, 123, 255, 0.25);
+  background: linear-gradient(180deg, rgba(35, 24, 56, 0.94) 0%, rgba(16, 18, 32, 0.96) 100%);
+}
+
+.opp-choice-card.oq-天命 {
+  box-shadow: inset 0 1px 0 rgba(255, 226, 161, 0.45), 0 0 20px rgba(232, 196, 123, 0.3);
+  background: linear-gradient(180deg, rgba(56, 42, 18, 0.94) 0%, rgba(20, 18, 28, 0.96) 100%);
 }
 
 .opp-choice-card:hover {

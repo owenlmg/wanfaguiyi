@@ -49,6 +49,7 @@ async function auditCurrentPage(page, label) {
     const safeViolations = []
 
     const interactives = document.querySelectorAll('button, a, input, select, textarea')
+    const smallTouchTargets = []
     for (const el of interactives) {
       const style = window.getComputedStyle(el)
       if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) continue
@@ -59,6 +60,13 @@ async function auditCurrentPage(page, label) {
         safeViolations.push({
           text: (el.textContent || '').trim().slice(0, 20),
           rect: { l: Math.round(r.left), t: Math.round(r.top), r: Math.round(r.right), b: Math.round(r.bottom) },
+        })
+      }
+      if (el.tagName === 'BUTTON' && (r.width < 43 || r.height < 43)) {
+        smallTouchTargets.push({
+          text: (el.textContent || '').trim().slice(0, 20),
+          w: Math.round(r.width),
+          h: Math.round(r.height),
         })
       }
     }
@@ -88,6 +96,7 @@ async function auditCurrentPage(page, label) {
       viewport: `${w}x${h}`,
       overflowX,
       safeViolations,
+      smallTouchTargets,
       brokenImgs,
       emojiCount: emojis.length,
       emojis: emojis.slice(0, 5),
@@ -141,6 +150,13 @@ async function run() {
     await wait(500)
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'battle-390x844.png') })
     audits.push(await auditCurrentPage(page, 'battle-390x844'))
+    // WF-008: Verify persistent 5-tab bottom nav is visible during battle and non-destructive
+    const battleHasNav = await page.locator('.v4-bottom-nav').isVisible().catch(() => false)
+    if (battleHasNav) {
+      await page.locator('.v4-bottom-nav button', { hasText: '修行' }).click()
+      await wait(200)
+    }
+    const battleProtectedOnNav = await page.locator('.hand-zone').isVisible().catch(() => false)
 
     // Strike loop until battle ends (max 6 strikes)
     let capturedSettlement = false
@@ -191,14 +207,21 @@ async function run() {
       await wait(450)
       const afterTitles = await page.locator('.opp-choice-card').allInnerTexts()
       s01ReloadIdempotent = JSON.stringify(beforeTitles) === JSON.stringify(afterTitles) && afterTitles.length === 3
-      // Claim first opportunity
-      await page.locator('.opp-choice-card').first().click()
+      // Claim a non-event opportunity so we return cleanly to hub (avoid starting an event battle mid-script)
+      const nonEventChoice = page.locator('.opp-choice-card').filter({ hasNotText: '修行奇遇' }).first()
+      if ((await nonEventChoice.count()) > 0) {
+        await nonEventChoice.click()
+      } else {
+        await page.locator('.opp-choice-card').first().click()
+      }
       await wait(450)
-      // Close any picker modal if popped
-      const cancelPicker = page.locator('.v4-modal button').first()
-      if (await cancelPicker.isVisible().catch(() => false)) {
-        await cancelPicker.click()
-        await wait(300)
+      // Close any picker/event modal cleanly via last (safe/cancel/leave) button
+      for (let m = 0; m < 2; m++) {
+        const modalBtn = page.locator('.v4-modal button').last()
+        if (await modalBtn.isVisible().catch(() => false)) {
+          await modalBtn.click()
+          await wait(300)
+        }
       }
     }
 
@@ -208,9 +231,10 @@ async function run() {
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'cultivation-390x844.png') })
     audits.push(await auditCurrentPage(page, 'cultivation-390x844'))
 
-    // 5. LibraryView (纳戒) & CardDetailView
+    // 5. LibraryView (纳戒) & CardDetailView + WF-012 本命灵牌 filter
     await page.locator('.v4-bottom-nav button', { hasText: '纳戒' }).click()
     await wait(450)
+    const wf012HasNatalFilter = await page.locator('select.v4-select option[value="natal"]').count() > 0
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'library-390x844.png') })
     audits.push(await auditCurrentPage(page, 'library-390x844'))
 
@@ -267,14 +291,19 @@ async function run() {
       })
     })
 
-    // 8a. Import Realm 9 Layer 9 Ready for Nine-Heaven Tribulation (BreakthroughView)
+    // 8a. Import Realm 9 Layer 9 Ready for Nine-Heaven Tribulation (BreakthroughView) + WF-004 + WF-009
     const tribSave = structuredClone(baseSave)
     tribSave.slotId = 2
     tribSave.name = '太虚剑尊'
     tribSave.realm = 9
     tribSave.layer = 9
     tribSave.cultivation = 9999999
+    tribSave.daoYuan = 30
     tribSave.ascended = false
+    tribSave.unlockedEffects = ['紫霄仙光']
+    tribSave.equippedEffect = '紫霄仙光'
+    tribSave.unlockedCardBacks = ['仙缘照影']
+    tribSave.equippedCardBack = '仙缘照影'
     for (const c of Object.values(tribSave.ownedCards)) {
       c.level = 70
       c.grade = 6
@@ -287,6 +316,25 @@ async function run() {
     await wait(250)
     await page.getByRole('button', { name: /确认覆盖槽位/ }).click()
     await wait(500)
+    // WF-009 + WF-004 check: open Library -> check 仙缘照影 card-back -> open CardDetail -> test full-respec per-tier A/B/C
+    await page.locator('.v4-bottom-nav button', { hasText: '纳戒' }).click()
+    await wait(350)
+    const wf009CardBackApplied = (await page.locator('[data-card-back="仙缘照影"]').count()) > 0
+    await page.locator('.lib-grid .v4-card-tile').first().click()
+    await wait(350)
+    await page.getByRole('button', { name: /进化/ }).first().click()
+    await wait(250)
+    await page.getByRole('button', { name: /整卡重修/ }).click()
+    await wait(250)
+    const wf004FullRespecHasTierButtons = (await page.locator('.full-respec-box .fr-opt-btn').count()) === 15
+    await page.getByRole('button', { name: '玄品选B' }).click()
+    await page.getByRole('button', { name: '地品选C' }).click()
+    await page.getByRole('button', { name: /确认整卡重修/ }).click()
+    await wait(300)
+    await page.locator('.v4-back-btn').first().click()
+    await wait(300)
+    await page.locator('.v4-bottom-nav button', { hasText: '问道' }).click()
+    await wait(350)
     await page.locator('button', { hasText: /九重天劫|境界突破/ }).first().click()
     await wait(450)
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'breakthrough-390x844.png') })
@@ -393,11 +441,17 @@ async function run() {
       s01ReloadIdempotent,
       s03RejectedInvalid,
       hasDismantleButton: hasDismantle,
+      battleHasNav,
+      battleProtectedOnNav,
+      wf012HasNatalFilter,
+      wf009CardBackApplied,
+      wf004FullRespecHasTierButtons,
       audits,
       summary: {
         totalAudits: audits.length,
         overflowViolations: audits.filter(a => a.overflowX > 1).length,
         safeZoneViolations: audits.filter(a => a.safeViolations.length > 0).length,
+        smallTouchTargetPages: audits.filter(a => a.smallTouchTargets.length > 0).length,
         brokenImagePages: audits.filter(a => a.brokenImgs.length > 0).length,
         emojiPages: audits.filter(a => a.emojiCount > 0).length,
         forbiddenTextPages: audits.filter(a => a.forbiddenHits.length > 0).length,
@@ -413,6 +467,11 @@ async function run() {
       s01ReloadIdempotent,
       s03RejectedInvalid,
       hasDismantleButton: hasDismantle,
+      battleHasNav,
+      battleProtectedOnNav,
+      wf012HasNatalFilter,
+      wf009CardBackApplied,
+      wf004FullRespecHasTierButtons,
     })
 
     if (
@@ -420,16 +479,22 @@ async function run() {
       pageErrors.length > 0 ||
       report.summary.overflowViolations > 0 ||
       report.summary.safeZoneViolations > 0 ||
+      report.summary.smallTouchTargetPages > 0 ||
       report.summary.brokenImagePages > 0 ||
       report.summary.emojiPages > 0 ||
       report.summary.forbiddenTextPages > 0 ||
       !s01ReloadIdempotent ||
       !s03RejectedInvalid ||
+      !battleHasNav ||
+      !battleProtectedOnNav ||
+      !wf012HasNatalFilter ||
+      !wf009CardBackApplied ||
+      !wf004FullRespecHasTierButtons ||
       hasDismantle
     ) {
       console.error('[V4 UI E2E] FAILURES DETECTED — see reports/v4-ui-e2e.json')
       for (const a of audits) {
-        if (a.overflowX > 1 || a.safeViolations.length || a.brokenImgs.length || a.emojiCount || a.forbiddenHits.length) {
+        if (a.overflowX > 1 || a.safeViolations.length || a.smallTouchTargets.length || a.brokenImgs.length || a.emojiCount || a.forbiddenHits.length) {
           console.error('  Audit issue:', JSON.stringify(a))
         }
       }

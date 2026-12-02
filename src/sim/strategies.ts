@@ -101,7 +101,7 @@ const MANUAL_CURATED_LOADOUTS: Record<
     equipmentId: 'card_10', // 印 (高基础P + 镇灵抗干扰)
     useBodyAsWeapon: false,
     moveId: 'card_12',      // 惊鸿式 (倍率+追击)
-    treasures: ['card_17', 'card_14', 'card_15'],
+    treasures: ['card_17', 'card_16', 'card_14'],
     coreAux: [
       'card_19', 'card_20', 'card_26', 'card_27', 'card_29', 'card_31',
       'card_34', 'card_37', 'card_39', 'card_40', 'card_46', 'card_47',
@@ -273,14 +273,9 @@ export function buildSimLoadout(
 /**
  * Picks optimal strategy automatically for a build tier (or explicit strategy).
  */
-export function defaultStrategyForTier(tier: SimBuildTier, manualId: string): SimStrategyId {
+export function defaultStrategyForTier(tier: SimBuildTier, _manualId: string): SimStrategyId {
   if (tier === 'novice') return 'random'
-  if (tier === 'standard') {
-    if (manualId === 'card_02') return 'resonance'
-    if (manualId === 'card_03') return 'growth'
-    if (manualId === 'card_04') return 'resource'
-    return 'greedy'
-  }
+  if (tier === 'standard') return 'resonance'
   return 'resource'
 }
 

@@ -1,60 +1,60 @@
 {
-  "generatedAt": "2026-12-01T15:12:56.237Z",
+  "generatedAt": "2026-12-02T03:31:39.806Z",
   "strategies": {
     "random": {
       "wins": 138,
       "battles": 225,
       "winRatePct": 61.33,
-      "avgDmg": 37668
+      "avgDmg": 37659
     },
     "greedy": {
-      "wins": 168,
+      "wins": 159,
       "battles": 225,
-      "winRatePct": 74.67,
-      "avgDmg": 41136
+      "winRatePct": 70.67,
+      "avgDmg": 40668
     },
     "resonance": {
-      "wins": 177,
+      "wins": 174,
       "battles": 225,
-      "winRatePct": 78.67,
-      "avgDmg": 41731
+      "winRatePct": 77.33,
+      "avgDmg": 41144
     },
     "growth": {
-      "wins": 171,
+      "wins": 172,
       "battles": 225,
-      "winRatePct": 76,
-      "avgDmg": 42005
+      "winRatePct": 76.44,
+      "avgDmg": 41579
     },
     "resource": {
-      "wins": 162,
+      "wins": 161,
       "battles": 225,
-      "winRatePct": 72,
-      "avgDmg": 40656
+      "winRatePct": 71.56,
+      "avgDmg": 40260
     },
     "search": {
-      "wins": 80,
+      "wins": 77,
       "battles": 90,
-      "winRatePct": 88.89,
-      "avgDmg": 43319
+      "winRatePct": 85.56,
+      "avgDmg": 42993
     }
   },
   "evolutions720": {
     "tested": 720,
-    "positiveGainCount": 342,
+    "positiveGainCount": 347,
     "highImpactCount": 2,
-    "lowImpactCount": 560,
+    "lowImpactCount": 557,
     "highImpactNodes": [
-      {
-        "id": "card_02_5B",
-        "cardId": "card_02",
-        "name": "万法齐出：每轮出牌上限+2",
-        "deltaPct": 134.5
-      },
       {
         "id": "card_03_5B",
         "cardId": "card_03",
         "name": "九转不灭：最后一招未取胜时额外出招两次，每场一次",
-        "deltaPct": 126.5
+        "deltaPct": 129.9
+      },
+      {
+        "id": "card_02_5B",
+        "cardId": "card_02",
+        "name": "万法齐出：每轮出牌上限+2",
+        "deltaPct": 129.7
       }
     ],
     "sampleNeutralNodes": [
@@ -62,25 +62,25 @@
         "id": "card_01_1A",
         "cardId": "card_01",
         "name": "单牌基础收益+30%",
-        "deltaPct": 4
+        "deltaPct": 3.9
       },
       {
         "id": "card_01_1B",
         "cardId": "card_01",
         "name": "手牌数量+1",
-        "deltaPct": 4.4
+        "deltaPct": 4.3
       },
       {
         "id": "card_01_1C",
         "cardId": "card_01",
         "name": "本命灵牌收益+25%",
-        "deltaPct": 4.5
+        "deltaPct": 4.3
       },
       {
         "id": "card_01_2C",
         "cardId": "card_01",
         "name": "非保证轮本命灵牌出现概率+25个百分点（先抽本命",
-        "deltaPct": 3.3
+        "deltaPct": 3
       },
       {
         "id": "card_01_3A",
@@ -98,7 +98,7 @@
         "id": "card_02_1A",
         "cardId": "card_02",
         "name": "手牌数量+1",
-        "deltaPct": 4
+        "deltaPct": 3.6
       },
       {
         "id": "card_02_1C",
@@ -146,7 +146,7 @@
         "id": "card_03_1A",
         "cardId": "card_03",
         "name": "基础P+20%",
-        "deltaPct": 2.1
+        "deltaPct": 0.5
       },
       {
         "id": "card_03_1C",
@@ -164,64 +164,64 @@
         "id": "card_03_3C",
         "cardId": "card_03",
         "name": "普通数值削弱抵抗+30%",
-        "deltaPct": 1.7
+        "deltaPct": 1.6
+      },
+      {
+        "id": "card_03_4A",
+        "cardId": "card_03",
+        "name": "基础P额外+40%",
+        "deltaPct": 2.1
       },
       {
         "id": "card_03_5C",
         "cardId": "card_03",
         "name": "万劫不侵：免疫普通数值削弱",
-        "deltaPct": 3
-      },
-      {
-        "id": "card_04_1B",
-        "cardId": "card_04",
-        "name": "法宝基础收益+25%",
-        "deltaPct": 0.6
+        "deltaPct": 2.9
       }
     ]
   },
   "campaign": {
     "card_01": {
       "name": "独剑问天诀",
-      "ascended": false,
-      "totalBattles": 3500,
-      "totalWins": 506,
+      "ascended": true,
+      "totalBattles": 1285,
+      "totalWins": 865,
       "finalRealm": 9,
       "finalLayer": 9,
-      "reincarnations": 6
+      "reincarnations": 0
     },
     "card_02": {
       "name": "万法通玄经",
-      "ascended": false,
-      "totalBattles": 3500,
-      "totalWins": 490,
+      "ascended": true,
+      "totalBattles": 991,
+      "totalWins": 796,
       "finalRealm": 9,
-      "finalLayer": 8,
-      "reincarnations": 4
+      "finalLayer": 9,
+      "reincarnations": 0
     },
     "card_03": {
       "name": "九转玄功",
-      "ascended": false,
-      "totalBattles": 3500,
-      "totalWins": 265,
-      "finalRealm": 7,
+      "ascended": true,
+      "totalBattles": 3113,
+      "totalWins": 790,
+      "finalRealm": 9,
       "finalLayer": 9,
-      "reincarnations": 8
+      "reincarnations": 3
     },
     "card_04": {
       "name": "天工御宝经",
       "ascended": true,
-      "totalBattles": 3293,
-      "totalWins": 551,
+      "totalBattles": 3045,
+      "totalWins": 839,
       "finalRealm": 9,
       "finalLayer": 9,
-      "reincarnations": 8
+      "reincarnations": 0
     },
     "card_05": {
       "name": "天魔逆命诀",
       "ascended": true,
-      "totalBattles": 1342,
-      "totalWins": 646,
+      "totalBattles": 869,
+      "totalWins": 788,
       "finalRealm": 9,
       "finalLayer": 9,
       "reincarnations": 0
@@ -230,28 +230,28 @@
   "endless": {
     "card_01": {
       "name": "独剑问天诀",
-      "maxFloorCleared": 9,
-      "avgDmgFloor1": 234000
+      "maxFloorCleared": 28,
+      "avgDmgFloor1": 220080
     },
     "card_02": {
       "name": "万法通玄经",
-      "maxFloorCleared": 5,
-      "avgDmgFloor1": 234000
+      "maxFloorCleared": 34,
+      "avgDmgFloor1": 214948
     },
     "card_03": {
       "name": "九转玄功",
-      "maxFloorCleared": 60,
-      "avgDmgFloor1": 234000
+      "maxFloorCleared": 36,
+      "avgDmgFloor1": 220080
     },
     "card_04": {
       "name": "天工御宝经",
-      "maxFloorCleared": 27,
-      "avgDmgFloor1": 234000
+      "maxFloorCleared": 29,
+      "avgDmgFloor1": 211711
     },
     "card_05": {
       "name": "天魔逆命诀",
-      "maxFloorCleared": 9,
-      "avgDmgFloor1": 234000
+      "maxFloorCleared": 30,
+      "avgDmgFloor1": 220080
     }
   },
   "stressCombos": [
@@ -276,7 +276,7 @@
       "battles": 30,
       "overflowCount": 0,
       "infiniteGuardCount": 0,
-      "maxTotalDamage": 1410611,
+      "maxTotalDamage": 1175243,
       "pass": true
     },
     {
@@ -284,7 +284,7 @@
       "battles": 30,
       "overflowCount": 0,
       "infiniteGuardCount": 0,
-      "maxTotalDamage": 1406168,
+      "maxTotalDamage": 1353432,
       "pass": true
     },
     {
@@ -300,7 +300,7 @@
       "battles": 30,
       "overflowCount": 0,
       "infiniteGuardCount": 0,
-      "maxTotalDamage": 784221,
+      "maxTotalDamage": 614106,
       "pass": true
     },
     {
@@ -316,7 +316,7 @@
       "battles": 30,
       "overflowCount": 0,
       "infiniteGuardCount": 0,
-      "maxTotalDamage": 1103061,
+      "maxTotalDamage": 949727,
       "pass": true
     },
     {
@@ -332,7 +332,7 @@
       "battles": 30,
       "overflowCount": 0,
       "infiniteGuardCount": 0,
-      "maxTotalDamage": 210921,
+      "maxTotalDamage": 169129,
       "pass": true
     }
   ]

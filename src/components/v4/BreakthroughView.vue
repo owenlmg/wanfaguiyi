@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { BREAKTHROUGH_TRIAL_IDS, ENEMY_BY_ID, TRIBULATION_STAGES } from '../../data/enemies'
+import { ENEMY_BY_ID, TRIBULATION_STAGES, getBreakthroughTrialConfig } from '../../data/enemies'
 import { formatCompactNumber, formatRealmLabel } from '../../engine/format'
 import { canStartRealmBreakthrough, getRequiredCultivation } from '../../engine/progression'
 import { REALM_NAMES } from '../../engine/types'
@@ -21,7 +21,8 @@ const nextRealmName = computed(() =>
   props.save.realm < 9 ? `${REALM_NAMES[props.save.realm]}一层` : '渡劫飞升 · 无尽问道',
 )
 const reqCult = computed(() => getRequiredCultivation(props.save.realm, 9))
-const trialTpl = computed(() => ENEMY_BY_ID[BREAKTHROUGH_TRIAL_IDS[props.save.realm - 1]])
+const trialSpec = computed(() => getBreakthroughTrialConfig(props.save.realm, props.save.tribulation?.stage ?? 1))
+const trialTpl = computed(() => ENEMY_BY_ID[trialSpec.value.templateId])
 </script>
 
 <template>
@@ -79,12 +80,14 @@ const trialTpl = computed(() => ENEMY_BY_ID[BREAKTHROUGH_TRIAL_IDS[props.save.re
         </div>
       </div>
 
-      <!-- Standard Realm 1-8 Trial -->
+      <!-- Standard Realm 1-8 Trial (Single source of truth from getBreakthroughTrialConfig) -->
       <div v-else class="v4-panel" style="display: flex; flex-direction: column; gap: 8px">
-        <h3 class="v4-title" style="font-size: 16px">突破试炼 · {{ trialTpl?.name }}</h3>
+        <h3 class="v4-title" style="font-size: 16px">突破试炼 · {{ trialSpec.name }}</h3>
         <p style="margin: 0; font-size: 13px; color: var(--text-sub)">{{ trialTpl?.title }}</p>
-        <div style="font-size: 13px">试炼强度：同境九层 · 天骄资质（溢出修为突破后完整保留）</div>
-        <div style="font-size: 12px; color: var(--gold)">试炼特性：{{ trialTpl?.traitOrder.slice(0, 3).join(' · ') }}</div>
+        <div style="font-size: 13px" class="v4-num">
+          试炼强度：{{ formatRealmLabel(trialSpec.realm, trialSpec.layer) }} · {{ trialSpec.quality }}资质 · 生命 {{ formatCompactNumber(trialSpec.hp) }}（溢出修为突破后完整保留）
+        </div>
+        <div style="font-size: 12px; color: var(--gold)">试炼特性：{{ trialSpec.traits.join(' · ') }}</div>
       </div>
 
       <div class="v4-panel risk-warn">

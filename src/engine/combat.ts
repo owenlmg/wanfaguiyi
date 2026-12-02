@@ -76,6 +76,8 @@ function createEmptyFlags(): BattleActiveFlags {
     sanmeiBurnQi: false,
     demonBurnAllQi: false,
     freePlayTargetUid: null,
+    wanfaDesignatedCardId: null,
+    wanfaUsedThisRound: false,
     gourdStoredQi: 0,
     gourdMaxStorage: 0,
     gourdUsedThisRound: false,
@@ -317,6 +319,8 @@ export function initBattle(params: InitBattleParams): BattleState {
  */
 export function drawRoundHand(state: BattleState, explicitRetainUids: string[] = []): void {
   const rng = SeededRNG.fromState(state.rngState)
+  state.flags.wanfaUsedThisRound = false
+  state.flags.wanfaDesignatedCardId = null
 
   // Reincarnation Stage 3 random Dao Law per round
   if (state.mode === 'reincarnation' && state.contextMeta?.reincarnationStage === 3) {
@@ -901,6 +905,77 @@ export function toggleDaoArt(state: BattleState, arm?: boolean): boolean {
   if (next && !canActivateDaoArt(state)) return false
   state.flags.daoArtArmed = next
   return state.flags.daoArtArmed
+}
+
+/**
+ * WF-003: 万法随心 (Dao Law) — Once per round, player may designate 1 enabled auxiliary card
+ * to enter the current round's hand, occupying 1 real hand slot (respects MAX_HAND_SIZE,
+ * deduplicates with natal/existing hand cards, rejects disabled/unowned cards, deterministic!).
+ */
+export function designateWanfaCard(
+  state: BattleState,
+  cardId: string,
+): { ok: boolean; message: string } {
+  if (state.status !== 'ongoing') return { ok: false, message: '战斗已结束' }
+  const activeLaw = state.activeDaoLaw ?? state.flags.currentReincarnationLaw ?? null
+  if (activeLaw !== '万法随心') {
+    return { ok: false, message: '当前未激活大道法则「万法随心」' }
+  }
+  if (state.flags.wanfaUsedThisRound) {
+    return { ok: false, message: '本轮已使用过万法随心指定手牌' }
+  }
+  const def = CARD_BY_ID[cardId]
+  if (!def || def.category !== 'auxiliary' || !state.enabledAuxIds.includes(cardId)) {
+    return { ok: false, message: '只能指定当前牌池已启用的辅助牌' }
+  }
+
+  // If already in hand (e.g., guaranteed natal draw), mark designated without duplicating
+  if (state.hand.some(h => h.cardId === cardId && !h.isMirror)) {
+    state.flags.wanfaDesignatedCardId = cardId
+    state.flags.wanfaUsedThisRound = true
+    return { ok: true, message: `「${def.name}」已在手牌中，万法随心本轮已生效` }
+  }
+
+  const newCard: HandCardInstance = {
+    uid: `r${state.round}_wf_${cardId}`,
+    cardId,
+    isMirror: false,
+    erodedPct: 0,
+    locked: false,
+    retained: false,
+    refinedPct: 0,
+    refinePersistent: false,
+  }
+
+  const cap = Math.min(GLOBAL_CAPS.MAX_HAND_SIZE, Math.max(1, state.flags.currentRoundHandSize))
+  if (state.hand.length < cap) {
+    state.hand.push(newCard)
+  } else {
+    let replaceIdx = -1
+    for (let i = state.hand.length - 1; i >= 0; i--) {
+      const h = state.hand[i]
+      if (!h.locked && !h.retained && !h.isMirror && !state.natalAuxIds.includes(h.cardId)) {
+        replaceIdx = i
+        break
+      }
+    }
+    if (replaceIdx < 0) {
+      for (let i = state.hand.length - 1; i >= 0; i--) {
+        if (!state.hand[i].locked) {
+          replaceIdx = i
+          break
+        }
+      }
+    }
+    if (replaceIdx < 0) {
+      return { ok: false, message: '当前无可用手牌槽位可替换' }
+    }
+    state.hand[replaceIdx] = newCard
+  }
+
+  state.flags.wanfaDesignatedCardId = cardId
+  state.flags.wanfaUsedThisRound = true
+  return { ok: true, message: `万法随心：已将「${def.name}」纳入本轮手牌` }
 }
 
 /**

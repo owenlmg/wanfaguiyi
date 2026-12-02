@@ -13,6 +13,8 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   (e: 'equip-title', titleId: string | null): void
+  (e: 'equip-effect', effectId: string | null): void
+  (e: 'equip-card-back', cardBackId: string | null): void
 }>()
 
 type SectionId = null | 'chronicles' | 'battle' | 'collection' | 'enemies' | 'reincarnation' | 'titles'
@@ -147,6 +149,44 @@ const coreEnemies = ENEMIES_44.filter(e => e.type === '核心修士')
             @click="emit('equip-title', save.equippedTitle === t.id ? null : t.id)"
           >
             {{ save.equippedTitle === t.id ? '已佩戴' : '佩戴' }}
+          </button>
+          <span v-else class="v4-pill">未解锁</span>
+        </div>
+
+        <h3 class="v4-title" style="font-size: 16px; margin-top: 8px">天命专属外观（纯视觉表现 · 零属性加成）</h3>
+        <div class="v4-panel title-card">
+          <div>
+            <strong :style="{ color: save.unlockedEffects.includes('紫霄仙光') ? 'var(--gold-bright)' : 'var(--text-sub)' }">
+              出招特效 · 紫霄仙光
+            </strong>
+            <div style="font-size: 12px; color: var(--text-sub)">通过天命奇缘「紫霄仙光」解锁，结算时绽放紫金仙雷辉光</div>
+          </div>
+          <button
+            v-if="save.unlockedEffects.includes('紫霄仙光')"
+            type="button"
+            class="v4-btn v4-btn-sm"
+            :class="{ 'v4-btn-primary': save.equippedEffect === '紫霄仙光' }"
+            @click="emit('equip-effect', save.equippedEffect === '紫霄仙光' ? null : '紫霄仙光')"
+          >
+            {{ save.equippedEffect === '紫霄仙光' ? '已启用' : '启用' }}
+          </button>
+          <span v-else class="v4-pill">未解锁</span>
+        </div>
+        <div class="v4-panel title-card">
+          <div>
+            <strong :style="{ color: save.unlockedCardBacks.includes('仙缘照影') ? 'var(--gold-bright)' : 'var(--text-sub)' }">
+              专属卡背 · 仙缘照影
+            </strong>
+            <div style="font-size: 12px; color: var(--text-sub)">通过天命奇缘「仙缘照影」解锁，灵牌呈现仙缘金纹流光框饰</div>
+          </div>
+          <button
+            v-if="save.unlockedCardBacks.includes('仙缘照影')"
+            type="button"
+            class="v4-btn v4-btn-sm"
+            :class="{ 'v4-btn-primary': save.equippedCardBack === '仙缘照影' }"
+            @click="emit('equip-card-back', save.equippedCardBack === '仙缘照影' ? null : '仙缘照影')"
+          >
+            {{ save.equippedCardBack === '仙缘照影' ? '已启用' : '启用' }}
           </button>
           <span v-else class="v4-pill">未解锁</span>
         </div>

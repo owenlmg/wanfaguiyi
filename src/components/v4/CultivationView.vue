@@ -123,28 +123,44 @@ function saveRename() {
     <div class="v4-panel altar-panel">
       <div class="altar-grid">
         <button type="button" class="slot-node" @click="modalKind = 'manual'">
+          <img :src="assetUrl(manualDef?.artPath)" :alt="manualDef?.name" class="sn-thumb" />
           <span class="sn-lbl">主功法</span>
           <strong class="sn-val">{{ manualDef?.name }}</strong>
         </button>
 
         <button type="button" class="slot-node" @click="modalKind = 'move'">
+          <img :src="assetUrl(CARD_BY_ID[preset.moveId]?.artPath)" alt="招式" class="sn-thumb" />
           <span class="sn-lbl">招式</span>
           <strong class="sn-val">{{ getCardDisplayName(preset.moveId, save.ownedCards[preset.moveId]?.grade ?? 0) }}</strong>
         </button>
 
         <button type="button" class="slot-node" @click="modalKind = 'equipment'">
+          <img
+            v-if="!preset.useBodyAsWeapon && preset.equipmentId"
+            :src="assetUrl(CARD_BY_ID[preset.equipmentId]?.artPath)"
+            alt="装备"
+            class="sn-thumb"
+          />
           <span class="sn-lbl">装备</span>
           <strong class="sn-val">
             {{ preset.useBodyAsWeapon ? '以身为器' : getCardDisplayName(preset.equipmentId ?? 'card_06', save.ownedCards[preset.equipmentId ?? 'card_06']?.grade ?? 0) }}
           </strong>
         </button>
 
-        <!-- Centerpiece artwork -->
+        <!-- Centerpiece artwork (aligned with prototype 08 glowing golden aura) -->
         <div class="altar-center">
-          <img :src="assetUrl('/assets/cultivator-meditate.jpg')" alt="打坐修行" class="meditate-img" />
+          <div class="meditate-ring">
+            <img :src="assetUrl('/assets/cultivator-meditate.jpg')" alt="打坐修行" class="meditate-img" />
+          </div>
         </div>
 
         <button type="button" class="slot-node" @click="modalKind = 'treasure'">
+          <img
+            v-if="preset.treasureIds[0]"
+            :src="assetUrl(CARD_BY_ID[preset.treasureIds[0]]?.artPath)"
+            alt="法宝"
+            class="sn-thumb"
+          />
           <span class="sn-lbl">法宝({{ preset.treasureIds.length }}/{{ treasureSlots }})</span>
           <strong class="sn-val">
             {{ preset.treasureIds.length > 0 ? preset.treasureIds.map(id => CARD_BY_ID[id]?.name).join('·') : (treasureSlots === 0 ? '未解锁' : '点击装备') }}
@@ -178,7 +194,7 @@ function saveRename() {
     <div class="v4-panel preset-panel">
       <div class="pp-head">
         <span style="font-size: 13px; color: var(--gold); font-weight: 700">修行预设（5套自由命名 · 共享卡牌养成）</span>
-        <button type="button" class="v4-btn v4-btn-sm" style="min-height: 34px" @click="openRename">重命名</button>
+        <button type="button" class="v4-btn v4-btn-sm" style="min-height: 44px" @click="openRename">重命名</button>
       </div>
       <div class="pp-grid">
         <button
@@ -437,14 +453,30 @@ function saveRename() {
   justify-content: center;
 }
 
+.meditate-ring {
+  padding: 4px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 226, 161, 0.35) 0%, rgba(232, 196, 123, 0.08) 70%);
+  box-shadow: 0 0 28px rgba(232, 196, 123, 0.42);
+}
+
 .meditate-img {
   width: 100%;
-  max-width: 150px;
+  max-width: 162px;
   aspect-ratio: 1 / 1;
   border-radius: 50%;
   object-fit: cover;
-  border: 1.5px solid var(--gold);
-  box-shadow: 0 0 22px rgba(232, 196, 123, 0.35);
+  border: 2px solid var(--gold-bright);
+  display: block;
+}
+
+.sn-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  margin-bottom: 2px;
 }
 
 .slot-node {
