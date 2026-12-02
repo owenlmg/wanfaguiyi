@@ -337,3 +337,32 @@ test('S02 & S03: IndexedDB 3 slots, 5 backups, JSON export/import equivalence, b
   assert.equal(restored!.name, '存档测试')
   assert.equal(CARDS_48.length, 48)
 })
+
+test('rapid writes from one live save keep all changes and reject a stale session', async () => {
+  await deleteSlotSave(3)
+  const save = createNewPlayerSave({ slotId: 3, name: '并发验收', starterManualId: 'card_01', seed: 'same-tab' })
+  await saveToSlot(save)
+  const stale = structuredClone(save)
+  save.presets[0].name = '同页改名'
+  const rename = saveToSlot(save)
+  save.activePresetId = 2
+  const switchConfig = saveToSlot(save)
+  assert.equal((await rename).ok, true)
+  assert.equal((await switchConfig).ok, true)
+  assert.equal((await saveToSlot(stale)).ok, false)
+  const stored = await loadFromSlot(3)
+  assert.equal(stored?.presets[0].name, '同页改名')
+  assert.equal(stored?.activePresetId, 2)
+})
+
+test('a damaged live battle cannot replace a recoverable slot', async () => {
+  await deleteSlotSave(3)
+  const save = createNewPlayerSave({ slotId: 3, name: '实战存档', starterManualId: 'card_01', seed: 'live-snapshot' })
+  startCandidateBattle(save, save.enemyCandidates[0].candidateId)
+  await saveToSlot(save)
+  const damaged = JSON.parse(exportSaveJson(save))
+  damaged.save.activeBattle.hand = [null]
+  assert.equal((await importJsonToSlot(3, JSON.stringify(damaged))).ok, false)
+  const restored = await loadFromSlot(3)
+  assert.deepEqual(restored?.activeBattle?.hand, save.activeBattle?.hand)
+})

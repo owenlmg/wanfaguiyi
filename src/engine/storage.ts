@@ -406,12 +406,26 @@ export function validateV4Save(raw: unknown): ImportPreview {
       !isSafeNonNegInt(b.rngState) || b.rngState === 0 ||
       typeof b.manualId !== 'string' || !CARD_BY_ID[b.manualId] ||
       typeof b.moveId !== 'string' || !CARD_BY_ID[b.moveId] ||
+      !isSafeNonNegInt(b.round) || b.round === 0 ||
+      !isSafeNonNegInt(b.attacksLeft) || !isSafeNonNegInt(b.maxAttacks) ||
+      !isSafeNonNegInt(b.attacksDone) || !isFiniteNonNeg(b.qi) || b.qi > 100 ||
+      !Array.isArray(b.enabledAuxIds) || !Array.isArray(b.treasureIds) ||
+      !Array.isArray(b.natalAuxIds) || !Array.isArray(b.activeZaoHua) ||
       !Array.isArray(b.hand) ||
+      b.hand.some(h => !isObj(h) || typeof h.uid !== 'string' || typeof h.cardId !== 'string' ||
+        !CARD_BY_ID[h.cardId] || typeof h.isMirror !== 'boolean' ||
+        !isFiniteNonNeg(h.erodedPct) || !isFiniteNonNeg(h.refinedPct)) ||
+      new Set(b.hand.map(h => h.uid)).size !== b.hand.length ||
       !Array.isArray(b.tempBuffs) ||
       !isObj(b.cards) ||
       !isObj(b.flags) ||
+      !isObj(b.flags.cardsPlayedCount) || !isObj(b.flags.masteryGains) ||
+      !Array.isArray(b.flags.woodSeeds) || !Array.isArray(b.flags.cardsDrawnSet) ||
+      !Array.isArray(b.flags.prevRoundHandCardIds) ||
+      !Array.isArray(b.flags.lastRoundExpiredBuffs) || !Array.isArray(b.flags.lastRoundUnconsumedBuffs) ||
+      !isSafeNonNegInt(b.flags.currentRoundMaxPlay) || !isSafeNonNegInt(b.flags.currentRoundHandSize) ||
       !isObj(b.enemy) ||
-      !isFiniteNonNeg(b.enemy.hp) ||
+      !isFiniteNonNeg(b.enemy.hp) || !isFiniteNonNeg(b.enemy.shield) || !isObj(b.enemy.sealedTraits) ||
       !isFiniteNonNeg(b.enemy.maxHp) || b.enemy.maxHp <= 0 ||
       !Array.isArray(b.enemy.traits) ||
       (b.status !== 'ongoing' && b.status !== 'victory' && b.status !== 'defeat')
@@ -522,9 +536,9 @@ export function saveToSlot(
   }
   const cloned: PlayerSaveState = JSON.parse(JSON.stringify(save))
   cloned.updatedAt = Date.now()
-  const incomingRev = cloned.saveRevision ?? 0
-
   const task = writeChain.then(async (): Promise<SaveSlotResult> => {
+    // Earlier writes from this same live session may have committed while queued.
+    const incomingRev = save.saveRevision ?? 0
     const db = await openV4Database()
     return await new Promise<SaveSlotResult>((resolve, reject) => {
       const tx = db.transaction([STORE_SAVES, STORE_BACKUPS], 'readwrite')

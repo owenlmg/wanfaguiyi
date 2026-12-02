@@ -163,9 +163,9 @@ async function refreshStorageLists() {
 
 async function persistSave(backupLabel?: string, opts?: { forceOverwrite?: boolean }) {
   if (!save.value) return
-  // Trigger Vue reactivity reliably on nested engine mutations
-  save.value = { ...save.value }
-  const res = await saveToSlot(save.value, backupLabel, opts)
+  const session = save.value
+  const res = await saveToSlot(session, backupLabel, opts)
+  if (save.value !== session) return
   if (!res.ok && res.conflict && res.latest) {
     // WF-010: Cross-tab optimistic locking prevented clobbering newer committed state
     save.value = res.latest
