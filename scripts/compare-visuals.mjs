@@ -8,7 +8,7 @@ const shots = process.argv[2] ?? 'delivery-evidence/final/screenshots'
 const output = process.argv[3] ?? 'delivery-evidence/final/comparison'
 const reference = 'V4规范包/02-UI/参考图'
 const mapping = {
-  home:19,'enemy-select':26,battle:28,settlement:11,victory:11,cultivation:8,library:7,
+  home:19,create:19,audio:19,animation:19,guide:19,'enemy-select':26,battle:28,settlement:11,victory:11,cultivation:8,library:7,
   'card-detail':5,breakthrough:24,reincarnation:20,endless:17,'dao-record':21,
   'dao-record-sub':21,tianji:19,'tianji-saves':19
 }

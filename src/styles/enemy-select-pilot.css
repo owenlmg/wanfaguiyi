@@ -38,3 +38,14 @@
   grid-column: 1 / -1;
   margin: 0;
 }
+
+.wf-card .wf-detail {
+  position: absolute;
+  bottom: 6px;
+  left: 6px;
+  margin: 0;
+  padding-inline: 8px;
+  background: linear-gradient(180deg, #171916b8, #0a0e13ec);
+  border: 1px solid #b2894e;
+  text-decoration: none;
+}

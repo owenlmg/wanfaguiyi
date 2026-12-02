@@ -141,6 +141,8 @@ async function run() {
     // 2. Create New Character -> EnemySelectView
     await page.getByRole('button', { name: /开启新旅程/ }).click()
     await wait(250)
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'create-390x844.png') })
+    audits.push(await auditCurrentPage(page, 'create-390x844'))
     await page.getByRole('button', { name: '踏入仙途' }).click()
     await wait(500)
     await page.locator('.v4-toast').waitFor({ state: 'hidden' })
@@ -273,9 +275,16 @@ async function run() {
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'tianji-390x844.png') })
     audits.push(await auditCurrentPage(page, 'tianji-390x844'))
 
+    for (const [caption, file] of [['声音设置', 'audio'], ['战斗演出', 'animation'], ['游戏说明', 'guide']]) {
+      await page.locator('.tj-card', { hasText: caption }).click()
+      await page.screenshot({ path: path.join(SCREENSHOT_DIR, `${file}-390x844.png`) })
+      audits.push(await auditCurrentPage(page, `${file}-390x844`))
+      await page.locator('.v4-back-btn').first().click()
+    }
     await page.locator('.tj-card', { hasText: '存档管理' }).click()
     await wait(350)
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'tianji-saves-390x844.png') })
+    audits.push(await auditCurrentPage(page, 'tianji-saves-390x844'))
     // Test invalid JSON import rejection (S03)
     const ta = page.locator('textarea')
     await ta.fill('{"schemaVersion":9,"broken":true}')

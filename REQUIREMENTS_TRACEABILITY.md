@@ -63,3 +63,15 @@
 | SIM-01 | 复用正式引擎执行202.5万场平衡矩阵模拟与6策略对比 | 战斗与平衡.md; 验收用例 B05 | `src/sim/{strategies,balance-worker,balance-sim}.ts` | `reports/v4-balance-sim.json` (2,025,000场), `BALANCE_REPORT.md` | **VERIFIED** |
 | SIM-02 | 720进化收益、主线飞升速度、无尽问道推进、10组极端组合防递归异常测试 | 原文 L22400/L22714 | `src/sim/special-sim.ts` | `reports/v4-special-sim.json`, `BALANCE_REPORT.md` | **VERIFIED** |
 | VER-01 | 6视口真实浏览器全页面截图、E2E完整验证、17项自动化测试与正式生产构建 | 动画与验收.md; 最终交付要求 | `scripts/verify-ui-e2e.mjs`, `screenshots/`, `dist/` | `reports/v4-ui-e2e.json`, `DELIVERY_REPORT.md` | **VERIFIED** |
+
+## 接管复核索引
+
+以 [逐项历史验收矩阵](acceptance-reports/ACCEPTANCE_MATRIX.md) 的 1051 行作为逐卡、逐节点、敌人、特性、机缘及 81 层基线。历史结论归属于其原始提交，不能迁移为当前通过结论。当前项目状态和证据见 [TEST_REPORT](TEST_REPORT.md) 与 [当前已知事项](KNOWN_ISSUES.md)。
+
+|区块|接管后状态|证据|
+|---|---|---|
+|存档异常、并发|已实现且验证正确（所测场景）|快速同会话队列、旧快照拒绝和坏战斗快照专项测试|
+|择敌试制版业务接入|已实现，等待本轮浏览器和目视记录|组件和样式采用已确认包，候选 ID 与引擎直连|
+|逐节点数值与时序|部分实现/部分验证|历史差分不能证明规则语义，待逐节点合格断言|
+|完整五派正常飞升|实现错误或策略不足|重新运行主线模拟，体修未飞升，战斗量不符合门槛|
+|全页视觉重制|部分实现|共享装饰、择敌、战斗与原有页面，见 UI_VISUAL_REVIEW|
