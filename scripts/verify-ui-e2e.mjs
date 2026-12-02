@@ -3,10 +3,11 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { chromium } from 'playwright-core'
 
-const CHROME_PATH = '/root/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell'
-const PORT = 4173
+const CHROME_PATH = process.env.ACCEPT_CHROME || '/root/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell'
+const PORT = Number(process.env.WANFA_PORT || 4173)
 const BASE_URL = `http://127.0.0.1:${PORT}/xx/`
-const SCREENSHOT_DIR = path.resolve('screenshots')
+const EVIDENCE_DIR = path.resolve(process.env.WANFA_EVIDENCE_DIR || 'delivery-evidence')
+const SCREENSHOT_DIR = path.join(EVIDENCE_DIR, 'screenshots')
 mkdirSync(SCREENSHOT_DIR, { recursive: true })
 
 const VIEWPORTS = [
@@ -107,7 +108,8 @@ async function auditCurrentPage(page, label) {
 
 async function run() {
   // Start Vite preview server serving production dist/
-  const server = spawn('npx', ['vite', 'preview', '--host', '127.0.0.1', '--port', String(PORT), '--strictPort'], {
+  if (await fetch(BASE_URL).then(() => true, () => false)) throw new Error(`Port ${PORT} already serves a preview`)
+  const server = spawn(process.execPath, [path.resolve('node_modules/vite/bin/vite.js'), 'preview', '--host', '127.0.0.1', '--port', String(PORT), '--strictPort', '--outDir', process.env.WANFA_DIST || 'dist'], {
     stdio: ['ignore', 'pipe', 'pipe'],
   })
 
@@ -141,11 +143,16 @@ async function run() {
     await wait(250)
     await page.getByRole('button', { name: '踏入仙途' }).click()
     await wait(500)
+    await page.locator('.v4-toast').waitFor({ state: 'hidden' })
+    const portraits = await page.locator('.wf-art img').evaluateAll(imgs => imgs.map(img => img.getAttribute('src')))
+    if (portraits.length !== 3 || portraits.some(src => !src?.includes('/art/enemies/'))) {
+      throw new Error('The served build did not use mapped enemy portraits')
+    }
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'enemy-select-390x844.png') })
     audits.push(await auditCurrentPage(page, 'enemy-select-390x844'))
 
     // 3. Enter Safe Battle -> BattleView + SettlementOverlay + VictoryRewardView
-    const startBtns = page.getByRole('button', { name: '迎战' })
+    const startBtns = page.getByRole('button', { name: '开始问道' })
     await startBtns.first().click()
     await wait(500)
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'battle-390x844.png') })
@@ -422,9 +429,14 @@ async function run() {
       }
       audits.push(await auditCurrentPage(vpPage, `enemy-select-${vp.name}`))
 
-      // Enter battle and audit BattleView on every viewport!
-      await vpPage.getByRole('button', { name: '迎战' }).first().click()
+      // Select a non-default candidate, prove its UI selection changes, then verify its identity in combat.
+      const nextCandidate = vpPage.locator('.wf-card').nth(1)
+      const selectedName = await nextCandidate.locator('.wf-pick').getAttribute('aria-label')
+      await nextCandidate.locator('.wf-pick').click({ position: { x: 20, y: 60 } })
+      if (await nextCandidate.locator('.wf-pick').getAttribute('aria-pressed') !== 'true') throw new Error('Candidate selection did not change')
+      await vpPage.getByRole('button', { name: '开始问道' }).first().click()
       await wait(450)
+      if (await vpPage.locator('.enemy-name').innerText() !== selectedName?.slice(2)) throw new Error('Started the wrong candidate')
       if (vp.name !== '390x844') {
         await vpPage.screenshot({ path: path.join(SCREENSHOT_DIR, `battle-${vp.name}.png`) })
       }
@@ -458,8 +470,8 @@ async function run() {
       },
     }
 
-    mkdirSync(path.resolve('reports'), { recursive: true })
-    writeFileSync(path.resolve('reports/v4-ui-e2e.json'), JSON.stringify(report, null, 2), 'utf8')
+    mkdirSync(EVIDENCE_DIR, { recursive: true })
+    writeFileSync(path.join(EVIDENCE_DIR, 'v4-ui-e2e.json'), JSON.stringify(report, null, 2), 'utf8')
     console.log('[V4 UI E2E] Summary:', JSON.stringify(report.summary))
     console.log('[V4 UI E2E] Flags:', {
       consoleErrors: consoleErrors.length,
@@ -492,7 +504,7 @@ async function run() {
       !wf004FullRespecHasTierButtons ||
       hasDismantle
     ) {
-      console.error('[V4 UI E2E] FAILURES DETECTED — see reports/v4-ui-e2e.json')
+      console.error('[V4 UI E2E] FAILURES DETECTED — see v4-ui-e2e.json')
       for (const a of audits) {
         if (a.overflowX > 1 || a.safeViolations.length || a.smallTouchTargets.length || a.brokenImgs.length || a.emojiCount || a.forbiddenHits.length) {
           console.error('  Audit issue:', JSON.stringify(a))

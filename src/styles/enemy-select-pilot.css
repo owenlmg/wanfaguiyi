@@ -1,0 +1,40 @@
+.wf-select{--ink:#0b1016;--gold:#e7bd69;--bright:#ffe3a3;position:relative;isolation:isolate;color:#f4e8d1;background:#090e15 var(--wf-scene) center top/cover no-repeat;padding:12px 10px 76px!important;font-family:var(--font-serif,serif);box-sizing:border-box;min-width:0;}
+.wf-select *{box-sizing:border-box}.wf-select button,.wf-select select{font:inherit;color:inherit;cursor:pointer}.wf-select button:focus-visible,.wf-select select:focus-visible{outline:2px solid #fff0b8;outline-offset:3px}.wf-select .wf-heading{text-align:center;margin:0 48px 8px;color:var(--bright);font-size:30px;line-height:1.25;letter-spacing:3px;text-shadow:0 0 14px #e79026,0 2px 2px #000}.wf-kicker{text-align:center;font-size:11px;color:#e4c58c;letter-spacing:2px;margin:0 0 12px}.wf-status{display:grid;grid-template-columns:1fr auto;gap:6px 12px;padding:9px 12px;background:linear-gradient(90deg,#0b1119ed,#101923c9);border-block:1px solid #94703d;margin-bottom:12px}.wf-realm{font-size:15px;color:#e9d7ff}.wf-cult{font-size:11px;color:#d7c7aa;margin:3px 0}.wf-meter{height:5px;border:1px solid #b8935a;background:#090b11;border-radius:5px;overflow:hidden}.wf-meter i{display:block;height:100%;background:linear-gradient(90deg,#8d49c4,#e4b5ff);box-shadow:0 0 8px #c784ff}.wf-money{font-size:12px;display:grid;align-content:center;gap:3px;color:#f8df9c}.wf-money span{display:flex;align-items:center;gap:5px}.wf-opp{grid-column:1/-1;font-size:11px;color:#d9c69b;display:flex;gap:8px;flex-wrap:wrap}.wf-special{display:grid;gap:6px;margin-bottom:8px}.wf-special:empty{display:none}.wf-list{display:grid;gap:9px}.wf-card{position:relative;display:grid;grid-template-columns:36% minmax(0,1fr);min-height:144px;border:1px solid #c39751;background:linear-gradient(110deg,#141e20,#0b0f14 55%,#171711);box-shadow:inset 0 0 0 2px #0b0e12,inset 0 0 0 3px #73532c,0 4px 12px #0009;isolation:isolate;overflow:hidden}.wf-card.is-selected{border-color:#ffe2a0;box-shadow:inset 0 0 0 2px #8f541c,0 0 12px #ffb53580}.wf-card.lethal{border-color:#b96049;background:linear-gradient(110deg,#3b1a22,#101018 60%,#241418)}.wf-corner{position:absolute;width:27px;height:27px;z-index:3;pointer-events:none;background:var(--wf-corner) center/contain no-repeat}.wf-corner.tl{top:2px;left:2px}.wf-corner.tr{top:2px;right:2px;transform:rotate(90deg)}.wf-corner.br{bottom:2px;right:2px;transform:rotate(180deg)}.wf-corner.bl{bottom:2px;left:2px;transform:rotate(270deg)}.wf-art{position:relative;min-height:100%;overflow:hidden;background:#121921}.wf-art img{position:absolute;width:100%;height:100%;object-fit:cover;object-position:center}.wf-art:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent 55%,#0b0f14),linear-gradient(0deg,#05080bd9,transparent 45%);pointer-events:none}.wf-mode{position:absolute;z-index:2;left:7px;top:8px;padding:4px 7px;background:#102c22e8;border:1px solid #91b97b;color:#c9f1aa;font-size:11px;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}.lethal .wf-mode{background:#4b1619;color:#ffb7a4;border-color:#d47d62}.wf-info{padding:8px 10px 8px 3px;min-width:0;display:grid;gap:4px;align-content:start}.wf-name{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:19px;line-height:1.2;color:#ffe2a0}.wf-quality{font-size:10px;color:#d9b878;border:1px solid #8f6d3e;padding:1px 5px;line-height:1.3}.wf-sub{font-size:11px;color:#d7c9ad}.wf-hp{font-size:12px;color:#ffe4c0;display:flex;align-items:center;gap:6px}.wf-hp i{flex:1;height:4px;background:linear-gradient(90deg,#a82227,#f66b51);border:1px solid #d9a66b;border-radius:3px}.wf-traits{font-size:11px;color:#d4c8b2;line-height:1.4;display:flex;gap:5px;flex-wrap:wrap}.wf-traits b{color:#f0c77d;font-weight:500}.wf-rewards{display:flex;gap:8px;flex-wrap:wrap;font-size:11px;border-top:1px solid #71542d88;padding-top:4px;color:#e8d9b8}.wf-rewards b{color:#ffe2a0}.wf-risk{font-size:11px;color:#9cdb9b}.lethal .wf-risk{color:#ff9b8d}.wf-pick{position:absolute;inset:0;background:transparent;border:0;z-index:4;min-height:44px}.wf-detail{position:relative;z-index:5;justify-self:start;background:none;border:0;color:#e4bd75!important;text-decoration:underline;font-size:11px!important;min-height:44px;padding:0 6px}.wf-info .wf-detail{margin:-9px 0 -9px -6px}.wf-preset{margin:12px 0 9px;padding:8px 10px;border-block:1px solid #9b7540;background:#0a0e16e8;display:flex;align-items:center;gap:8px;font-size:12px;color:#e8c77f}.wf-preset select{flex:1;min-width:0;min-height:44px;background:#11161c;border:1px solid #94703e;padding:4px 8px;color:#ffe3a3}.wf-start,.wf-special button{min-height:44px;border:1px solid #ffe0a0;background:linear-gradient(180deg,#98601e,#4a260e 55%,#7e4c18);color:#fff0bc!important;text-shadow:0 1px 3px #000;box-shadow:inset 0 0 0 2px #6e4019,inset 0 0 0 3px #e5b56b,0 0 14px #db8d284d;clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,12px 100%,0 50%);padding:7px 18px}.wf-start{display:block;margin:auto;width:74%;font-size:20px!important;letter-spacing:2px}.wf-start:disabled{opacity:.45;cursor:default}.wf-selected-label{text-align:center;font-size:11px;color:#d8c6a4;margin:6px 0}.wf-detail-panel{margin:8px 0;padding:10px 12px;background:#10151ef5;border:1px solid #a17a41;font-size:12px;line-height:1.6}.wf-detail-panel b{color:#ffe2a0}.wf-detail-panel button{min-height:44px;background:none;border:1px solid #9b7540;padding:0 12px}.wf-select [hidden]{display:none!important}@media(max-width:350px){.wf-card{grid-template-columns:31% minmax(0,1fr)}.wf-name{font-size:17px}.wf-heading{font-size:26px!important}.wf-info{padding-right:7px}.wf-rewards{gap:4px}}@media(prefers-reduced-motion:reduce){.wf-select *{animation:none!important;transition:none!important}}
+
+.wf-select {
+  padding-bottom: calc(var(--nav-height) + var(--safe-bottom) + 9px) !important;
+}
+
+.wf-dock {
+  position: sticky;
+  z-index: 6;
+  bottom: calc(var(--nav-height) + var(--safe-bottom));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 3px 9px;
+  margin-top: 10px;
+  padding: 6px 8px;
+  background: linear-gradient(180deg, #201a17f8, #090d14fc);
+  border-block: 1px solid #a07a43;
+  box-shadow: 0 -4px 14px #000b;
+}
+
+.wf-dock .wf-preset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.wf-dock .wf-start {
+  width: auto;
+  margin: 0;
+  font-size: 16px !important;
+  letter-spacing: 1px;
+}
+
+.wf-dock .wf-selected-label {
+  grid-column: 1 / -1;
+  margin: 0;
+}

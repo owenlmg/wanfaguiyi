@@ -743,9 +743,10 @@ const manualDisplayName = computed(() => CARD_BY_ID[props.battle.manualId]?.name
 .enemy-zone {
   position: relative;
   margin: 6px 10px;
-  border-radius: 8px;
-  border: 1px solid var(--border);
+  border-radius: 3px;
+  border: 1px solid #a58046;
   background: #101725;
+  box-shadow: 0 4px 12px #06070d, inset 0 0 0 2px #0b0f17;
   overflow: hidden;
   flex-shrink: 0;
 }
@@ -756,22 +757,24 @@ const manualDisplayName = computed(() => CARD_BY_ID[props.battle.manualId]?.name
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 22%;
-  opacity: 0.42;
+  object-position: 64% 27%;
+  opacity: 0.9;
   pointer-events: none;
 }
 
 .enemy-hero-veil {
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, rgba(11, 16, 25, 0.88) 0%, rgba(11, 16, 25, 0.45) 55%, rgba(11, 16, 25, 0.82) 100%);
+  background: linear-gradient(90deg, #070c16f5 0%, #070c16b0 41%, #070c1620 80%), linear-gradient(0deg, #070c16cc, transparent 60%);
   pointer-events: none;
 }
 
 .enemy-hp-backdrop {
   position: absolute;
-  inset: 0;
-  background: transparent;
+  inset: auto 2px 2px;
+  height: 5px;
+  background: #190b11;
+  box-shadow: 0 -1px #b8874677;
   pointer-events: none;
 }
 
@@ -780,7 +783,8 @@ const manualDisplayName = computed(() => CARD_BY_ID[props.battle.manualId]?.name
   left: 0;
   top: 0;
   bottom: 0;
-  background: linear-gradient(90deg, rgba(168, 42, 42, 0.48) 0%, rgba(210, 74, 68, 0.28) 100%);
+  background: linear-gradient(90deg, #82242c, #db684d);
+  box-shadow: 0 0 8px #e4614f99;
   transition: width 0.35s ease;
 }
 
@@ -801,7 +805,7 @@ const manualDisplayName = computed(() => CARD_BY_ID[props.battle.manualId]?.name
   justify-content: space-between;
   gap: 8px;
   padding: 10px 10px;
-  min-height: 76px;
+  min-height: clamp(76px, 16dvh, 160px);
 }
 
 .enemy-meta {

@@ -1,0 +1,54 @@
+/* Shared metalwork and mist layers from the enemy-selection visual direction. */
+.v4-shell {
+  background:
+    linear-gradient(180deg, #0a0f19a8, #080c17ea 48%, #080d18f5),
+    url('/ui-pilot/mountains.jpg') center 25% / cover;
+}
+
+.v4-title {
+  text-shadow: 0 2px 2px #03060a, 0 0 16px #f3b65750;
+}
+
+.v4-topbar {
+  background: linear-gradient(110deg, #211b17bb 2%, #111721ed 36%, #080e19d9);
+  border-bottom-color: #8c6b3c;
+  box-shadow: 0 4px 15px #0005;
+}
+
+.v4-panel,
+.v4-modal {
+  background:
+    url('/ui-pilot/corners.svg') left 3px top 3px / 21px 21px no-repeat,
+    radial-gradient(ellipse at 18% 0, #93612930, transparent 65%),
+    linear-gradient(135deg, #24231fed, #151a24ef 45%, #0a111de8);
+  border-color: #88693c;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 2px #0b0e16, inset 0 0 0 3px #8c6c3c55, 0 4px 14px #0008;
+}
+
+.v4-btn-primary {
+  background: linear-gradient(180deg, #b3823b, #724018 48%, #4f260e 50%, #815421);
+  border-radius: 3px;
+  color: #fff0c7;
+  text-shadow: 0 1px 2px #3d1507;
+  box-shadow: inset 0 0 0 2px #583315, inset 0 0 0 3px #e8b66b80, 0 3px 11px #000b;
+}
+
+.v4-bottom-nav {
+  background:
+    linear-gradient(180deg, #f4d18d38 1px, transparent 2px),
+    repeating-linear-gradient(90deg, transparent 0 calc(20% - 1px), #ad86443a calc(20% - 1px) 20%),
+    linear-gradient(180deg, #251e1af7, #0b111bf7 80%);
+}
+
+.v4-nav-item.active {
+  text-shadow: 0 0 10px #ea9f1caa;
+  background: radial-gradient(ellipse at center top, #c184363a, transparent 70%);
+  box-shadow: inset 0 2px #eac47b;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v4-btn {
+    transition: none;
+  }
+}

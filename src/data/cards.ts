@@ -443,7 +443,7 @@ export const CARDS_48: readonly CardStaticDef[] = [
     unlockRealm: 1,
     unlockMethod: 'opportunity',
     unlockNote: '剑修开局拥有，或炼气期机缘池获取',
-    artPath: '/cards/ink/sword.webp',
+    artPath: '/cards/v4/card_21.webp',
     sourceTableLine: 19107,
   },
   {
@@ -461,7 +461,7 @@ export const CARDS_48: readonly CardStaticDef[] = [
     unlockRealm: 1,
     unlockMethod: 'opportunity',
     unlockNote: '剑修开局拥有，或炼气期机缘池获取',
-    artPath: '/cards/sword.webp',
+    artPath: '/cards/v4/card_22.webp',
     sourceTableLine: 19153,
   },
   {
@@ -829,7 +829,7 @@ export const CARDS_48: readonly CardStaticDef[] = [
     unlockRealm: 1,
     unlockMethod: 'opportunity',
     unlockNote: '体修开局拥有，或炼气期机缘池获取',
-    artPath: '/cards/stone.webp',
+    artPath: '/cards/v4/card_42.webp',
     sourceTableLine: 21008,
   },
   {
@@ -847,7 +847,7 @@ export const CARDS_48: readonly CardStaticDef[] = [
     unlockRealm: 2,
     unlockMethod: 'opportunity',
     unlockNote: '器修开局拥有，或筑基期机缘池获取',
-    artPath: '/cards/seal.webp',
+    artPath: '/cards/v4/card_43.webp',
     sourceTableLine: 21118,
   },
 

@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
+import '../../styles/enemy-select-pilot.css'
 import { CARD_BY_ID } from '../../data/cards'
 import { ENEMY_BY_ID, TRAIT_BY_NAME } from '../../data/enemies'
 import { assetUrl, formatCompactNumber, formatRealmLabel } from '../../engine/format'
-import { canStartRealmBreakthrough, getActivePreset, getRequiredCultivation } from '../../engine/progression'
+import { canStartRealmBreakthrough, getRequiredCultivation } from '../../engine/progression'
 import type { PlayerSaveState } from '../../engine/types'
 import SvgIcon from './SvgIcon.vue'
 
@@ -24,7 +25,7 @@ const reqCult = computed(() => getRequiredCultivation(props.save.realm, props.sa
 const cultPct = computed(() =>
   props.save.ascended ? 100 : Math.min(100, Math.round((props.save.cultivation / Math.max(1, reqCult.value)) * 100)),
 )
-const activePreset = computed(() => getActivePreset(props.save))
+
 
 const modeLabel = (mode: string) => {
   if (mode === 'spar') return '日常切磋'
@@ -32,332 +33,39 @@ const modeLabel = (mode: string) => {
   if (mode === 'cross_realm') return '越境挑战'
   return '生死斗法'
 }
+
+const selectedId = ref('')
+const detailId = ref('')
+watch(() => props.save.enemyCandidates.map(c => c.candidateId).join('|'), () => {
+  if (!props.save.enemyCandidates.some(c => c.candidateId === selectedId.value)) selectedId.value = props.save.enemyCandidates[0]?.candidateId ?? ''
+  detailId.value = ''
+}, { immediate: true })
+const selected = computed(() => props.save.enemyCandidates.find(c => c.candidateId === selectedId.value))
+const detail = computed(() => props.save.enemyCandidates.find(c => c.candidateId === detailId.value))
+const art = (id: string) => assetUrl(ENEMY_BY_ID[id]?.artPath ?? '/ui-pilot/mountains.jpg')
+const scene = { '--wf-scene': `url('${assetUrl('/ui-pilot/mountains.jpg')}')`, '--wf-corner': `url('${assetUrl('/ui-pilot/corners.svg')}')` }
 </script>
-
 <template>
-  <div class="v4-page-scroll">
-    <div class="sel-header-card v4-panel">
-      <div class="sh-top">
-        <div>
-          <h2 class="v4-title" style="font-size: 20px">择敌问道</h2>
-          <div class="sh-realm">
-            {{ formatRealmLabel(save.realm, save.layer, save.ascended, save.daoLevel) }}
-            <span v-if="!save.ascended" class="v4-num"> · 修为 {{ formatCompactNumber(save.cultivation) }} / {{ formatCompactNumber(reqCult) }} ({{ cultPct }}%)</span>
-          </div>
-        </div>
-        <div class="sh-currencies v4-num">
-          <span class="cur-item"><SvgIcon name="stone" :size="15" />{{ formatCompactNumber(save.spiritStones) }}</span>
-          <span class="cur-item"><SvgIcon name="daoyuan" :size="15" />{{ save.daoYuan }}</span>
-        </div>
-      </div>
-
-      <!-- Current active opportunities strip -->
-      <div v-if="save.zaoHuaSlots.length > 0 || save.daoLawSlot || save.protectSlot || save.destinySlot" class="active-opp-strip">
-        <span v-for="z in save.zaoHuaSlots" :key="z.name" class="v4-pill v4-pill-gold">
-          {{ z.name }}({{ z.remainingBattles }}场)
-        </span>
-        <span v-if="save.daoLawSlot" class="v4-pill v4-pill-gold">法则·{{ save.daoLawSlot.name }}</span>
-        <span v-if="save.destinySlot" class="v4-pill v4-pill-gold">天命·{{ save.destinySlot.name }}({{ save.destinySlot.remainingBattles }})</span>
-        <span v-if="save.protectSlot" class="v4-pill v4-pill-safe">护命·{{ save.protectSlot.name }}</span>
-      </div>
+  <div class="v4-page-scroll wf-select" :style="scene">
+    <h2 class="wf-heading">择敌问道</h2><p class="wf-kicker">择一对手切磋 · 在战斗中精进修为</p>
+    <section class="wf-status">
+      <div><div class="wf-realm">{{ formatRealmLabel(save.realm, save.layer, save.ascended, save.daoLevel) }}</div><div v-if="!save.ascended" class="wf-cult">修为 {{ formatCompactNumber(save.cultivation) }} / {{ formatCompactNumber(reqCult) }}</div><div v-if="!save.ascended" class="wf-meter" role="progressbar" :aria-valuenow="cultPct" aria-valuemin="0" aria-valuemax="100" aria-label="修为进度"><i :style="{width: cultPct+'%'}" /></div></div>
+      <div class="wf-money"><span><SvgIcon name="stone" :size="17" /> 灵石 {{ formatCompactNumber(save.spiritStones) }}</span><span><SvgIcon name="daoyuan" :size="17" /> 道源 {{ save.daoYuan }}</span></div>
+      <div v-if="save.zaoHuaSlots.length || save.daoLawSlot || save.protectSlot || save.destinySlot" class="wf-opp"><span v-for="z in save.zaoHuaSlots" :key="z.name">{{ z.name }} · {{ z.remainingBattles }}场</span><span v-if="save.daoLawSlot">法则·{{ save.daoLawSlot.name }}</span><span v-if="save.destinySlot">天命·{{ save.destinySlot.name }}({{ save.destinySlot.remainingBattles }})</span><span v-if="save.protectSlot">护命·{{ save.protectSlot.name }}</span></div>
+    </section>
+    <div class="wf-special"><button v-if="btCheck.can" @click="emit('open-breakthrough')">{{ btCheck.isTribulation ? '开启九重天劫' : '前往境界突破试炼' }}</button><button v-if="save.ascended" @click="emit('open-endless')">无尽问道 · 最高{{ save.endlessHighestFloor }}层 · 安全挑战</button><button v-if="save.realm >= 2 || save.ascended || save.earlyUnlockedInheritances.length > 0" @click="emit('open-inheritance')">传承挑战</button></div>
+    <div class="wf-list">
+      <article v-for="cand in save.enemyCandidates" :key="cand.candidateId" class="wf-card" :class="{lethal:cand.isLethal,'is-selected':selectedId===cand.candidateId}">
+        <i v-for="c in ['tl','tr','br','bl']" :key="c" class="wf-corner" :class="c" />
+        <div class="wf-art"><img :src="art(cand.templateId)" alt=""/><span class="wf-mode">{{ modeLabel(cand.mode) }}</span></div>
+        <div class="wf-info"><div class="wf-name">{{ cand.name }} <span class="wf-quality">{{ cand.quality }}</span><span v-if="cand.specialEncounter" class="wf-quality">{{ cand.specialEncounter }}</span></div><div class="wf-sub">{{ formatRealmLabel(cand.realm,cand.layer) }} · {{ cand.style }}修</div><div class="wf-hp">生命 {{ formatCompactNumber(cand.maxHp) }} <i /></div><div class="wf-traits"><b v-for="t in cand.traits" :key="t">{{ t }}</b><span v-if="!cand.traits.length">无特殊能力</span></div><div class="wf-rewards"><span>修为 <b>+{{ formatCompactNumber(cand.baseCultivation) }}</b></span><span>灵石 <b>+{{ cand.baseSpiritStones }}</b></span><span>胜后三选一</span></div><div class="wf-risk">{{ cand.isLethal ? '战败坠入轮回' : '无死亡风险' }}</div><button v-if="cand.traits.length" class="wf-detail" type="button" :aria-expanded="detailId === cand.candidateId" @click="detailId=detailId===cand.candidateId?'':cand.candidateId">特性详情</button></div>
+        <button type="button" class="wf-pick" :aria-label="'选择'+cand.name" :aria-pressed="selectedId===cand.candidateId" @click="selectedId=cand.candidateId" />
+      </article>
     </div>
-
-    <!-- Breakthrough / Tribulation / Endless Entry Banners -->
-    <div class="special-entries">
-      <button
-        v-if="btCheck.can"
-        type="button"
-        class="v4-btn v4-btn-primary special-banner"
-        @click="emit('open-breakthrough')"
-      >
-        <SvgIcon name="breakthrough" :size="18" />
-        <span>{{ btCheck.isTribulation ? '修为已满 · 开启九重天劫渡劫飞升' : '修为已满 · 前往境界突破试炼' }}</span>
-      </button>
-
-      <button
-        v-if="save.ascended"
-        type="button"
-        class="v4-btn v4-btn-primary special-banner"
-        @click="emit('open-endless')"
-      >
-        <SvgIcon name="daoart" :size="18" />
-        <span>无尽问道（最高第 {{ save.endlessHighestFloor }} 层 · 安全挑战）</span>
-      </button>
-
-      <button
-        v-if="save.realm >= 2 || save.ascended || save.earlyUnlockedInheritances.length > 0"
-        type="button"
-        class="v4-btn special-banner"
-        @click="emit('open-inheritance')"
-      >
-        <SvgIcon name="nav-record" :size="17" />
-        <span>传承挑战（获取主功法 · 法宝 · 稀有灵牌）</span>
-      </button>
-    </div>
-
-    <!-- 3 Vertical Enemy Challenge Cards (NO predicted win rate! NO fixed opportunity quality!) -->
-    <div class="cand-list">
-      <div
-        v-for="cand in save.enemyCandidates"
-        :key="cand.candidateId"
-        class="v4-panel cand-card"
-        :class="{ lethal: cand.isLethal }"
-      >
-        <div class="cand-top">
-          <img
-            :src="assetUrl(ENEMY_BY_ID[cand.templateId]?.artPath ?? '/art/1.webp')"
-            :alt="cand.name"
-            class="cand-avatar"
-          />
-          <div class="cand-info">
-            <div class="cand-name-row">
-              <strong class="cand-name">{{ cand.name }}</strong>
-              <span class="v4-pill v4-pill-gold">{{ cand.quality }}</span>
-              <span v-if="cand.specialEncounter" class="v4-pill v4-pill-gold">{{ cand.specialEncounter }}</span>
-            </div>
-            <div class="cand-sub v4-num">
-              <span>{{ formatRealmLabel(cand.realm, cand.layer) }}</span>
-              <span>· {{ cand.style }}修</span>
-              <span>· 生命 {{ formatCompactNumber(cand.maxHp) }}</span>
-            </div>
-            <div class="cand-risk-row">
-              <span v-if="cand.isLethal" class="v4-pill v4-pill-danger">
-                <SvgIcon name="danger" :size="12" />{{ modeLabel(cand.mode) }} · 战败坠入轮回
-              </span>
-              <span v-else class="v4-pill v4-pill-safe">
-                <SvgIcon name="safe" :size="12" />{{ modeLabel(cand.mode) }} · 无死亡风险
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <div class="cand-traits">
-          <span v-if="cand.traits.length === 0" class="trait-desc">无特殊能力</span>
-          <div v-for="t in cand.traits" :key="t" class="trait-item">
-            <span class="t-name">{{ t }}</span>
-            <span class="t-rule">{{ TRAIT_BY_NAME[t]?.rule }}</span>
-          </div>
-        </div>
-
-        <div class="cand-foot">
-          <div class="cand-rewards v4-num">
-            <span>修为 +{{ formatCompactNumber(cand.baseCultivation) }}</span>
-            <span>灵石 +{{ cand.baseSpiritStones }}</span>
-            <span>胜后三选一天道机缘</span>
-          </div>
-          <button
-            type="button"
-            class="v4-btn"
-            :class="cand.isLethal ? 'v4-btn-danger' : 'v4-btn-primary'"
-            @click="emit('start-candidate', cand.candidateId)"
-          >
-            迎战
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Bottom Quick Preset Switcher (5 customizable presets, ZERO school bonus!) -->
-    <div class="v4-panel preset-bar">
-      <div class="preset-bar-head">
-        <span class="pb-label">当前修行预设：{{ activePreset.name }}（{{ CARD_BY_ID[activePreset.manualId]?.name }}）</span>
-      </div>
-      <div class="preset-btns">
-        <button
-          v-for="p in save.presets"
-          :key="p.id"
-          type="button"
-          class="v4-btn v4-btn-sm preset-chip"
-          :class="{ 'v4-btn-primary': p.id === save.activePresetId }"
-          @click="emit('switch-preset', p.id)"
-        >
-          {{ p.name }}
-        </button>
-      </div>
+    <section v-if="detail" class="wf-detail-panel"><b>{{ detail.name }} · 特性详情</b><div v-for="t in detail.traits" :key="t"><b>{{ t }}</b> {{ TRAIT_BY_NAME[t]?.rule }}<span v-if="TRAIT_BY_NAME[t]?.supplement"> · {{ TRAIT_BY_NAME[t]?.supplement }}</span></div><button @click="detailId=''">关闭详情</button></section>
+    <div class="wf-dock">
+    <label class="wf-preset">当前配置<select :value="save.activePresetId" @change="emit('switch-preset', Number(($event.target as HTMLSelectElement).value))"><option v-for="p in save.presets" :key="p.id" :value="p.id">{{ p.name }} · {{ CARD_BY_ID[p.manualId]?.name }}</option></select></label>
+    <button type="button" class="wf-start" :disabled="!selected" @click="selected && emit('start-candidate',selected.candidateId)">开始问道</button><p v-if="selected" class="wf-selected-label">已选 {{ selected.name }} · {{ selected.isLethal?'战败坠入轮回':'无死亡风险' }}</p>
     </div>
   </div>
 </template>
-
-<style scoped>
-.sel-header-card {
-  margin-bottom: 10px;
-}
-
-.sh-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 8px;
-}
-
-.sh-realm {
-  font-size: 13px;
-  color: var(--text-sub);
-  margin-top: 2px;
-}
-
-.sh-currencies {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 3px;
-  font-size: 13px;
-  color: var(--gold-bright);
-}
-
-.cur-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.active-opp-strip {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 8px;
-  padding-top: 8px;
-  border-top: 1px solid var(--border-soft);
-}
-
-.special-entries {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-bottom: 10px;
-}
-
-.special-banner {
-  width: 100%;
-  justify-content: center;
-}
-
-.cand-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-bottom: 12px;
-}
-
-.cand-card {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.cand-card.lethal {
-  border-color: rgba(230, 107, 101, 0.72);
-  background: linear-gradient(180deg, rgba(46, 20, 24, 0.92) 0%, rgba(16, 18, 28, 0.96) 100%);
-}
-
-.cand-top {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-}
-
-.cand-avatar {
-  width: 58px;
-  height: 58px;
-  border-radius: 8px;
-  object-fit: cover;
-  border: 1.5px solid var(--border);
-  flex-shrink: 0;
-}
-
-.cand-info {
-  flex: 1 1 auto;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.cand-name-row {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-
-.cand-name {
-  font-family: var(--font-serif);
-  font-size: 17px;
-  color: var(--gold-bright);
-}
-
-.cand-sub {
-  font-size: 12px;
-  color: var(--text-sub);
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-
-.cand-traits {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  padding: 6px 8px;
-  border-radius: 6px;
-  background: rgba(11, 16, 25, 0.65);
-  border: 1px solid var(--border-soft);
-}
-
-.trait-item {
-  font-size: 12px;
-  display: flex;
-  gap: 6px;
-}
-
-.t-name {
-  color: var(--gold);
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.t-rule, .trait-desc {
-  color: var(--text-sub);
-  font-size: 12px;
-}
-
-.cand-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.cand-rewards {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  font-size: 12px;
-  color: var(--text);
-}
-
-.preset-bar {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.pb-label {
-  font-size: 13px;
-  color: var(--gold);
-}
-
-.preset-btns {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 6px;
-}
-
-.preset-chip {
-  padding: 6px 4px;
-  font-size: 13px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-</style>
