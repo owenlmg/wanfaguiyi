@@ -485,19 +485,27 @@ export function pickStrikeUids(
   }
 
   if (strategy === 'search') {
-    // True exact engine evaluation on cloned battle state!
     let best = subsets[0]
-    let bestDmg = -1
+    let bestScore = -Infinity
     for (const sub of subsets) {
-      const clone: BattleState = structuredClone(state)
-      try {
-        const { log } = executeStrike(clone, sub)
-        if (log.totalDamage > bestDmg) {
-          bestDmg = log.totalDamage
-          best = sub
+      if (!validateSelection(state, sub).legal) continue
+      const first = structuredClone(state)
+      const { log } = executeStrike(first, sub)
+      if (first.status === 'victory') return sub
+      let futureDamage = 0
+      if (first.status === 'ongoing') {
+        maybeUseTreasuresAndDaoArt(first, strategy)
+        for (const next of generateLegalSubsets(first, first.flags.currentRoundMaxPlay, 4)) {
+          if (!validateSelection(first, next).legal) continue
+          const second = structuredClone(first)
+          const resolved = executeStrike(second, next).log
+          futureDamage = Math.max(futureDamage, resolved.totalDamage)
         }
-      } catch {
-        // skip invalid
+      }
+      const score = log.totalDamage + 0.85 * futureDamage
+      if (score > bestScore) {
+        bestScore = score
+        best = sub
       }
     }
     return best

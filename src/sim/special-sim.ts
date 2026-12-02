@@ -214,7 +214,7 @@ function run720EvolutionContribution() {
   }
 }
 
-function runMainlineCampaignSim() {
+function runMainlineCampaignSim(policy?: SimStrategyId) {
   // Simulates full campaign from Realm 1 Layer 1 -> Realm 9 Layer 9 -> 9-Heaven Tribulation Ascension
   // for all 5 manuals using the actual progression + combat engines!
   const summary: Record<
@@ -238,7 +238,7 @@ function runMainlineCampaignSim() {
       seed: `camp-${manualId}-v4`,
     })
     const rng = new SeededRNG(`camp-ai-${manualId}`)
-    const strat = defaultStrategyForTier('standard', manualId)
+    const strat = policy ?? defaultStrategyForTier('standard', manualId)
     let btCooldown = 0
     let lastBattleLost = false
 
@@ -523,6 +523,14 @@ function runHighRiskComboStressTests() {
 function main() {
   const outArg = process.argv.slice(2).find(a => a.startsWith('--out='))
   const outPath = outArg ? outArg.split('=')[1] : 'reports/v4-special-sim.json'
+
+  if (process.argv.includes('--campaign-search-only')) {
+    const campaign = runMainlineCampaignSim('search')
+    mkdirSync(path.dirname(path.resolve(outPath)), { recursive: true })
+    writeFileSync(outPath, JSON.stringify({ campaign, policy: 'search', maxAttempts: 3500 }, null, 2), 'utf8')
+    console.log(campaign)
+    return
+  }
 
   console.log('[V4 Special Sim] 1/5 Running 6-strategy comparison...')
   const strategies = runStrategyComparison()
