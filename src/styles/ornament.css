@@ -1,8 +1,6 @@
 /* Shared metalwork and mist layers from the enemy-selection visual direction. */
 .v4-shell {
-  background:
-    linear-gradient(180deg, #0a0f19a8, #080c17ea 48%, #080d18f5),
-    url('/ui-pilot/mountains.jpg') center 25% / cover;
+  background: linear-gradient(180deg, #0b1019, #080c17 50%, #070b14);
 }
 
 .v4-title {

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { ENEMY_BY_ID, TRIBULATION_STAGES, getBreakthroughTrialConfig } from '../../data/enemies'
+import { getEnemyArtUrl, getSceneBgUrl, getTraitArtUrl } from '../../data/v3-assets'
 import { formatCompactNumber, formatRealmLabel } from '../../engine/format'
 import { canStartRealmBreakthrough, getRequiredCultivation } from '../../engine/progression'
 import { REALM_NAMES } from '../../engine/types'
@@ -23,10 +24,14 @@ const nextRealmName = computed(() =>
 const reqCult = computed(() => getRequiredCultivation(props.save.realm, 9))
 const trialSpec = computed(() => getBreakthroughTrialConfig(props.save.realm, props.save.tribulation?.stage ?? 1))
 const trialTpl = computed(() => ENEMY_BY_ID[trialSpec.value.templateId])
+const trialArtSrc = computed(() => getEnemyArtUrl(trialSpec.value.templateId, trialTpl.value?.artPath))
+const btBgStyle = {
+  backgroundImage: `linear-gradient(180deg, rgba(10, 15, 25, 0.56), rgba(8, 12, 22, 0.94)), url('${getSceneBgUrl('breakthrough')}')`,
+}
 </script>
 
 <template>
-  <div class="bt-page">
+  <div class="bt-page" :style="btBgStyle">
     <header class="v4-topbar">
       <button type="button" class="v4-back-btn" @click="emit('back')">
         <SvgIcon name="back" :size="16" />返回
@@ -59,7 +64,13 @@ const trialTpl = computed(() => ENEMY_BY_ID[trialSpec.value.templateId])
 
       <!-- 9-Heaven Tribulation 3-stage breakdown when realm === 9 -->
       <div v-if="save.realm === 9" class="v4-panel" style="display: flex; flex-direction: column; gap: 8px">
-        <h3 class="v4-title" style="font-size: 16px">飞升三劫（关间重置资源，可自由换装）</h3>
+        <div class="trial-art-head">
+          <img v-if="trialArtSrc" :src="trialArtSrc" alt="九重天劫" class="trial-portrait" />
+          <div>
+            <h3 class="v4-title" style="font-size: 16px">飞升三劫</h3>
+            <div style="font-size: 12px; color: var(--text-sub); margin-top: 2px">关间重置资源，可自由换装</div>
+          </div>
+        </div>
         <div
           v-for="stg in TRIBULATION_STAGES"
           :key="stg.stage"
@@ -76,18 +87,33 @@ const trialTpl = computed(() => ENEMY_BY_ID[trialSpec.value.templateId])
             </span>
           </div>
           <div style="font-size: 12px; color: var(--text-sub)">{{ stg.subtitle }}</div>
-          <div style="font-size: 12px; color: var(--gold); margin-top: 4px">特性：{{ stg.traits.join(' · ') }}</div>
+          <div class="bt-trait-chips">
+            <span v-for="t in stg.traits" :key="t" class="bt-trait-chip">
+              <img v-if="getTraitArtUrl(t)" :src="getTraitArtUrl(t)" alt="" class="bt-trait-thumb" loading="lazy" />
+              <span>{{ t }}</span>
+            </span>
+          </div>
         </div>
       </div>
 
       <!-- Standard Realm 1-8 Trial (Single source of truth from getBreakthroughTrialConfig) -->
       <div v-else class="v4-panel" style="display: flex; flex-direction: column; gap: 8px">
-        <h3 class="v4-title" style="font-size: 16px">突破试炼 · {{ trialSpec.name }}</h3>
-        <p style="margin: 0; font-size: 13px; color: var(--text-sub)">{{ trialTpl?.title }}</p>
+        <div class="trial-art-head">
+          <img v-if="trialArtSrc" :src="trialArtSrc" :alt="trialSpec.name" class="trial-portrait" />
+          <div style="flex: 1; min-width: 0">
+            <h3 class="v4-title" style="font-size: 16px">突破试炼 · {{ trialSpec.name }}</h3>
+            <p style="margin: 3px 0 0; font-size: 13px; color: var(--text-sub)">{{ trialTpl?.title }}</p>
+          </div>
+        </div>
         <div style="font-size: 13px" class="v4-num">
           试炼强度：{{ formatRealmLabel(trialSpec.realm, trialSpec.layer) }} · {{ trialSpec.quality }}资质 · 生命 {{ formatCompactNumber(trialSpec.hp) }}（溢出修为突破后完整保留）
         </div>
-        <div style="font-size: 12px; color: var(--gold)">试炼特性：{{ trialSpec.traits.join(' · ') }}</div>
+        <div class="bt-trait-chips">
+          <span v-for="t in trialSpec.traits" :key="t" class="bt-trait-chip">
+            <img v-if="getTraitArtUrl(t)" :src="getTraitArtUrl(t)" alt="" class="bt-trait-thumb" loading="lazy" />
+            <span>{{ t }}</span>
+          </span>
+        </div>
       </div>
 
       <div class="v4-panel risk-warn">
@@ -120,12 +146,56 @@ const trialTpl = computed(() => ENEMY_BY_ID[trialSpec.value.templateId])
   flex-direction: column;
   height: 100%;
   overflow: hidden;
+  background-size: cover;
+  background-position: center top;
 }
 
 .bt-body {
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+.trial-art-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.trial-portrait {
+  width: 64px;
+  height: 64px;
+  border-radius: 6px;
+  object-fit: cover;
+  border: 1.5px solid var(--gold);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.65);
+  flex-shrink: 0;
+}
+
+.bt-trait-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.bt-trait-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px 2px 3px;
+  border-radius: 5px;
+  border: 1px solid var(--border-soft);
+  background: rgba(11, 16, 25, 0.78);
+  font-size: 12px;
+  color: var(--gold);
+}
+
+.bt-trait-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 3px;
+  object-fit: cover;
 }
 
 .bt-arrow-row {

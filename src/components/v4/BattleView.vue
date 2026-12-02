@@ -3,15 +3,25 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { CARD_BY_ID, getCardDisplayName } from '../../data/cards'
 import { ENEMY_BY_ID, TRAIT_BY_NAME } from '../../data/enemies'
 import { OPPORTUNITY_BY_NAME } from '../../data/opportunities'
+import {
+  getCardArtUrl,
+  getEnemyArtUrl,
+  getOpportunityArtUrl,
+  getRarityFrameUrl,
+  getSceneBgUrl,
+  getTraitArtUrl,
+} from '../../data/v3-assets'
 import { canActivateDaoArt, getDaoArtCost, hasAwakening, hasEvo } from '../../engine/card-helpers'
 import { validateSelection } from '../../engine/combat'
 import type { TreasureActiveAction } from '../../engine/combat'
-import { assetUrl, formatCompactNumber, formatExactNumber, formatRealmLabel } from '../../engine/format'
+import { formatCompactNumber, formatRealmLabel } from '../../engine/format'
 import { getRequiredCultivation } from '../../engine/progression'
-import { EVOLUTION_TIER_KEYS } from '../../engine/types'
-import type { BattleState, EvolutionOption, PlayerSaveState } from '../../engine/types'
+import { EVOLUTION_TIER_GRADES, EVOLUTION_TIER_KEYS, GRADE_NAMES } from '../../engine/types'
+import type { BattleState, PlayerSaveState } from '../../engine/types'
+import { audioManager } from '../../sound'
 import CardTile from './CardTile.vue'
 import SvgIcon from './SvgIcon.vue'
+import V3FxPlayer from './V3FxPlayer.vue'
 
 const props = defineProps<{
   save: PlayerSaveState
@@ -34,21 +44,42 @@ const showTraitModal = ref<string | null>(null)
 const showOppModal = ref(false)
 const showWanfaModal = ref(false)
 const activeTreasureModal = ref<string | null>(null)
+const zoomedFixedSlot = ref<{ slotLabel: string; cardId: string; subtitle?: string } | null>(null)
 const treasureFeedback = ref('')
+const corruptFxKey = ref(0)
+let lastCorruptRound = -1
+
+const battleBgStyle = {
+  backgroundImage: `url('${getSceneBgUrl('battle')}')`,
+}
+
+const fxDisabled = computed(
+  () => !props.save.settings.particles || props.save.settings.animationSpeed === 'instant',
+)
 
 const isWanfaLawActive = computed(
   () => (props.battle.activeDaoLaw ?? props.battle.flags.currentReincarnationLaw ?? null) === '万法随心',
 )
 
-// Clear selection whenever hand refreshes
+// Clear selection whenever hand refreshes, and fire non-blocking V3 corrupt FX/SFX if a hand card is eroded
 watch(
   () => props.battle.round + '-' + props.battle.hand.map(h => h.uid).join(','),
   () => {
     selectedUids.value = []
+    const hasEroded = props.battle.hand.some(h => h.erodedPct > 0)
+    if (hasEroded && props.battle.round !== lastCorruptRound) {
+      lastCorruptRound = props.battle.round
+      corruptFxKey.value += 1
+      audioManager.play('corrupt')
+    }
   },
+  { immediate: true },
 )
 
 const enemyTpl = computed(() => ENEMY_BY_ID[props.battle.enemy.templateId])
+const enemyArtSrc = computed(() =>
+  getEnemyArtUrl(props.battle.enemy.templateId, enemyTpl.value?.artPath ?? '/art/1.webp'),
+)
 const enemyHpPct = computed(() =>
   Math.max(0, Math.min(100, (props.battle.enemy.hp / Math.max(1, props.battle.enemy.maxHp)) * 100)),
 )
@@ -80,7 +111,7 @@ const activeOpps = computed(() => {
   return list
 })
 
-// Hand layout: 5 -> 3+2 centered; 6 -> 3+3; 7..8 -> 4 cols; 9..10 -> compact 5/3 scrollable grid
+// Hand layout: 5 -> 3+2 centered; 6 -> 3+3; 7..8 -> 4 cols; 9..10 -> compact scrollable grid
 const handRow1 = computed(() => {
   const n = props.battle.hand.length
   if (n === 5) return props.battle.hand.slice(0, 3)
@@ -117,11 +148,13 @@ function toggleCard(uid: string) {
   const idx = selectedUids.value.indexOf(uid)
   if (idx >= 0) {
     selectedUids.value.splice(idx, 1)
+    audioManager.play('release')
   } else {
     const next = [...selectedUids.value, uid]
     const check = validateSelection(props.battle, next)
     if (check.legal || next.length <= props.battle.flags.currentRoundMaxPlay + 2) {
       selectedUids.value = next
+      audioManager.play('select')
     }
   }
 }
@@ -130,6 +163,22 @@ function handleStrike() {
   if (props.busy || !validation.value.legal) return
   emit('strike', selectedUids.value.slice())
 }
+
+function openFixedZoom(slotLabel: string, cardId: string | null, subtitle?: string) {
+  const resolvedId = cardId ?? props.battle.manualId
+  if (!resolvedId) return
+  audioManager.play('inspect')
+  zoomedFixedSlot.value = { slotLabel, cardId: resolvedId, subtitle }
+}
+
+const zoomedCardDef = computed(() => (zoomedFixedSlot.value ? CARD_BY_ID[zoomedFixedSlot.value.cardId] : null))
+const zoomedCardOwned = computed(() => (zoomedFixedSlot.value ? props.battle.cards[zoomedFixedSlot.value.cardId] ?? null : null))
+const zoomedCardGrade = computed(() => zoomedCardOwned.value?.grade ?? 0)
+const zoomedCardName = computed(() =>
+  zoomedFixedSlot.value
+    ? getCardDisplayName(zoomedFixedSlot.value.cardId, zoomedCardGrade.value, zoomedCardOwned.value?.customName)
+    : '',
+)
 
 function runTreasureAction(action: TreasureActiveAction) {
   emit('treasure-action', action)
@@ -156,10 +205,12 @@ function onKeydown(e: KeyboardEvent) {
   if (e.key === 'Escape') {
     showTraitModal.value = null
     showOppModal.value = false
+    showWanfaModal.value = false
     activeTreasureModal.value = null
+    zoomedFixedSlot.value = null
     return
   }
-  if (props.busy || showTraitModal.value || showOppModal.value || activeTreasureModal.value) return
+  if (props.busy || showTraitModal.value || showOppModal.value || showWanfaModal.value || activeTreasureModal.value || zoomedFixedSlot.value) return
   if (e.key >= '1' && e.key <= '9') {
     const idx = Number(e.key) - 1
     if (props.battle.hand[idx]) toggleCard(props.battle.hand[idx].uid)
@@ -189,6 +240,9 @@ const manualDisplayName = computed(() => CARD_BY_ID[props.battle.manualId]?.name
 
 <template>
   <div class="battle-screen">
+    <div class="battle-scene-bg" :style="battleBgStyle" />
+    <div class="battle-scene-veil" />
+
     <!-- 1. Top Compact Info Bar (top-right 56x56 safe zone kept strictly empty!) -->
     <header class="v4-topbar battle-topbar">
       <div class="tb-left">
@@ -211,10 +265,10 @@ const manualDisplayName = computed(() => CARD_BY_ID[props.battle.manualId]?.name
       </div>
     </header>
 
-    <!-- 2. Enemy Hero Zone (~24% height, aligned with Prototype 28 wide enemy illustration + integrated HP bar) -->
+    <!-- 2. Enemy Hero Zone (same V3 enemy portrait as EnemySelectView) -->
     <section class="enemy-zone">
       <img
-        :src="assetUrl(enemyTpl?.artPath ?? '/art/1.webp')"
+        :src="enemyArtSrc"
         :alt="battle.enemy.name"
         class="enemy-hero-backdrop"
       />
@@ -225,6 +279,9 @@ const manualDisplayName = computed(() => CARD_BY_ID[props.battle.manualId]?.name
       </div>
 
       <div class="enemy-inner">
+        <div class="enemy-portrait-frame">
+          <img :src="enemyArtSrc" :alt="battle.enemy.name" class="enemy-portrait-img" />
+        </div>
         <div class="enemy-meta">
           <div class="enemy-name-line">
             <span class="enemy-name">{{ battle.enemy.name }}</span>
@@ -258,10 +315,15 @@ const manualDisplayName = computed(() => CARD_BY_ID[props.battle.manualId]?.name
       </div>
     </section>
 
-    <!-- 3. Compact Fixed Equipment & Treasures Strip (~10% height, thumbnail + name per UI spec, >=44px tall) -->
-    <section class="fixed-strip">
-      <button type="button" class="fixed-chip" @click="emit('inspect-card', battle.manualId)">
-        <img :src="assetUrl(CARD_BY_ID[battle.manualId]?.artPath)" alt="功法" class="fc-thumb" />
+    <!-- 3. Compact Fixed Equipment & Treasures Strip (tap any item to enlarge/inspect!) -->
+    <section class="fixed-strip" aria-label="固定装备栏">
+      <button
+        type="button"
+        class="fixed-chip"
+        :class="`grade-border-${battle.cards[battle.manualId]?.grade ?? 0}`"
+        @click="openFixedZoom('主功法', battle.manualId)"
+      >
+        <img :src="getCardArtUrl(battle.manualId, CARD_BY_ID[battle.manualId]?.artPath)" alt="功法" class="fc-thumb" />
         <div class="fc-txt">
           <span class="fc-label">功法</span>
           <span class="fc-name">{{ manualDisplayName }}</span>
@@ -270,11 +332,15 @@ const manualDisplayName = computed(() => CARD_BY_ID[props.battle.manualId]?.name
       <button
         type="button"
         class="fixed-chip"
-        @click="battle.equipmentId && emit('inspect-card', battle.equipmentId)"
+        :class="`grade-border-${battle.equipmentId ? (battle.cards[battle.equipmentId]?.grade ?? 0) : (battle.cards[battle.manualId]?.grade ?? 0)}`"
+        @click="battle.useBodyAsWeapon
+          ? openFixedZoom('以身为器', battle.manualId, '九转玄功专属：不假外物，肉身即兵')
+          : openFixedZoom('装备', battle.equipmentId)"
       >
         <img
-          v-if="battle.equipmentId && !battle.useBodyAsWeapon"
-          :src="assetUrl(CARD_BY_ID[battle.equipmentId]?.artPath)"
+          :src="battle.equipmentId && !battle.useBodyAsWeapon
+            ? getCardArtUrl(battle.equipmentId, CARD_BY_ID[battle.equipmentId]?.artPath)
+            : getCardArtUrl(battle.manualId, CARD_BY_ID[battle.manualId]?.artPath)"
           alt="装备"
           class="fc-thumb"
         />
@@ -283,8 +349,13 @@ const manualDisplayName = computed(() => CARD_BY_ID[props.battle.manualId]?.name
           <span class="fc-name">{{ equipDisplayName }}</span>
         </div>
       </button>
-      <button type="button" class="fixed-chip" @click="emit('inspect-card', battle.moveId)">
-        <img :src="assetUrl(CARD_BY_ID[battle.moveId]?.artPath)" alt="招式" class="fc-thumb" />
+      <button
+        type="button"
+        class="fixed-chip"
+        :class="`grade-border-${battle.cards[battle.moveId]?.grade ?? 0}`"
+        @click="openFixedZoom('招式', battle.moveId)"
+      >
+        <img :src="getCardArtUrl(battle.moveId, CARD_BY_ID[battle.moveId]?.artPath)" alt="招式" class="fc-thumb" />
         <div class="fc-txt">
           <span class="fc-label">招式</span>
           <span class="fc-name">{{ moveDisplayName }}</span>
@@ -297,7 +368,7 @@ const manualDisplayName = computed(() => CARD_BY_ID[props.battle.manualId]?.name
         class="fixed-chip treasure-chip"
         @click="activeTreasureModal = tid"
       >
-        <img :src="assetUrl(CARD_BY_ID[tid]?.artPath)" alt="法宝" class="fc-thumb" />
+        <img :src="getCardArtUrl(tid, CARD_BY_ID[tid]?.artPath)" alt="法宝" class="fc-thumb" />
         <div class="fc-txt">
           <span class="fc-label"><SvgIcon name="treasure" :size="11" />法宝</span>
           <span class="fc-name">
@@ -309,14 +380,18 @@ const manualDisplayName = computed(() => CARD_BY_ID[props.battle.manualId]?.name
       </button>
     </section>
 
-    <!-- 4. Hand Cards Area (~38% height): 5 cards = 3+2 centered; 7-10 cards = scrollable readable grid -->
+    <!-- 4. Hand Cards Area -->
     <section class="hand-zone" :class="{ scrollable: battle.hand.length > 6 }">
+      <!-- Non-blocking V3 Erosion FX when enemy corrupts hand -->
+      <div v-if="corruptFxKey > 0" class="hand-fx-anchor" aria-hidden="true">
+        <V3FxPlayer fx-key="corrupt" :play-key="corruptFxKey" :size="172" :disabled="fxDisabled" />
+      </div>
+
       <div class="hand-header">
         <span class="hand-count v4-num">
           手牌 {{ battle.hand.length }} 张 · 已选 {{ selectedUids.length }} / {{ battle.flags.currentRoundMaxPlay }}
         </span>
         <div style="display: flex; gap: 6px; align-items: center">
-          <!-- WF-003: 万法随心 per-round designated draw button -->
           <button
             v-if="isWanfaLawActive"
             type="button"
@@ -402,7 +477,6 @@ const manualDisplayName = computed(() => CARD_BY_ID[props.battle.manualId]?.name
 
     <!-- 5. Action Bar & Player Cultivation Progress (NO Player HP! NO Predicted Damage! NO Discard!) -->
     <section class="action-zone">
-      <!-- Optional inline switches (三昧燃灵 / 焚灵成魔) -->
       <div v-if="hasSanmeiInSelected || canDemonBurnAll" class="opt-switches">
         <button
           v-if="hasSanmeiInSelected"
@@ -425,7 +499,6 @@ const manualDisplayName = computed(() => CARD_BY_ID[props.battle.manualId]?.name
       </div>
 
       <div class="action-main-row">
-        <!-- Qi & Dao Art -->
         <div class="qi-col">
           <div class="qi-top v4-num">
             <span>灵力 {{ battle.qi }} / 100</span>
@@ -448,7 +521,6 @@ const manualDisplayName = computed(() => CARD_BY_ID[props.battle.manualId]?.name
           </div>
         </div>
 
-        <!-- Primary Strike Button (ONLY displays 出招, NO predicted damage!) -->
         <button
           type="button"
           class="v4-btn v4-btn-primary strike-btn"
@@ -459,12 +531,10 @@ const manualDisplayName = computed(() => CARD_BY_ID[props.battle.manualId]?.name
         </button>
       </div>
 
-      <!-- Validation hint when disabled -->
       <div v-if="!validation.legal && selectedUids.length > 0" class="illegal-hint">
         {{ validation.reason }}
       </div>
 
-      <!-- Compact Player Realm Progress (NOT player HP!) -->
       <div class="player-progress-bar">
         <span class="pp-label">修为</span>
         <div class="pp-track">
@@ -474,10 +544,72 @@ const manualDisplayName = computed(() => CARD_BY_ID[props.battle.manualId]?.name
       </div>
     </section>
 
-    <!-- Trait Detail Modal (Read-only) -->
+    <!-- Fixed Equipment Enlarged Card Preview Modal -->
+    <div v-if="zoomedFixedSlot && zoomedCardDef" class="v4-modal-backdrop" @click.self="zoomedFixedSlot = null">
+      <div class="v4-modal fixed-zoom-modal" role="dialog" :aria-label="`${zoomedFixedSlot.slotLabel}放大查看`">
+        <div class="v4-modal-head">
+          <span class="v4-pill v4-pill-gold">{{ zoomedFixedSlot.slotLabel }}</span>
+          <h3 class="v4-title" style="font-size: 17px">{{ zoomedCardName }}</h3>
+        </div>
+        <div class="v4-modal-body fixed-zoom-body">
+          <div class="zoom-card-stage">
+            <div class="zoom-framed-card">
+              <img
+                :src="getCardArtUrl(zoomedFixedSlot.cardId, zoomedCardDef.artPath)"
+                :alt="zoomedCardName"
+                class="zoom-card-art"
+              />
+              <img :src="getRarityFrameUrl(zoomedCardGrade)" alt="" class="zoom-card-frame" aria-hidden="true" />
+            </div>
+            <div class="zoom-card-meta">
+              <div class="zoom-badges">
+                <span class="v4-pill" :style="{ color: `var(--grade-${zoomedCardGrade})`, borderColor: `var(--grade-${zoomedCardGrade})` }">
+                  {{ GRADE_NAMES[zoomedCardGrade] }}
+                </span>
+                <span v-if="zoomedCardOwned" class="v4-pill v4-pill-gold v4-num">Lv.{{ zoomedCardOwned.level }}</span>
+                <span class="v4-pill">{{ zoomedCardDef.roleTag }}</span>
+              </div>
+              <p v-if="zoomedFixedSlot.subtitle" class="zoom-sub-note">{{ zoomedFixedSlot.subtitle }}</p>
+              <p class="zoom-desc">{{ zoomedCardDef.baseSummary }}</p>
+              <p class="zoom-awake">
+                <strong>{{ zoomedCardDef.awakeningName }}：</strong>{{ zoomedCardDef.awakeningSummary }}
+              </p>
+              <div v-if="zoomedCardOwned && zoomedCardGrade >= 2" class="zoom-evos">
+                <span
+                  v-for="(tk, idx) in EVOLUTION_TIER_KEYS"
+                  :key="tk"
+                  v-show="zoomedCardOwned.grade >= idx + 2 && zoomedCardOwned.evolutions[tk]"
+                  class="v4-pill v4-pill-gold"
+                >
+                  {{ EVOLUTION_TIER_GRADES[idx] }}·{{ zoomedCardOwned.evolutions[tk] }}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="v4-modal-foot">
+          <button
+            type="button"
+            class="v4-btn"
+            @click="emit('inspect-card', zoomedFixedSlot!.cardId); zoomedFixedSlot = null"
+          >
+            查看完整详情
+          </button>
+          <button type="button" class="v4-btn v4-btn-primary" @click="zoomedFixedSlot = null">关闭</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Trait Detail Modal (Read-only with V3 trait illustration) -->
     <div v-if="showTraitModal" class="v4-modal-backdrop" @click.self="showTraitModal = null">
       <div class="v4-modal">
         <div class="v4-modal-head">
+          <img
+            v-if="getTraitArtUrl(showTraitModal)"
+            :src="getTraitArtUrl(showTraitModal)"
+            :alt="showTraitModal"
+            class="modal-head-thumb"
+          />
           <h3 class="v4-title" style="font-size: 17px">敌方特性 · {{ showTraitModal }}</h3>
         </div>
         <div class="v4-modal-body">
@@ -495,19 +627,27 @@ const manualDisplayName = computed(() => CARD_BY_ID[props.battle.manualId]?.name
       </div>
     </div>
 
-    <!-- Active Opportunities Modal -->
+    <!-- Active Opportunities Modal (with V3 opportunity illustrations) -->
     <div v-if="showOppModal" class="v4-modal-backdrop" @click.self="showOppModal = false">
       <div class="v4-modal">
         <div class="v4-modal-head">
           <h3 class="v4-title" style="font-size: 17px">当前生效机缘</h3>
         </div>
         <div class="v4-modal-body" style="display: flex; flex-direction: column; gap: 8px">
-          <div v-for="o in activeOpps" :key="o.name" class="v4-panel">
-            <div style="display: flex; justify-content: space-between; margin-bottom: 4px">
-              <strong style="color: var(--gold-bright)">{{ o.name }}</strong>
-              <span class="v4-pill">{{ o.category }}</span>
+          <div v-for="o in activeOpps" :key="o.name" class="v4-panel opp-modal-item">
+            <img
+              v-if="getOpportunityArtUrl(o.name)"
+              :src="getOpportunityArtUrl(o.name)"
+              :alt="o.name"
+              class="opp-modal-thumb"
+            />
+            <div style="flex: 1; min-width: 0">
+              <div style="display: flex; justify-content: space-between; margin-bottom: 4px; gap: 6px">
+                <strong style="color: var(--gold-bright)">{{ o.name }}</strong>
+                <span class="v4-pill">{{ o.category }}</span>
+              </div>
+              <div style="font-size: 13px; color: var(--text-sub)">{{ o.detail }}</div>
             </div>
-            <div style="font-size: 13px; color: var(--text-sub)">{{ o.detail }}</div>
           </div>
         </div>
         <div class="v4-modal-foot">
@@ -545,10 +685,15 @@ const manualDisplayName = computed(() => CARD_BY_ID[props.battle.manualId]?.name
       </div>
     </div>
 
-    <!-- Treasure Active Operation Modal -->
+    <!-- Treasure Active Operation Modal (with V3 framed card preview) -->
     <div v-if="activeTreasureModal" class="v4-modal-backdrop" @click.self="activeTreasureModal = null">
       <div class="v4-modal">
         <div class="v4-modal-head">
+          <img
+            :src="getCardArtUrl(activeTreasureModal, CARD_BY_ID[activeTreasureModal]?.artPath)"
+            :alt="getCardDisplayName(activeTreasureModal, battle.cards[activeTreasureModal]?.grade ?? 0)"
+            class="modal-head-thumb"
+          />
           <h3 class="v4-title" style="font-size: 17px">
             法宝 · {{ getCardDisplayName(activeTreasureModal, battle.cards[activeTreasureModal]?.grade ?? 0) }}
           </h3>
@@ -559,7 +704,6 @@ const manualDisplayName = computed(() => CARD_BY_ID[props.battle.manualId]?.name
           </div>
           <div v-if="treasureFeedback" class="v4-pill v4-pill-gold">{{ treasureFeedback }}</div>
 
-          <!-- 聚灵葫芦 -->
           <template v-if="activeTreasureModal === 'card_14'">
             <div class="v4-num">当前储灵：{{ battle.flags.gourdStoredQi }} / {{ battle.flags.gourdMaxStorage }}</div>
             <button
@@ -572,7 +716,6 @@ const manualDisplayName = computed(() => CARD_BY_ID[props.battle.manualId]?.name
             </button>
           </template>
 
-          <!-- 乾坤镜 -->
           <template v-else-if="activeTreasureModal === 'card_15'">
             <div class="v4-num">剩余映照：{{ battle.flags.mirrorCloneUsesLeft }} ｜ 留影：{{ battle.flags.mirrorRetainUsesLeft }}</div>
             <div v-for="h in battle.hand.filter(x => !x.isMirror)" :key="h.uid" class="tre-row">
@@ -598,7 +741,6 @@ const manualDisplayName = computed(() => CARD_BY_ID[props.battle.manualId]?.name
             </div>
           </template>
 
-          <!-- 镇天塔 -->
           <template v-else-if="activeTreasureModal === 'card_16'">
             <div class="v4-num">剩余镇封次数：{{ battle.flags.towerSealUsesLeft }}</div>
             <div style="display: flex; flex-wrap: wrap; gap: 6px">
@@ -623,7 +765,6 @@ const manualDisplayName = computed(() => CARD_BY_ID[props.battle.manualId]?.name
             </button>
           </template>
 
-          <!-- 造化鼎 -->
           <template v-else-if="activeTreasureModal === 'card_17'">
             <div class="v4-num">剩余炼法次数：{{ battle.flags.cauldronRefineUsesLeft }}</div>
             <div v-for="h in battle.hand.filter(x => !x.isMirror)" :key="h.uid" class="tre-row">
@@ -639,7 +780,6 @@ const manualDisplayName = computed(() => CARD_BY_ID[props.battle.manualId]?.name
             </div>
           </template>
 
-          <!-- 光阴轮 (independent nodes per V4 ruling!) -->
           <template v-else-if="activeTreasureModal === 'card_18'">
             <div class="v4-num">当前时光：{{ Math.floor(battle.flags.wheelTime) }} / 100</div>
             <button
@@ -689,13 +829,41 @@ const manualDisplayName = computed(() => CARD_BY_ID[props.battle.manualId]?.name
 
 <style scoped>
 .battle-screen {
+  position: relative;
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   height: 100%;
   padding-bottom: calc(var(--nav-height) + var(--safe-bottom));
   overflow: hidden;
-  background: radial-gradient(ellipse at top, #152034 0%, #0B1019 65%);
+  background: #0B1019;
+}
+
+.battle-scene-bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center top;
+  opacity: 0.45;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.battle-scene-veil {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(8, 12, 22, 0.58) 0%, rgba(8, 12, 22, 0.82) 55%, rgba(8, 12, 22, 0.94) 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.battle-topbar,
+.enemy-zone,
+.fixed-strip,
+.hand-zone,
+.action-zone {
+  position: relative;
+  z-index: 2;
 }
 
 .battle-topbar {
@@ -739,11 +907,11 @@ const manualDisplayName = computed(() => CARD_BY_ID[props.battle.manualId]?.name
   cursor: pointer;
 }
 
-/* 2. Enemy Zone (~22-24%) */
+/* 2. Enemy Zone */
 .enemy-zone {
   position: relative;
   margin: 6px 10px;
-  border-radius: 3px;
+  border-radius: 4px;
   border: 1px solid #a58046;
   background: #101725;
   box-shadow: 0 4px 12px #06070d, inset 0 0 0 2px #0b0f17;
@@ -757,15 +925,16 @@ const manualDisplayName = computed(() => CARD_BY_ID[props.battle.manualId]?.name
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 64% 27%;
-  opacity: 0.9;
+  object-position: 70% 25%;
+  opacity: 0.32;
+  filter: blur(2px) saturate(1.1);
   pointer-events: none;
 }
 
 .enemy-hero-veil {
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, #070c16f5 0%, #070c16b0 41%, #070c1620 80%), linear-gradient(0deg, #070c16cc, transparent 60%);
+  background: linear-gradient(90deg, rgba(7, 12, 22, 0.92) 0%, rgba(7, 12, 22, 0.72) 55%, rgba(7, 12, 22, 0.55) 100%);
   pointer-events: none;
 }
 
@@ -802,10 +971,28 @@ const manualDisplayName = computed(() => CARD_BY_ID[props.battle.manualId]?.name
   z-index: 2;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 10px 10px;
-  min-height: clamp(76px, 16dvh, 160px);
+  gap: 9px;
+  padding: 8px 10px 11px;
+  min-height: clamp(72px, 13dvh, 118px);
+}
+
+.enemy-portrait-frame {
+  width: 58px;
+  height: 58px;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1.5px solid #d5ab66;
+  background: #0B1019;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
+  flex-shrink: 0;
+}
+
+.enemy-portrait-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+  display: block;
 }
 
 .enemy-meta {
@@ -813,13 +1000,13 @@ const manualDisplayName = computed(() => CARD_BY_ID[props.battle.manualId]?.name
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
 }
 
 .enemy-name-line {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   flex-wrap: wrap;
 }
 
@@ -838,8 +1025,9 @@ const manualDisplayName = computed(() => CARD_BY_ID[props.battle.manualId]?.name
 .enemy-hp-text {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 13px;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 12.5px;
   font-weight: 700;
   color: var(--text);
 }
@@ -860,8 +1048,8 @@ const manualDisplayName = computed(() => CARD_BY_ID[props.battle.manualId]?.name
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 4px;
-  max-width: 48%;
+  gap: 3px;
+  max-width: 40%;
 }
 
 .trait-tag {
@@ -877,10 +1065,10 @@ const manualDisplayName = computed(() => CARD_BY_ID[props.battle.manualId]?.name
 }
 
 .trait-pill {
-  padding: 3px 7px;
+  padding: 3px 6px;
   border-radius: 4px;
   border: 1px solid rgba(232, 196, 123, 0.52);
-  background: rgba(11, 16, 25, 0.84);
+  background: rgba(11, 16, 25, 0.86);
   color: var(--text);
   font-size: 11px;
   white-space: nowrap;
@@ -901,23 +1089,28 @@ const manualDisplayName = computed(() => CARD_BY_ID[props.battle.manualId]?.name
   align-self: center;
 }
 
-/* 3. Compact Fixed Slots Strip (~10%, >=44px tall with art thumbnail + name) */
+/* 3. Compact Fixed Slots Strip */
 .fixed-strip {
   display: flex;
   gap: 6px;
   padding: 0 10px 6px;
   overflow-x: auto;
   flex-shrink: 0;
+  scrollbar-width: none;
+}
+
+.fixed-strip::-webkit-scrollbar {
+  display: none;
 }
 
 .fixed-chip {
   flex: 1 0 auto;
-  min-width: 82px;
+  min-width: 78px;
   min-height: 44px;
   padding: 4px 7px;
   border-radius: 6px;
   border: 1px solid var(--border-soft);
-  background: var(--panel);
+  background: rgba(18, 26, 40, 0.9);
   color: var(--text);
   display: flex;
   flex-direction: row;
@@ -927,8 +1120,8 @@ const manualDisplayName = computed(() => CARD_BY_ID[props.battle.manualId]?.name
 }
 
 .fc-thumb {
-  width: 26px;
-  height: 26px;
+  width: 28px;
+  height: 28px;
   border-radius: 4px;
   object-fit: cover;
   border: 1px solid var(--border);
@@ -956,7 +1149,7 @@ const manualDisplayName = computed(() => CARD_BY_ID[props.battle.manualId]?.name
 
 .treasure-chip {
   border-color: var(--gold);
-  background: rgba(121, 97, 58, 0.22);
+  background: rgba(121, 97, 58, 0.24);
 }
 
 .fc-label {
@@ -974,14 +1167,26 @@ const manualDisplayName = computed(() => CARD_BY_ID[props.battle.manualId]?.name
   white-space: nowrap;
 }
 
-/* 4. Hand Cards Area (~45% flex) */
+/* 4. Hand Cards Area */
 .hand-zone {
+  position: relative;
   flex: 1 1 auto;
   min-height: 0;
   display: flex;
   flex-direction: column;
   padding: 4px 10px;
   overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.hand-fx-anchor {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 12;
 }
 
 .hand-header {
@@ -1038,29 +1243,131 @@ const manualDisplayName = computed(() => CARD_BY_ID[props.battle.manualId]?.name
   gap: 6px;
 }
 
-/* 5. Action Zone (sits cleanly above fixed 5-tab battle bottom nav!) */
+/* 5. Action Zone */
 .action-zone {
   flex-shrink: 0;
   padding: 6px 10px 6px;
-  background: linear-gradient(180deg, rgba(14, 21, 34, 0.92) 0%, #090D15 100%);
+  background: linear-gradient(180deg, rgba(14, 21, 34, 0.94) 0%, #090D15 100%);
   border-top: 1px solid var(--border);
   display: flex;
   flex-direction: column;
   gap: 5px;
 }
 
+/* Zoomed Fixed Equipment Card Preview */
+.fixed-zoom-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.zoom-card-stage {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.zoom-framed-card {
+  position: relative;
+  width: 108px;
+  aspect-ratio: 3 / 4;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #090E17;
+  flex-shrink: 0;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.75);
+}
+
+.zoom-card-art {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.zoom-card-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+}
+
+.zoom-card-meta {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.zoom-badges,
+.zoom-evos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.zoom-sub-note {
+  margin: 0;
+  font-size: 12px;
+  color: var(--gold);
+}
+
+.zoom-desc,
+.zoom-awake {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--text);
+  line-height: 1.45;
+}
+
+.zoom-awake strong {
+  color: var(--gold-bright);
+}
+
+.modal-head-thumb {
+  width: 30px;
+  height: 30px;
+  border-radius: 5px;
+  object-fit: cover;
+  border: 1px solid var(--gold);
+  flex-shrink: 0;
+}
+
+.opp-modal-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.opp-modal-thumb {
+  width: 44px;
+  height: 44px;
+  border-radius: 6px;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
 @media (max-height: 640px) {
   .battle-topbar {
-    min-height: 56px;
-    padding-top: 6px;
+    min-height: 52px;
+    padding-top: 4px;
     padding-bottom: 4px;
   }
   .enemy-zone {
     margin: 3px 8px;
   }
   .enemy-inner {
-    min-height: 52px;
-    padding: 4px 8px;
+    min-height: 54px;
+    padding: 4px 8px 8px;
+    gap: 7px;
+  }
+  .enemy-portrait-frame {
+    width: 44px;
+    height: 44px;
   }
   .fixed-strip {
     padding: 0 8px 3px;
@@ -1200,7 +1507,8 @@ const manualDisplayName = computed(() => CARD_BY_ID[props.battle.manualId]?.name
 }
 
 @media (max-width: 340px) {
-  .enemy-avatar { width: 46px; height: 46px; }
-  .strike-btn { flex-basis: 80px; font-size: 18px; }
+  .enemy-portrait-frame { width: 42px; height: 42px; }
+  .strike-btn { flex-basis: 78px; font-size: 18px; }
+  .zoom-framed-card { width: 88px; }
 }
 </style>

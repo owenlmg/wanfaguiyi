@@ -1,20 +1,57 @@
 import { reactive } from 'vue'
+import { getAudioAssetUrl } from './data/v3-assets'
+import type { V3AudioKey } from './data/v3-assets'
 
 type Tone = [offset: number, frequency: number, end: number, duration: number, gain: number, shape?: OscillatorType]
 export type SettlementMode = 'full' | 'fast' | 'off'
 
-type Cue =
-  | 'start' | 'select' | 'release' | 'draw' | 'strike' | 'impact' | 'surge' | 'cataclysm'
+export type Cue =
+  | 'tap' | 'start' | 'select' | 'release' | 'draw' | 'strike' | 'impact' | 'surge' | 'cataclysm'
   | 'boss' | 'rank-boss' | 'reward' | 'win' | 'loss' | 'flip' | 'common' | 'fine'
   | 'rare' | 'legend' | 'breakthrough' | 'ascension' | 'inspect' | 'resonance' | 'dao' | 'dao-ready'
-  | 'ward' | 'kill'
+  | 'ward' | 'kill' | 'corrupt' | 'reincarnate'
 
+const V3_CUE_MAP: Record<Cue, V3AudioKey> = {
+  tap: 'tap',
+  start: 'deal',
+  select: 'select',
+  release: 'tap',
+  inspect: 'tap',
+  draw: 'deal',
+  flip: 'turn',
+  strike: 'sword',
+  impact: 'hit',
+  surge: 'hit',
+  cataclysm: 'sword',
+  boss: 'break',
+  'rank-boss': 'break',
+  reward: 'reward',
+  win: 'victory',
+  loss: 'defeat',
+  common: 'level',
+  fine: 'level',
+  rare: 'level',
+  legend: 'level',
+  breakthrough: 'break',
+  ascension: 'break',
+  resonance: 'resonate',
+  dao: 'resonate',
+  'dao-ready': 'resonate',
+  ward: 'corrupt',
+  corrupt: 'corrupt',
+  kill: 'hit',
+  reincarnate: 'reincarnate',
+}
+
+// Fallback synthesized WebAudio cues when OGG Vorbis decoding is unavailable
 const cues: Record<Cue, Tone[]> = {
+  tap: [[0, 440, 380, .07, .07, 'triangle']],
   start: [[0, 293.66, 293.66, .26, .11], [.08, 440, 440, .32, .09], [.17, 587.33, 587.33, .44, .08]],
   select: [[0, 523.25, 523.25, .13, .12, 'triangle'], [.035, 783.99, 783.99, .16, .055]],
   inspect: [[0, 349.23, 523.25, .17, .055, 'triangle'], [.035, 659.25, 659.25, .18, .045]],
   resonance: [[0, 440, 440, .23, .10], [.027, 659.25, 659.25, .23, .09], [.06, 880, 880, .3, .07]],
   ward: [[0, 155, 78, .20, .20, 'triangle'], [.02, 110, 62, .22, .14, 'sawtooth']],
+  corrupt: [[0, 155, 78, .22, .20, 'triangle'], [.02, 110, 62, .24, .14, 'sawtooth']],
   kill: [[0, 196, 98, .24, .22, 'triangle'], [.05, 587.33, 587.33, .28, .12], [.13, 880, 880, .38, .11], [.22, 1174.66, 1174.66, .48, .09]],
   dao: [[0, 329.63, 493.88, .22, .14, 'triangle'], [.06, 659.25, 987.77, .28, .12], [.14, 1318.5, 1318.5, .36, .08]],
   'dao-ready': [[0, 523.25, 523.25, .18, .11, 'triangle'], [.07, 659.25, 659.25, .20, .11, 'triangle'], [.14, 783.99, 1046.5, .34, .12]],
@@ -35,10 +72,12 @@ const cues: Record<Cue, Tone[]> = {
   legend: [[0, 146.83, 73.42, .8, .22, 'triangle'], [.04, 587.33, 587.33, .62, .14], [.14, 739.99, 739.99, .61, .13], [.26, 987.77, 987.77, .7, .13], [.38, 1174.66, 1174.66, .8, .1]],
   breakthrough: [[0, 196, 196, .7, .15], [.14, 392, 392, .5, .14], [.28, 587.33, 587.33, .66, .12], [.45, 783.99, 783.99, .88, .10]],
   ascension: [[0, 130.81, 130.81, 1.5, .2], [.12, 261.63, 392, .8, .16, 'triangle'], [.36, 523.25, 523.25, .78, .13], [.62, 783.99, 783.99, .93, .12], [.92, 1046.5, 1046.5, 1.1, .13]],
-  loss: [[.15, 293.66, 293.66, .25, .08], [.26, 196, 146.83, .4, .08]]
+  reincarnate: [[0, 220, 164.81, .55, .16, 'triangle'], [.16, 329.63, 293.66, .6, .13], [.34, 440, 523.25, .75, .11]],
+  loss: [[.15, 293.66, 293.66, .25, .08], [.26, 196, 146.83, .4, .08]],
 }
 
-type Scene = 'quiet' | 'battle' | 'elite' | 'boss' | 'reward'
+export type Scene = 'quiet' | 'hub' | 'battle' | 'elite' | 'boss' | 'reward'
+
 type Preferences = {
   music: boolean
   effects: boolean
@@ -47,19 +86,30 @@ type Preferences = {
   fast: boolean
   settlementMode: SettlementMode
 }
+
 const defaults: Preferences = {
   music: true,
   effects: true,
   musicVolume: .34,
   effectsVolume: .58,
   fast: false,
-  settlementMode: 'full'
+  settlementMode: 'full',
 }
+
+const SCENE_BGM_KEY: Record<Exclude<Scene, 'quiet'>, V3AudioKey> = {
+  hub: 'clouds',
+  reward: 'clouds',
+  battle: 'duel',
+  elite: 'duel',
+  boss: 'duel',
+}
+
 const tracks: Record<Exclude<Scene, 'quiet'>, { notes: number[]; beat: number; bass: number; gain: number }> = {
+  hub: { notes: [60, 62, 64, 67, 69, 67, 64, 62, 60, 64, 67, 72, 69, 67, 64, 62], beat: .72, bass: 48, gain: .08 },
   battle: { notes: [55, 60, 62, 64, 67, 64, 62, 60, 55, 60, 64, 69, 67, 64, 62, 60], beat: .52, bass: 43, gain: .11 },
   elite: { notes: [50, 57, 60, 62, 65, 62, 57, 60, 50, 53, 57, 65, 62, 60, 57, 53], beat: .37, bass: 38, gain: .14 },
   boss: { notes: [45, 52, 57, 52, 48, 55, 60, 55, 45, 52, 57, 60, 55, 53, 50, 48], beat: .32, bass: 33, gain: .15 },
-  reward: { notes: [60, 64, 67, 72, 69, 67, 64, 62, 60, 64, 67, 76, 72, 69, 67, 64], beat: .63, bass: 48, gain: .10 }
+  reward: { notes: [60, 64, 67, 72, 69, 67, 64, 62, 60, 64, 67, 76, 72, 69, 67, 64], beat: .63, bass: 48, gain: .10 },
 }
 
 const frequency = (midi: number) => 440 * 2 ** ((midi - 69) / 12)
@@ -78,7 +128,7 @@ function preferences(): Preferences {
       fast,
       settlementMode,
       musicVolume: Number.isFinite(saved.musicVolume) ? Math.max(0, Math.min(1, saved.musicVolume)) : defaults.musicVolume,
-      effectsVolume: Number.isFinite(saved.effectsVolume) ? Math.max(0, Math.min(1, saved.effectsVolume)) : defaults.effectsVolume
+      effectsVolume: Number.isFinite(saved.effectsVolume) ? Math.max(0, Math.min(1, saved.effectsVolume)) : defaults.effectsVolume,
     }
   } catch {
     return { ...defaults }
@@ -92,11 +142,17 @@ class AudioManager {
   private music?: GainNode
   private duck?: GainNode
   private stem?: GainNode
+  private bgmSource?: AudioBufferSourceNode
+  private activeBgmKey?: V3AudioKey
+  private bgmToken = 0
   private timer?: ReturnType<typeof setInterval>
   private scene: Scene = 'quiet'
   private hidden = false
   private visibilityBound = false
-  private settlementNodes = new Set<OscillatorNode>()
+  private settlementNodes = new Set<AudioScheduledSourceNode>()
+  private bufferCache = new Map<V3AudioKey, AudioBuffer | null>()
+  private pendingLoads = new Map<V3AudioKey, Promise<AudioBuffer | null>>()
+  private lastCueAt = new Map<string, number>()
   private lastTickAt = 0
 
   unlock = () => {
@@ -136,6 +192,32 @@ class AudioManager {
     })
   }
 
+  private loadBuffer(key: V3AudioKey): Promise<AudioBuffer | null> {
+    if (!this.context || typeof fetch !== 'function') return Promise.resolve(null)
+    if (this.bufferCache.has(key)) return Promise.resolve(this.bufferCache.get(key) ?? null)
+    const inflight = this.pendingLoads.get(key)
+    if (inflight) return inflight
+
+    const ctx = this.context
+    const url = getAudioAssetUrl(key)
+    const promise = fetch(url)
+      .then(res => (res.ok ? res.arrayBuffer() : null))
+      .then(buf => (buf ? ctx.decodeAudioData(buf.slice(0)) : null))
+      .then(decoded => {
+        this.bufferCache.set(key, decoded)
+        this.pendingLoads.delete(key)
+        return decoded
+      })
+      .catch(() => {
+        this.bufferCache.set(key, null)
+        this.pendingLoads.delete(key)
+        return null
+      })
+
+    this.pendingLoads.set(key, promise)
+    return promise
+  }
+
   configure(next: Partial<Preferences>) {
     const musicToggled = next.music !== undefined && next.music !== this.settings.music
     Object.assign(this.settings, next)
@@ -146,19 +228,73 @@ class AudioManager {
 
   setScene(scene: Scene) {
     if (this.scene === scene) return
+    const prevBgm = this.scene === 'quiet' ? undefined : SCENE_BGM_KEY[this.scene]
+    const nextBgm = scene === 'quiet' ? undefined : SCENE_BGM_KEY[scene]
     this.scene = scene
+    // Keep seamless looping when two scenes share the same V3 track (e.g. battle -> elite)
+    if (prevBgm && prevBgm === nextBgm && this.activeBgmKey === nextBgm && this.bgmSource) {
+      return
+    }
     this.startScene()
   }
 
   play(cue: Cue, trackAsSettlement = false) {
-    if (cue === 'boss' || cue === 'rank-boss' || cue === 'win' || cue === 'breakthrough' || cue === 'ascension' || cue === 'dao') {
+    if (this.hidden || !this.settings.effects) return
+    const nowMs = typeof performance !== 'undefined' ? performance.now() : Date.now()
+    const v3Key = V3_CUE_MAP[cue]
+    // Deduplicate identical audio key triggered within 80ms so one user action never double-plays
+    const prevKeyMs = this.lastCueAt.get(v3Key) ?? -Infinity
+    if (nowMs - prevKeyMs < 80) return
+    this.lastCueAt.set(v3Key, nowMs)
+
+    if (
+      cue === 'boss' || cue === 'rank-boss' || cue === 'win' ||
+      cue === 'breakthrough' || cue === 'ascension' || cue === 'dao' || cue === 'reincarnate'
+    ) {
       this.duckMusic()
     }
-    this.effect(cues[cue], trackAsSettlement)
+
+    if (!this.context || !this.effects) return
+
+    const cached = this.bufferCache.get(v3Key)
+    if (cached) {
+      this.playBuffer(cached, trackAsSettlement)
+      return
+    }
+    if (cached === null) {
+      this.effect(cues[cue], trackAsSettlement)
+      return
+    }
+
+    // Lazy-load V3 OGG on first use; play decoded buffer when ready (no duplicate overlap)
+    void this.loadBuffer(v3Key).then(buf => {
+      if (this.hidden || !this.settings.effects || !this.context || !this.effects) return
+      if (buf) {
+        this.playBuffer(buf, trackAsSettlement)
+      } else {
+        this.effect(cues[cue], trackAsSettlement)
+      }
+    })
+  }
+
+  private playBuffer(buffer: AudioBuffer, trackAsSettlement: boolean) {
+    if (!this.context || !this.effects) return
+    try {
+      const source = this.context.createBufferSource()
+      source.buffer = buffer
+      source.connect(this.effects)
+      if (trackAsSettlement) this.settlementNodes.add(source)
+      source.onended = () => {
+        if (trackAsSettlement) this.settlementNodes.delete(source)
+        try { source.disconnect() } catch {}
+      }
+      source.start()
+    } catch {
+      // Ignore audio playback errors
+    }
   }
 
   reveal(quality: number) {
-    this.play('flip')
     this.play((['common', 'fine', 'rare', 'legend'] as const)[quality] ?? 'common')
   }
 
@@ -167,17 +303,16 @@ class AudioManager {
     this.schedule(tones, this.effects, this.context.currentTime, trackAsSettlement)
   }
 
-  // Throttled crisp settlement ticks; immediately cancellable on skip/close.
   playSettlementTick(kind: 'power' | 'mult' | 'resonance' | 'ward' | 'dao', step: number) {
-    const now = performance.now()
-    if (kind !== 'resonance' && kind !== 'ward' && kind !== 'dao' && now - this.lastTickAt < 52) return
+    const now = typeof performance !== 'undefined' ? performance.now() : Date.now()
+    if (kind !== 'resonance' && kind !== 'ward' && kind !== 'dao' && now - this.lastTickAt < 65) return
     this.lastTickAt = now
     if (kind === 'resonance') {
       this.play('resonance', true)
       return
     }
     if (kind === 'ward') {
-      this.play('ward', true)
+      this.play('corrupt', true)
       return
     }
     if (kind === 'dao') {
@@ -185,22 +320,20 @@ class AudioManager {
       return
     }
     if (kind === 'mult') {
-      // Progressively rising pitch for multiplier increases.
       const base = 523.25 * 2 ** (Math.min(10, step) * 2 / 12)
       this.effect([[0, base, base * 1.06, .13, .11, 'triangle'], [.02, base * 1.5, base * 1.5, .14, .045]], true)
       return
     }
-    // Crisp short pentatonic pluck for power increments.
     const scale = [392, 440, 493.88, 587.33, 659.25, 783.99]
     const pitch = scale[step % scale.length]
     this.effect([[0, pitch, pitch, .085, .095, 'triangle']], true)
   }
 
   stopSettlementSounds() {
-    for (const osc of this.settlementNodes) {
+    for (const node of this.settlementNodes) {
       try {
-        osc.stop()
-        osc.disconnect()
+        node.stop()
+        node.disconnect()
       } catch {}
     }
     this.settlementNodes.clear()
@@ -218,20 +351,33 @@ class AudioManager {
     const time = this.context.currentTime
     const gain = this.duck.gain
     gain.cancelScheduledValues(time)
-    gain.setTargetAtTime(.23, time, .07)
-    gain.setTargetAtTime(1, time + 1.45, .26)
+    gain.setTargetAtTime(.28, time, .07)
+    gain.setTargetAtTime(1, time + 1.2, .26)
   }
 
   private stopStem() {
+    this.bgmToken++
     clearInterval(this.timer)
     this.timer = undefined
+    this.activeBgmKey = undefined
+
+    const prevSource = this.bgmSource
+    this.bgmSource = undefined
     const previous = this.stem
     this.stem = undefined
+
     if (previous && this.context) {
       const now = this.context.currentTime
       previous.gain.cancelScheduledValues(now)
       previous.gain.setTargetAtTime(0, now, .14)
-      setTimeout(() => previous.disconnect(), 780)
+      setTimeout(() => {
+        try { prevSource?.stop() } catch {}
+        try { prevSource?.disconnect() } catch {}
+        try { previous.disconnect() } catch {}
+      }, 650)
+    } else if (prevSource) {
+      try { prevSource.stop() } catch {}
+      try { prevSource.disconnect() } catch {}
     }
   }
 
@@ -239,9 +385,40 @@ class AudioManager {
     if (!this.context || !this.music) return
     this.stopStem()
     if (this.scene === 'quiet' || !this.settings.music || this.hidden) return
+
+    const scene = this.scene
+    const bgmKey = SCENE_BGM_KEY[scene]
+    const token = this.bgmToken
+
+    void this.loadBuffer(bgmKey).then(buf => {
+      if (token !== this.bgmToken || this.hidden || !this.settings.music || !this.context || !this.music) return
+      if (buf) {
+        const now = this.context.currentTime
+        const stem = this.context.createGain()
+        stem.gain.setValueAtTime(0.001, now)
+        stem.gain.setTargetAtTime(1, now, .22)
+        stem.connect(this.music)
+
+        const source = this.context.createBufferSource()
+        source.buffer = buf
+        source.loop = true
+        source.connect(stem)
+        source.start(now)
+
+        this.stem = stem
+        this.bgmSource = source
+        this.activeBgmKey = bgmKey
+      } else {
+        this.startSynthScene(scene)
+      }
+    })
+  }
+
+  private startSynthScene(scene: Exclude<Scene, 'quiet'>) {
+    if (!this.context || !this.music || !this.settings.music || this.hidden) return
     const context = this.context
     const now = context.currentTime
-    const track = tracks[this.scene]
+    const track = tracks[scene]
     const stem = context.createGain()
     this.stem = stem
     stem.gain.setValueAtTime(0, now)

@@ -17,7 +17,7 @@ export const CARDS_48: readonly CardStaticDef[] = [
     unlockRealm: 1,
     unlockMethod: 'inheritance',
     unlockNote: '开局可选，或筑基期挑战顾长风传承获得',
-    artPath: '/cards/sword.webp',
+    artPath: '/v3/cards/card_01.webp',
     sourceTableLine: 14398,
     manualConfig: {
       handSize: 5,
@@ -44,7 +44,7 @@ export const CARDS_48: readonly CardStaticDef[] = [
     unlockRealm: 1,
     unlockMethod: 'inheritance',
     unlockNote: '开局可选，或筑基期挑战苏清漪传承获得',
-    artPath: '/cards/breath.webp',
+    artPath: '/v3/cards/card_02.webp',
     sourceTableLine: 14412,
     manualConfig: {
       handSize: 7,
@@ -71,7 +71,7 @@ export const CARDS_48: readonly CardStaticDef[] = [
     unlockRealm: 1,
     unlockMethod: 'inheritance',
     unlockNote: '开局可选，或筑基期挑战石惊山传承获得',
-    artPath: '/cards/stone.webp',
+    artPath: '/v3/cards/card_03.webp',
     sourceTableLine: 14424,
     manualConfig: {
       handSize: 5,
@@ -98,7 +98,7 @@ export const CARDS_48: readonly CardStaticDef[] = [
     unlockRealm: 1,
     unlockMethod: 'inheritance',
     unlockNote: '开局可选，或筑基期挑战陆千机传承获得',
-    artPath: '/cards/seal.webp',
+    artPath: '/v3/cards/card_04.webp',
     sourceTableLine: 14436,
     manualConfig: {
       handSize: 5,
@@ -125,7 +125,7 @@ export const CARDS_48: readonly CardStaticDef[] = [
     unlockRealm: 1,
     unlockMethod: 'inheritance',
     unlockNote: '开局可选，或筑基期挑战厉无涯传承获得',
-    artPath: '/cards/curse-demon-manual.webp',
+    artPath: '/v3/cards/card_05.webp',
     sourceTableLine: 14448,
     manualConfig: {
       handSize: 5,
@@ -155,7 +155,7 @@ export const CARDS_48: readonly CardStaticDef[] = [
     unlockLayer: 2,
     unlockMethod: 'opportunity',
     unlockNote: '炼气二层进入机缘池，筑基期可补选未拥有装备',
-    artPath: '/cards/ink/sword.webp',
+    artPath: '/v3/cards/card_06.webp',
     sourceTableLine: 16379,
     weaponKind: '剑',
   },
@@ -175,7 +175,7 @@ export const CARDS_48: readonly CardStaticDef[] = [
     unlockLayer: 2,
     unlockMethod: 'opportunity',
     unlockNote: '炼气二层进入机缘池，筑基期可补选未拥有装备',
-    artPath: '/cards/blade.webp',
+    artPath: '/v3/cards/card_07.webp',
     sourceTableLine: 16400,
     weaponKind: '刀',
   },
@@ -195,7 +195,7 @@ export const CARDS_48: readonly CardStaticDef[] = [
     unlockLayer: 2,
     unlockMethod: 'opportunity',
     unlockNote: '炼气二层进入机缘池，筑基期可补选未拥有装备',
-    artPath: '/cards/ink/blade.webp',
+    artPath: '/v3/cards/card_08.webp',
     sourceTableLine: 16421,
     weaponKind: '枪',
   },
@@ -215,7 +215,7 @@ export const CARDS_48: readonly CardStaticDef[] = [
     unlockLayer: 2,
     unlockMethod: 'opportunity',
     unlockNote: '炼气二层进入机缘池，筑基期可补选未拥有装备',
-    artPath: '/cards/lamp.webp',
+    artPath: '/v3/cards/card_09.webp',
     sourceTableLine: 16444,
     weaponKind: '幡',
   },
@@ -235,7 +235,7 @@ export const CARDS_48: readonly CardStaticDef[] = [
     unlockLayer: 2,
     unlockMethod: 'opportunity',
     unlockNote: '炼气二层进入机缘池，筑基期可补选未拥有装备',
-    artPath: '/cards/ink/seal.webp',
+    artPath: '/v3/cards/card_10.webp',
     sourceTableLine: 16465,
     weaponKind: '印',
   },
@@ -257,7 +257,7 @@ export const CARDS_48: readonly CardStaticDef[] = [
     unlockLayer: 3,
     unlockMethod: 'auto_realm',
     unlockNote: '炼气三层进入机缘池，炼气九层自动领悟未拥有招式',
-    artPath: '/cards/palm.webp',
+    artPath: '/v3/cards/card_11.webp',
     sourceTableLine: 16605,
   },
   {
@@ -276,7 +276,7 @@ export const CARDS_48: readonly CardStaticDef[] = [
     unlockLayer: 3,
     unlockMethod: 'auto_realm',
     unlockNote: '炼气三层进入机缘池，炼气九层自动领悟未拥有招式',
-    artPath: '/cards/ink/arc-form.webp',
+    artPath: '/v3/cards/card_12.webp',
     sourceTableLine: 16645,
   },
   {
@@ -295,7 +295,7 @@ export const CARDS_48: readonly CardStaticDef[] = [
     unlockLayer: 3,
     unlockMethod: 'auto_realm',
     unlockNote: '炼气三层进入机缘池，炼气九层自动领悟未拥有招式',
-    artPath: '/cards/ink/palm.webp',
+    artPath: '/v3/cards/card_13.webp',
     sourceTableLine: 16717,
   },
 
@@ -315,7 +315,7 @@ export const CARDS_48: readonly CardStaticDef[] = [
     unlockRealm: 2,
     unlockMethod: 'inheritance',
     unlockNote: '筑基期「聚灵之试」传承挑战或首次解锁法宝槽赠送',
-    artPath: '/cards/ink/lightning-jar.webp',
+    artPath: '/v3/cards/card_14.webp',
     sourceTableLine: 16929,
   },
   {
@@ -333,7 +333,7 @@ export const CARDS_48: readonly CardStaticDef[] = [
     unlockRealm: 2,
     unlockMethod: 'inheritance',
     unlockNote: '筑基期「镜中问道」传承挑战或首次解锁法宝槽赠送',
-    artPath: '/cards/ice.webp',
+    artPath: '/v3/cards/card_15.webp',
     sourceTableLine: 16991,
   },
   {
@@ -351,7 +351,7 @@ export const CARDS_48: readonly CardStaticDef[] = [
     unlockRealm: 3,
     unlockMethod: 'inheritance',
     unlockNote: '金丹期「镇灵之试」传承挑战或金丹首次解锁法宝槽可选',
-    artPath: '/cards/ink/stone.webp',
+    artPath: '/v3/cards/card_16.webp',
     sourceTableLine: 17037,
   },
   {
@@ -369,7 +369,7 @@ export const CARDS_48: readonly CardStaticDef[] = [
     unlockRealm: 3,
     unlockMethod: 'inheritance',
     unlockNote: '金丹期「造化传承」传承挑战或金丹首次解锁法宝槽可选',
-    artPath: '/cards/ink/lamp.webp',
+    artPath: '/v3/cards/card_17.webp',
     sourceTableLine: 17083,
   },
   {
@@ -387,7 +387,7 @@ export const CARDS_48: readonly CardStaticDef[] = [
     unlockRealm: 4,
     unlockMethod: 'inheritance',
     unlockNote: '元婴期「岁月之试」传承挑战获得',
-    artPath: '/cards/ink/thunder-staff.webp',
+    artPath: '/v3/cards/card_18.webp',
     sourceTableLine: 17133,
   },
 
@@ -407,7 +407,7 @@ export const CARDS_48: readonly CardStaticDef[] = [
     unlockRealm: 1,
     unlockMethod: 'starter',
     unlockNote: '开局通用赠送',
-    artPath: '/cards/elements/metal.webp',
+    artPath: '/v3/cards/card_19.webp',
     sourceTableLine: 18984,
   },
   {
@@ -425,7 +425,7 @@ export const CARDS_48: readonly CardStaticDef[] = [
     unlockRealm: 1,
     unlockMethod: 'starter',
     unlockNote: '开局通用赠送',
-    artPath: '/cards/ink/bolt.webp',
+    artPath: '/v3/cards/card_20.webp',
     sourceTableLine: 19028,
   },
   {
@@ -443,7 +443,7 @@ export const CARDS_48: readonly CardStaticDef[] = [
     unlockRealm: 1,
     unlockMethod: 'opportunity',
     unlockNote: '剑修开局拥有，或炼气期机缘池获取',
-    artPath: '/cards/v4/card_21.webp',
+    artPath: '/v3/cards/card_21.webp',
     sourceTableLine: 19107,
   },
   {
@@ -461,7 +461,7 @@ export const CARDS_48: readonly CardStaticDef[] = [
     unlockRealm: 1,
     unlockMethod: 'opportunity',
     unlockNote: '剑修开局拥有，或炼气期机缘池获取',
-    artPath: '/cards/v4/card_22.webp',
+    artPath: '/v3/cards/card_22.webp',
     sourceTableLine: 19153,
   },
   {
@@ -479,7 +479,7 @@ export const CARDS_48: readonly CardStaticDef[] = [
     unlockRealm: 1,
     unlockMethod: 'opportunity',
     unlockNote: '剑修/器修开局拥有，或炼气期机缘池获取',
-    artPath: '/cards/ink/heart.webp',
+    artPath: '/v3/cards/card_23.webp',
     sourceTableLine: 19205,
   },
 
@@ -499,7 +499,7 @@ export const CARDS_48: readonly CardStaticDef[] = [
     unlockRealm: 1,
     unlockMethod: 'starter',
     unlockNote: '开局通用赠送',
-    artPath: '/cards/elements/wood.webp',
+    artPath: '/v3/cards/card_24.webp',
     sourceTableLine: 19374,
   },
   {
@@ -517,7 +517,7 @@ export const CARDS_48: readonly CardStaticDef[] = [
     unlockRealm: 1,
     unlockMethod: 'opportunity',
     unlockNote: '体修/魔修开局拥有，或炼气期机缘池获取',
-    artPath: '/cards/wood.webp',
+    artPath: '/v3/cards/card_25.webp',
     sourceTableLine: 19418,
   },
   {
@@ -535,7 +535,7 @@ export const CARDS_48: readonly CardStaticDef[] = [
     unlockRealm: 1,
     unlockMethod: 'starter',
     unlockNote: '开局通用赠送',
-    artPath: '/cards/leaf.webp',
+    artPath: '/v3/cards/card_26.webp',
     sourceTableLine: 19482,
   },
   {
@@ -553,7 +553,7 @@ export const CARDS_48: readonly CardStaticDef[] = [
     unlockRealm: 1,
     unlockMethod: 'opportunity',
     unlockNote: '法修开局拥有，或炼气期机缘池获取',
-    artPath: '/cards/ink/leaf.webp',
+    artPath: '/v3/cards/card_27.webp',
     sourceTableLine: 19533,
   },
   {
@@ -571,7 +571,7 @@ export const CARDS_48: readonly CardStaticDef[] = [
     unlockRealm: 2,
     unlockMethod: 'opportunity',
     unlockNote: '体修开局拥有，或筑基期机缘池获取',
-    artPath: '/cards/ink/wood.webp',
+    artPath: '/v3/cards/card_28.webp',
     sourceTableLine: 19605,
   },
 
@@ -591,7 +591,7 @@ export const CARDS_48: readonly CardStaticDef[] = [
     unlockRealm: 1,
     unlockMethod: 'starter',
     unlockNote: '开局通用赠送',
-    artPath: '/cards/elements/water.webp',
+    artPath: '/v3/cards/card_29.webp',
     sourceTableLine: 19758,
   },
   {
@@ -609,7 +609,7 @@ export const CARDS_48: readonly CardStaticDef[] = [
     unlockRealm: 2,
     unlockMethod: 'opportunity',
     unlockNote: '法修开局拥有，或筑基期机缘池获取',
-    artPath: '/cards/ink/ice.webp',
+    artPath: '/v3/cards/card_30.webp',
     sourceTableLine: 19842,
   },
   {
@@ -627,7 +627,7 @@ export const CARDS_48: readonly CardStaticDef[] = [
     unlockRealm: 1,
     unlockMethod: 'opportunity',
     unlockNote: '器修开局拥有，或炼气期机缘池获取',
-    artPath: '/cards/rain.webp',
+    artPath: '/v3/cards/card_31.webp',
     sourceTableLine: 19946,
   },
   {
@@ -645,7 +645,7 @@ export const CARDS_48: readonly CardStaticDef[] = [
     unlockRealm: 1,
     unlockMethod: 'opportunity',
     unlockNote: '器修开局拥有，或炼气期机缘池获取',
-    artPath: '/cards/ink/rain.webp',
+    artPath: '/v3/cards/card_32.webp',
     sourceTableLine: 20028,
   },
   {
@@ -663,7 +663,7 @@ export const CARDS_48: readonly CardStaticDef[] = [
     unlockRealm: 2,
     unlockMethod: 'opportunity',
     unlockNote: '法修开局拥有，或筑基期机缘池获取',
-    artPath: '/cards/heart.webp',
+    artPath: '/v3/cards/card_33.webp',
     sourceTableLine: 20100,
   },
 
@@ -683,7 +683,7 @@ export const CARDS_48: readonly CardStaticDef[] = [
     unlockRealm: 1,
     unlockMethod: 'starter',
     unlockNote: '开局通用赠送',
-    artPath: '/cards/elements/fire.webp',
+    artPath: '/v3/cards/card_34.webp',
     sourceTableLine: 20266,
   },
   {
@@ -701,7 +701,7 @@ export const CARDS_48: readonly CardStaticDef[] = [
     unlockRealm: 1,
     unlockMethod: 'opportunity',
     unlockNote: '法修开局拥有，或炼气期机缘池获取',
-    artPath: '/cards/spark.webp',
+    artPath: '/v3/cards/card_35.webp',
     sourceTableLine: 20316,
   },
   {
@@ -719,7 +719,7 @@ export const CARDS_48: readonly CardStaticDef[] = [
     unlockRealm: 2,
     unlockMethod: 'opportunity',
     unlockNote: '魔修开局拥有，或筑基期机缘池获取',
-    artPath: '/cards/flame.webp',
+    artPath: '/v3/cards/card_36.webp',
     sourceTableLine: 20396,
   },
   {
@@ -737,7 +737,7 @@ export const CARDS_48: readonly CardStaticDef[] = [
     unlockRealm: 1,
     unlockMethod: 'opportunity',
     unlockNote: '剑修/魔修开局拥有，或炼气期机缘池获取',
-    artPath: '/cards/ember.webp',
+    artPath: '/v3/cards/card_37.webp',
     sourceTableLine: 20488,
   },
   {
@@ -755,7 +755,7 @@ export const CARDS_48: readonly CardStaticDef[] = [
     unlockRealm: 2,
     unlockMethod: 'opportunity',
     unlockNote: '魔修开局拥有，或筑基期机缘池获取',
-    artPath: '/cards/ink/flame.webp',
+    artPath: '/v3/cards/card_38.webp',
     sourceTableLine: 20560,
   },
 
@@ -775,7 +775,7 @@ export const CARDS_48: readonly CardStaticDef[] = [
     unlockRealm: 1,
     unlockMethod: 'starter',
     unlockNote: '开局通用赠送',
-    artPath: '/cards/elements/earth.webp',
+    artPath: '/v3/cards/card_39.webp',
     sourceTableLine: 20771,
   },
   {
@@ -793,7 +793,7 @@ export const CARDS_48: readonly CardStaticDef[] = [
     unlockRealm: 1,
     unlockMethod: 'starter',
     unlockNote: '开局通用赠送',
-    artPath: '/cards/dust.webp',
+    artPath: '/v3/cards/card_40.webp',
     sourceTableLine: 20859,
   },
   {
@@ -811,7 +811,7 @@ export const CARDS_48: readonly CardStaticDef[] = [
     unlockRealm: 1,
     unlockMethod: 'opportunity',
     unlockNote: '体修开局拥有，或炼气期机缘池获取',
-    artPath: '/cards/ink/dust.webp',
+    artPath: '/v3/cards/card_41.webp',
     sourceTableLine: 20918,
   },
   {
@@ -829,7 +829,7 @@ export const CARDS_48: readonly CardStaticDef[] = [
     unlockRealm: 1,
     unlockMethod: 'opportunity',
     unlockNote: '体修开局拥有，或炼气期机缘池获取',
-    artPath: '/cards/v4/card_42.webp',
+    artPath: '/v3/cards/card_42.webp',
     sourceTableLine: 21008,
   },
   {
@@ -847,7 +847,7 @@ export const CARDS_48: readonly CardStaticDef[] = [
     unlockRealm: 2,
     unlockMethod: 'opportunity',
     unlockNote: '器修开局拥有，或筑基期机缘池获取',
-    artPath: '/cards/v4/card_43.webp',
+    artPath: '/v3/cards/card_43.webp',
     sourceTableLine: 21118,
   },
 
@@ -867,7 +867,7 @@ export const CARDS_48: readonly CardStaticDef[] = [
     unlockRealm: 3,
     unlockMethod: 'inheritance',
     unlockNote: '金丹期固定传承挑战「九霄雷试」获得',
-    artPath: '/cards/elements/thunder.webp',
+    artPath: '/v3/cards/card_44.webp',
     sourceTableLine: 21338,
   },
   {
@@ -885,7 +885,7 @@ export const CARDS_48: readonly CardStaticDef[] = [
     unlockRealm: 2,
     unlockMethod: 'inheritance',
     unlockNote: '筑基期固定传承挑战「御风之试」获得',
-    artPath: '/cards/elements/wind.webp',
+    artPath: '/v3/cards/card_45.webp',
     sourceTableLine: 21429,
   },
   {
@@ -903,7 +903,7 @@ export const CARDS_48: readonly CardStaticDef[] = [
     unlockRealm: 4,
     unlockMethod: 'inheritance',
     unlockNote: '元婴期固定传承挑战「太阴之试」获得',
-    artPath: '/cards/elements/xuan.webp',
+    artPath: '/v3/cards/card_46.webp',
     sourceTableLine: 21511,
   },
   {
@@ -921,7 +921,7 @@ export const CARDS_48: readonly CardStaticDef[] = [
     unlockRealm: 4,
     unlockMethod: 'inheritance',
     unlockNote: '元婴期固定传承挑战「纯阳之试」获得',
-    artPath: '/cards/ink/spark.webp',
+    artPath: '/v3/cards/card_47.webp',
     sourceTableLine: 21614,
   },
   {
@@ -939,7 +939,7 @@ export const CARDS_48: readonly CardStaticDef[] = [
     unlockRealm: 5,
     unlockMethod: 'inheritance',
     unlockNote: '化神期固定传承挑战「岁月之试」获得',
-    artPath: '/cards/ink/breath.webp',
+    artPath: '/v3/cards/card_48.webp',
     sourceTableLine: 21683,
   },
 ]

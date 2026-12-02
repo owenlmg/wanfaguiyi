@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { REINCARNATION_STAGES } from '../../data/enemies'
+import { getSceneBgUrl } from '../../data/v3-assets'
 import type { PlayerSaveState } from '../../engine/types'
 import SvgIcon from './SvgIcon.vue'
 
@@ -13,11 +14,15 @@ const emit = defineEmits<{
   (e: 'skip'): void
   (e: 'finish'): void
 }>()
+
+const reincBgStyle = {
+  backgroundImage: `url('${getSceneBgUrl('reincarnation')}')`,
+}
 </script>
 
 <template>
   <div v-if="save.reincarnation" class="reinc-screen">
-    <div class="reinc-bg" />
+    <div class="reinc-bg" :style="reincBgStyle" />
     <div class="reinc-veil" />
 
     <div class="v4-page-scroll no-nav reinc-content">
@@ -105,10 +110,9 @@ const emit = defineEmits<{
 .reinc-bg {
   position: absolute;
   inset: 0;
-  background-image: url('/assets/reincarnation-bg.jpg');
   background-size: cover;
   background-position: center;
-  opacity: 0.55;
+  opacity: 0.62;
   pointer-events: none;
 }
 

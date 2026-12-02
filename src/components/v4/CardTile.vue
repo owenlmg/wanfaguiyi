@@ -1,7 +1,13 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { CARD_BY_ID, getCardDisplayName } from '../../data/cards'
-import { assetUrl } from '../../engine/format'
+import {
+  getCardArtUrl,
+  getCardBackUrl,
+  getInterfaceAssetUrl,
+  getRareElementIconUrl,
+  getRarityFrameUrl,
+} from '../../data/v3-assets'
 import { EVOLUTION_TIER_KEYS, GRADE_NAMES } from '../../engine/types'
 import type { CardElement, OwnedCardState } from '../../engine/types'
 import SvgIcon from './SvgIcon.vue'
@@ -34,6 +40,14 @@ const grade = computed(() => props.owned?.grade ?? 0)
 const level = computed(() => props.owned?.level ?? 1)
 const displayName = computed(() => getCardDisplayName(props.cardId, grade.value, props.owned?.customName))
 const el = computed<CardElement>(() => props.overrideElement ?? def.value?.element ?? '无')
+
+const cardArtSrc = computed(() => getCardArtUrl(props.cardId, def.value?.artPath))
+const frameSrc = computed(() => getRarityFrameUrl(grade.value))
+const selectedFrameSrc = getInterfaceAssetUrl('selected')
+const corruptionIconSrc = getInterfaceAssetUrl('corruption')
+const lockIconSrc = getInterfaceAssetUrl('lock')
+const mirrorBackSrc = computed(() => (props.cardBack === '仙缘照影' ? getCardBackUrl('仙缘照影') : ''))
+const rareElIconSrc = computed(() => getRareElementIconUrl(el.value))
 
 const elColorMap: Record<CardElement, string> = {
   金: 'var(--el-metal)',
@@ -72,20 +86,23 @@ const elIconName = computed(() => `el-${el.value}` as `el-${CardElement}`)
     @click="emit('click')"
     @keydown.enter.prevent="emit('click')"
   >
-    <!-- Top 50% Card Art -->
+    <!-- Top Card Art (V3 standalone illustration) -->
     <div class="tile-art-wrap">
-      <img :src="assetUrl(def?.artPath)" :alt="displayName" class="tile-art" loading="lazy" />
+      <img :src="cardArtSrc" :alt="displayName" class="tile-art" loading="lazy" />
       <div class="tile-art-fade" />
 
       <!-- Element badge top-left -->
       <span v-if="el !== '无'" class="tile-el-badge" :style="{ color: elColorMap[el], borderColor: elColorMap[el] }">
-        <SvgIcon :name="elIconName" :size="12" />
+        <img v-if="rareElIconSrc" :src="rareElIconSrc" alt="" class="tile-inline-icon" />
+        <SvgIcon v-else :name="elIconName" :size="12" />
         <span>{{ el }}</span>
       </span>
 
       <!-- Level badge top-right -->
       <span v-if="owned" class="tile-lv-badge v4-num">Lv.{{ level }}</span>
-      <span v-else class="tile-lv-badge unowned-tag">未获</span>
+      <span v-else class="tile-lv-badge unowned-tag">
+        <img :src="lockIconSrc" alt="" class="tile-inline-icon" />未获
+      </span>
 
       <!-- Selected checkmark + order number -->
       <span v-if="(selectedOrder ?? 0) > 0" class="tile-sel-order v4-num" aria-label="已选中">
@@ -98,8 +115,12 @@ const elIconName = computed(() => `el-${el.value}` as `el-${CardElement}`)
         <span v-if="isNatal" class="st-chip st-natal"><SvgIcon name="natal" :size="10" />本命</span>
         <span v-if="isMirror" class="st-chip st-mirror"><SvgIcon name="mirror" :size="10" />镜像</span>
         <span v-if="isFreePlay" class="st-chip st-free"><SvgIcon name="free" :size="10" />免费</span>
-        <span v-if="isEroded" class="st-chip st-erode"><SvgIcon name="erode" :size="10" />侵蚀</span>
-        <span v-if="isLocked" class="st-chip st-lock"><SvgIcon name="lock" :size="10" />封禁</span>
+        <span v-if="isEroded" class="st-chip st-erode">
+          <img :src="corruptionIconSrc" alt="" class="tile-inline-icon" />侵蚀
+        </span>
+        <span v-if="isLocked" class="st-chip st-lock">
+          <img :src="lockIconSrc" alt="" class="tile-inline-icon" />封禁
+        </span>
         <span v-if="isRefined" class="st-chip st-refine">炼法</span>
         <span v-if="canBreakthrough" class="st-chip st-bt"><SvgIcon name="breakthrough" :size="10" />可破</span>
         <span v-else-if="canUpgrade" class="st-chip st-up"><SvgIcon name="upgrade" :size="10" />可升</span>
@@ -107,8 +128,11 @@ const elIconName = computed(() => `el-${el.value}` as `el-${CardElement}`)
       </div>
     </div>
 
-    <!-- Bottom 50% Card Info -->
-    <div class="tile-body">
+    <!-- Bottom Card Info (dynamically rendered by game) -->
+    <div
+      class="tile-body"
+      :style="mirrorBackSrc ? { '--mirror-tex': `url('${mirrorBackSrc}')` } : undefined"
+    >
       <div class="tile-name-row">
         <span class="tile-name">{{ displayName }}</span>
       </div>
@@ -128,6 +152,17 @@ const elIconName = computed(() => `el-${el.value}` as `el-${CardElement}`)
         </span>
       </div>
     </div>
+
+    <!-- V3 7-Grade Transparent Card Frame Overlay -->
+    <img :src="frameSrc" alt="" class="tile-frame-overlay" aria-hidden="true" />
+    <!-- V3 Selected Outline Overlay -->
+    <img
+      v-if="(selectedOrder ?? 0) > 0"
+      :src="selectedFrameSrc"
+      alt=""
+      class="tile-selected-overlay"
+      aria-hidden="true"
+    />
 
     <!-- Explicit inspect trigger in battle (44x44 touch target with sleek inner pill) -->
     <button
@@ -151,33 +186,49 @@ const elIconName = computed(() => `el-${el.value}` as `el-${CardElement}`)
   aspect-ratio: 3 / 4;
   width: 100%;
   background: linear-gradient(180deg, #172032 0%, #0E1522 100%);
-  border: 1.5px solid var(--border);
-  border-radius: 8px;
+  border: 1px solid var(--border-soft);
+  border-radius: 6px;
   overflow: hidden;
   cursor: pointer;
-  transition: box-shadow 0.15s ease, border-color 0.15s ease;
+  transition: box-shadow 0.15s ease, transform 0.12s ease;
 }
 
 .v4-card-tile.selected {
-  border-color: #FFF3D1 !important;
-  box-shadow: 0 0 0 2px rgba(255, 226, 161, 0.9), 0 0 16px rgba(232, 196, 123, 0.65) !important;
+  box-shadow: 0 0 0 1.5px rgba(255, 226, 161, 0.9), 0 0 16px rgba(232, 196, 123, 0.65) !important;
+  transform: translateY(-2px);
 }
 
 .v4-card-tile.unowned {
-  filter: grayscale(0.85) brightness(0.7);
+  filter: grayscale(0.85) brightness(0.72);
 }
 
 .v4-card-tile.eroded {
-  box-shadow: inset 0 0 12px rgba(230, 107, 101, 0.55);
+  box-shadow: inset 0 0 14px rgba(230, 107, 101, 0.65);
 }
 
 .v4-card-tile.locked {
   opacity: 0.55;
 }
 
+.tile-frame-overlay,
+.tile-selected-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.tile-selected-overlay {
+  z-index: 5;
+  filter: drop-shadow(0 0 6px rgba(255, 226, 161, 0.75));
+}
+
 .tile-art-wrap {
   position: relative;
-  flex: 0 0 52%;
+  flex: 0 0 54%;
   width: 100%;
   overflow: hidden;
   background: #090E17;
@@ -193,13 +244,22 @@ const elIconName = computed(() => `el-${el.value}` as `el-${CardElement}`)
 .tile-art-fade {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(11, 16, 25, 0.25) 0%, transparent 45%, rgba(14, 21, 34, 0.92) 100%);
+  background: linear-gradient(180deg, rgba(11, 16, 25, 0.22) 0%, transparent 45%, rgba(14, 21, 34, 0.94) 100%);
+}
+
+.tile-inline-icon {
+  width: 12px;
+  height: 12px;
+  object-fit: contain;
+  display: inline-block;
+  flex-shrink: 0;
 }
 
 .tile-el-badge {
   position: absolute;
-  top: 4px;
-  left: 4px;
+  top: 5px;
+  left: 5px;
+  z-index: 2;
   display: inline-flex;
   align-items: center;
   gap: 2px;
@@ -207,20 +267,24 @@ const elIconName = computed(() => `el-${el.value}` as `el-${CardElement}`)
   border-radius: 4px;
   font-size: 11px;
   font-weight: 700;
-  background: rgba(11, 16, 25, 0.85);
+  background: rgba(11, 16, 25, 0.86);
   border: 1px solid currentColor;
   line-height: 1.2;
 }
 
 .tile-lv-badge {
   position: absolute;
-  top: 4px;
-  right: 4px;
+  top: 5px;
+  right: 5px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
   padding: 1px 5px;
   border-radius: 4px;
   font-size: 11px;
   font-weight: 700;
-  background: rgba(11, 16, 25, 0.85);
+  background: rgba(11, 16, 25, 0.86);
   color: var(--gold-bright);
   border: 1px solid var(--border-soft);
 }
@@ -231,8 +295,9 @@ const elIconName = computed(() => `el-${el.value}` as `el-${CardElement}`)
 
 .tile-sel-order {
   position: absolute;
-  top: 24px;
-  right: 4px;
+  top: 25px;
+  right: 5px;
+  z-index: 6;
   display: inline-flex;
   align-items: center;
   gap: 2px;
@@ -247,9 +312,10 @@ const elIconName = computed(() => `el-${el.value}` as `el-${CardElement}`)
 
 .tile-status-row {
   position: absolute;
-  left: 3px;
-  right: 3px;
+  left: 5px;
+  right: 5px;
   bottom: 3px;
+  z-index: 2;
   display: flex;
   flex-wrap: wrap;
   gap: 2px;
@@ -265,23 +331,25 @@ const elIconName = computed(() => `el-${el.value}` as `el-${CardElement}`)
   font-weight: 700;
   line-height: 1.15;
 }
-.st-natal { background: rgba(232, 196, 123, 0.9); color: #1A1205; }
-.st-mirror { background: rgba(101, 174, 227, 0.88); color: #071420; }
+.st-natal { background: rgba(232, 196, 123, 0.92); color: #1A1205; }
+.st-mirror { background: rgba(101, 174, 227, 0.9); color: #071420; }
 .st-free { background: rgba(111, 214, 200, 0.9); color: #061C19; }
-.st-erode { background: rgba(180, 40, 40, 0.92); color: #FFE1DF; }
+.st-erode { background: rgba(180, 40, 40, 0.94); color: #FFE1DF; }
 .st-lock { background: rgba(60, 65, 78, 0.95); color: #E2E6EE; }
 .st-refine { background: rgba(244, 162, 97, 0.9); color: #1F0F04; }
-.st-bt { background: rgba(255, 226, 161, 0.92); color: #1F1504; }
-.st-up { background: rgba(121, 198, 154, 0.9); color: #091E12; }
-.st-on { background: rgba(45, 78, 60, 0.9); color: #B4ECCB; }
+.st-bt { background: rgba(255, 226, 161, 0.94); color: #1F1504; }
+.st-up { background: rgba(121, 198, 154, 0.92); color: #091E12; }
+.st-on { background: rgba(45, 78, 60, 0.92); color: #B4ECCB; }
 
 .tile-body {
+  position: relative;
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 5px 6px 6px;
+  padding: 4px 7px 6px;
   gap: 2px;
+  z-index: 2;
 }
 
 .tile-name {
@@ -319,7 +387,7 @@ const elIconName = computed(() => `el-${el.value}` as `el-${CardElement}`)
   gap: 2px;
   justify-content: flex-start;
   padding-right: 24px;
-  margin-top: 2px;
+  margin-top: 1px;
 }
 
 .rune-dot {
@@ -345,6 +413,7 @@ const elIconName = computed(() => `el-${el.value}` as `el-${CardElement}`)
   position: absolute;
   right: 0;
   bottom: 0;
+  z-index: 6;
   width: 44px;
   height: 44px;
   border: none;
@@ -353,16 +422,16 @@ const elIconName = computed(() => `el-${el.value}` as `el-${CardElement}`)
   display: flex;
   align-items: flex-end;
   justify-content: flex-end;
-  padding: 0 3px 3px 0;
+  padding: 0 5px 5px 0;
 }
 
 .inspect-pill {
-  width: 24px;
-  height: 20px;
+  width: 22px;
+  height: 19px;
   border-radius: 4px;
-  border: 1px solid var(--border-soft);
-  background: rgba(11, 16, 25, 0.88);
-  color: var(--gold);
+  border: 1px solid var(--border);
+  background: rgba(11, 16, 25, 0.9);
+  color: var(--gold-bright);
   font-size: 11px;
   display: inline-flex;
   align-items: center;
@@ -371,8 +440,19 @@ const elIconName = computed(() => `el-${el.value}` as `el-${CardElement}`)
 
 /* WF-009: 仙缘照影 destiny card back/frame shimmer (purely cosmetic) */
 .v4-card-tile.destiny-cardback {
-  box-shadow: inset 0 0 0 1px rgba(255, 226, 161, 0.65), 0 0 12px rgba(232, 196, 123, 0.25);
-  background-image: radial-gradient(circle at 85% 15%, rgba(255, 226, 161, 0.16), transparent 52%);
+  box-shadow: inset 0 0 0 1px rgba(176, 232, 232, 0.55), 0 0 12px rgba(232, 196, 123, 0.28);
+}
+
+.v4-card-tile.destiny-cardback .tile-body::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: var(--mirror-tex);
+  background-size: cover;
+  background-position: center;
+  opacity: 0.16;
+  pointer-events: none;
+  z-index: -1;
 }
 
 @media (max-height: 640px) {
@@ -380,14 +460,17 @@ const elIconName = computed(() => `el-${el.value}` as `el-${CardElement}`)
     aspect-ratio: 3 / 3.05;
   }
   .tile-art-wrap {
-    flex: 0 0 44%;
+    flex: 0 0 46%;
   }
   .tile-body {
-    padding: 3px 5px 3px;
+    padding: 3px 6px 4px;
     gap: 1px;
   }
   .tile-name {
     font-size: 12px;
+  }
+  .tile-meta-row {
+    padding-right: 24px;
   }
   .tile-runes {
     display: none;

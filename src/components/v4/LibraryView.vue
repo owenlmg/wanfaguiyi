@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { CARDS_48 } from '../../data/cards'
+import { getSceneBgUrl } from '../../data/v3-assets'
 import { canBreakthroughCard, getActivePreset, getCardLevelCapForGrade } from '../../engine/progression'
 import { FIVE_ELEMENTS, GRADE_NAMES, RARE_ELEMENTS } from '../../engine/types'
 import type { CardCategory, CardElement, PlayerSaveState } from '../../engine/types'
@@ -21,6 +22,9 @@ const filterStatus = ref<'all' | 'owned' | 'unowned' | 'enabled' | 'natal' | 'cu
 
 const activePreset = computed(() => getActivePreset(props.save))
 const ownedCount = computed(() => Object.keys(props.save.ownedCards).length)
+const libBgStyle = {
+  backgroundImage: `linear-gradient(180deg, rgba(10, 15, 25, 0.72), rgba(8, 12, 22, 0.92)), url('${getSceneBgUrl('inventory')}')`,
+}
 
 const categories: { id: 'all' | CardCategory; label: string; count: number }[] = [
   { id: 'all', label: '全部', count: 48 },
@@ -63,7 +67,7 @@ const filteredCards = computed(() =>
 </script>
 
 <template>
-  <div class="v4-page-scroll lib-page">
+  <div class="v4-page-scroll lib-page" :style="libBgStyle">
     <div class="v4-panel lib-head">
       <div class="lh-top">
         <div>
@@ -137,6 +141,8 @@ const filteredCards = computed(() =>
   display: flex;
   flex-direction: column;
   gap: 10px;
+  background-size: cover;
+  background-position: center top;
 }
 
 .lib-head {

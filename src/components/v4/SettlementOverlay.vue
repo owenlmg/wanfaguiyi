@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { formatCompactNumber, formatExactNumber } from '../../engine/format'
 import type { GameSettings, StrikeSettlementLog } from '../../engine/types'
+import { audioManager } from '../../sound'
+import V3FxPlayer from './V3FxPlayer.vue'
 
 const props = defineProps<{
   log: StrikeSettlementLog
@@ -18,15 +20,39 @@ const stage = ref(props.settings.animationSpeed === 'instant' ? 6 : 0)
 const showDetails = ref(false)
 const timers: ReturnType<typeof setTimeout>[] = []
 
+const strikeFxPlayKey = ref(1)
+const resonanceFxPlayKey = ref(0)
+const victoryFxPlayKey = ref(0)
+
 const prefersReduced =
   typeof window !== 'undefined' &&
   typeof window.matchMedia === 'function' &&
   window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 const effectiveMode = computed(() => (prefersReduced ? 'instant' : props.settings.animationSpeed))
+const fxDisabled = computed(() => !props.settings.particles || effectiveMode.value === 'instant')
+const primaryFxKey = computed(() => (props.equippedEffect === '紫霄仙光' ? 'violet' : 'sword'))
+
 const shakeActive = computed(
   () => stage.value === 5 && props.settings.screenShake && !prefersReduced && (props.log.isCrit || props.log.isDaoArt || props.log.victory),
 )
+
+watch(stage, nextStage => {
+  if (nextStage === 3 && props.log.resonances.length > 0) {
+    resonanceFxPlayKey.value += 1
+    if (effectiveMode.value !== 'instant') {
+      audioManager.play('resonance', true)
+    }
+  }
+  if (nextStage === 5) {
+    if (props.log.victory) {
+      victoryFxPlayKey.value += 1
+    }
+    if (effectiveMode.value !== 'instant') {
+      audioManager.play('impact', true)
+    }
+  }
+})
 
 function clearTimers() {
   for (const t of timers) clearTimeout(t)
@@ -35,6 +61,7 @@ function clearTimers() {
 
 function skipOrClose() {
   clearTimers()
+  audioManager.stopSettlementSounds()
   if (stage.value < 5) {
     stage.value = 6
   } else {
@@ -49,7 +76,6 @@ onMounted(() => {
     return
   }
   const scale = effectiveMode.value === 'fast' ? 0.30 : 1.0
-  // Spec timeline: 0-.3 cards -> .3-.6 P -> .6-.9 M -> .9-1.2 R -> 1.2-1.5 F -> 1.5-1.8 Impact -> 1.8-2.8 Hold
   const schedule = [
     [1, 300],
     [2, 600],
@@ -64,7 +90,10 @@ onMounted(() => {
   timers.push(setTimeout(() => emit('done'), Math.round(2800 * scale)))
 })
 
-onUnmounted(clearTimers)
+onUnmounted(() => {
+  clearTimers()
+  audioManager.stopSettlementSounds()
+})
 </script>
 
 <template>
@@ -75,6 +104,25 @@ onUnmounted(clearTimers)
     @click="skipOrClose"
   >
     <div class="settle-card" :class="{ 'zixiao-card': equippedEffect === '紫霄仙光' }" @click.stop>
+      <!-- Non-blocking V3 FX layers bound to real strike/resonance/victory events -->
+      <div class="settle-fx-layer" aria-hidden="true">
+        <V3FxPlayer :fx-key="primaryFxKey" :play-key="strikeFxPlayKey" :size="192" :disabled="fxDisabled" />
+        <V3FxPlayer
+          v-if="resonanceFxPlayKey > 0"
+          fx-key="resonance"
+          :play-key="resonanceFxPlayKey"
+          :size="192"
+          :disabled="fxDisabled"
+        />
+        <V3FxPlayer
+          v-if="victoryFxPlayKey > 0"
+          fx-key="victory"
+          :play-key="victoryFxPlayKey"
+          :size="200"
+          :disabled="fxDisabled"
+        />
+      </div>
+
       <div class="settle-head">
         <span class="settle-tag">万法演化 · 第{{ log.strikeIndex }}招</span>
         <span v-if="equippedEffect === '紫霄仙光'" class="v4-pill zixiao-pill">紫霄仙光</span>
@@ -110,7 +158,7 @@ onUnmounted(clearTimers)
         </span>
       </div>
 
-      <!-- Final Big Damage Number (>= 48px per UI spec!) -->
+      <!-- Final Big Damage Number -->
       <div class="final-dmg-box" :class="{ impact: stage >= 5 }">
         <div class="final-label">本次出招总伤害</div>
         <div class="final-number v4-num" :title="formatExactNumber(log.totalDamage)">
@@ -123,7 +171,7 @@ onUnmounted(clearTimers)
         </div>
       </div>
 
-      <!-- Follow-up hits (惊鸿式) -->
+      <!-- Follow-up hits -->
       <div v-if="stage >= 6 && log.followUps.length > 0" class="followup-row">
         <span v-for="(fu, idx) in log.followUps" :key="idx" class="v4-pill v4-pill-gold v4-num">
           {{ fu.label }} +{{ formatCompactNumber(fu.damage) }}
@@ -134,7 +182,7 @@ onUnmounted(clearTimers)
         {{ log.destinySaved }}
       </div>
 
-      <!-- Collapsible step detail (NO replay button per V4 spec!) -->
+      <!-- Collapsible step detail -->
       <div v-if="showDetails" class="detail-steps">
         <div v-for="(s, idx) in log.steps" :key="idx" class="step-row">
           <span class="step-lbl">{{ s.label }}</span>
@@ -167,6 +215,7 @@ onUnmounted(clearTimers)
 }
 
 .settle-card {
+  position: relative;
   width: min(92vw, 420px);
   max-height: 82dvh;
   overflow-y: auto;
@@ -178,6 +227,21 @@ onUnmounted(clearTimers)
   flex-direction: column;
   gap: 12px;
   box-shadow: 0 12px 48px rgba(0, 0, 0, 0.9);
+}
+
+.settle-fx-layer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 10;
+  overflow: hidden;
+}
+
+.settle-fx-layer > * {
+  position: absolute;
 }
 
 .settle-head {
@@ -313,7 +377,6 @@ onUnmounted(clearTimers)
   gap: 8px;
 }
 
-/* WF-009: 紫霄仙光 destiny strike aura (purely cosmetic, zero stat bonus) */
 .settle-card.zixiao-card {
   border-color: #C79CFF;
   box-shadow: 0 0 36px rgba(177, 140, 255, 0.45), inset 0 0 24px rgba(255, 226, 161, 0.16);

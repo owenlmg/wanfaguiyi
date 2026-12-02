@@ -2,7 +2,8 @@
 import { computed, ref } from 'vue'
 import { CARD_BY_ID, getCardDisplayName } from '../../data/cards'
 import { EVOLUTIONS_BY_CARD } from '../../data/evolutions'
-import { assetUrl, formatCompactNumber } from '../../engine/format'
+import { getCardArtUrl, getRarityFrameUrl, getSceneBgUrl } from '../../data/v3-assets'
+import { formatCompactNumber } from '../../engine/format'
 import {
   FULL_RESPEC_DAO_YUAN_COST,
   RESPEC_DAO_YUAN_COST,
@@ -73,6 +74,11 @@ const def = computed(() => CARD_BY_ID[props.cardId])
 const owned = computed(() => props.save.ownedCards[props.cardId] ?? null)
 const grade = computed(() => owned.value?.grade ?? 0)
 const displayName = computed(() => getCardDisplayName(props.cardId, grade.value, owned.value?.customName))
+const heroArtSrc = computed(() => getCardArtUrl(props.cardId, def.value?.artPath))
+const heroFrameSrc = computed(() => getRarityFrameUrl(grade.value))
+const detailBgStyle = {
+  backgroundImage: `linear-gradient(180deg, rgba(10, 15, 25, 0.72), rgba(8, 12, 22, 0.94)), url('${getSceneBgUrl('inventory')}')`,
+}
 const evos = computed(() => EVOLUTIONS_BY_CARD[props.cardId] ?? [])
 const btCheck = computed(() => canBreakthroughCard(props.save, props.cardId))
 const nextLvReq = computed(() => (owned.value ? getCardExpForNextLevel(owned.value.level) : 20))
@@ -110,7 +116,7 @@ function showMsg(msg: string) {
 </script>
 
 <template>
-  <div class="detail-page">
+  <div class="detail-page" :style="detailBgStyle">
     <header class="v4-topbar">
       <button type="button" class="v4-back-btn" @click="emit('back')">
         <SvgIcon name="back" :size="16" />返回
@@ -120,9 +126,12 @@ function showMsg(msg: string) {
     </header>
 
     <div class="v4-page-scroll no-nav detail-body">
-      <!-- Hero Large Card Art + Core Header -->
+      <!-- Hero Large Card Art + V3 Rarity Frame + Core Header -->
       <div class="v4-panel hero-card" :class="`grade-border-${grade}`">
-        <img :src="assetUrl(def?.artPath)" :alt="displayName" class="hero-art" />
+        <div class="hero-art-box">
+          <img :src="heroArtSrc" :alt="displayName" class="hero-art" />
+          <img :src="heroFrameSrc" alt="" class="hero-frame" aria-hidden="true" />
+        </div>
         <div class="hero-info">
           <div class="hi-top">
             <span class="v4-pill" :style="{ color: `var(--grade-${grade})`, borderColor: `var(--grade-${grade})` }">
@@ -378,6 +387,8 @@ function showMsg(msg: string) {
   flex-direction: column;
   height: 100%;
   overflow: hidden;
+  background-size: cover;
+  background-position: center top;
 }
 
 .detail-body {
@@ -392,13 +403,31 @@ function showMsg(msg: string) {
   align-items: center;
 }
 
-.hero-art {
-  width: 88px;
-  height: 112px;
+.hero-art-box {
+  position: relative;
+  width: 96px;
+  aspect-ratio: 3 / 4;
   border-radius: 6px;
-  object-fit: cover;
-  border: 1px solid var(--border);
+  overflow: hidden;
+  background: #090E17;
   flex-shrink: 0;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.65);
+}
+
+.hero-art {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.hero-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
 }
 
 .hero-info {

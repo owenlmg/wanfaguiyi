@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { CARDS_48 } from '../../data/cards'
 import { ENEMIES_44, getEndlessEnemyMaxHp } from '../../data/enemies'
+import { getCardArtUrl, getEnemyArtUrl, getSceneBgUrl } from '../../data/v3-assets'
 import { formatCompactNumber } from '../../engine/format'
 import { getRequiredDaoExp } from '../../engine/progression'
 import type { PlayerSaveState } from '../../engine/types'
@@ -20,12 +21,18 @@ const manuals = CARDS_48.filter(c => c.category === 'manual')
 const maxSelectable = computed(() => props.save.endlessHighestFloor + 1)
 const floor = ref(Math.max(1, Math.min(maxSelectable.value, props.save.endlessSelectedFloor || 1)))
 
+const endlessBgStyle = {
+  backgroundImage: `url('${getSceneBgUrl('endless')}')`,
+}
+
 const daoReq = computed(() => getRequiredDaoExp(props.save.daoLevel))
 const daoPct = computed(() => Math.min(100, Math.round((props.save.daoExp / Math.max(1, daoReq.value)) * 100)))
 const previewEnemy = computed(() => {
   const pool = ENEMIES_44.filter(e => e.type === '核心修士')
   const tpl = pool[(floor.value - 1) % pool.length]
   return {
+    templateId: tpl.id,
+    artSrc: getEnemyArtUrl(tpl.id, tpl.artPath),
     name: tpl.name,
     style: tpl.style,
     hp: getEndlessEnemyMaxHp(floor.value, tpl.hpFactor),
@@ -36,7 +43,7 @@ const previewEnemy = computed(() => {
 
 <template>
   <div class="endless-screen">
-    <div class="endless-bg" />
+    <div class="endless-bg" :style="endlessBgStyle" />
     <div class="endless-veil" />
 
     <header class="v4-topbar" style="position: relative; z-index: 3">
@@ -71,7 +78,7 @@ const previewEnemy = computed(() => {
         </div>
       </div>
 
-      <!-- Floor Selector & Enemy Preview -->
+      <!-- Floor Selector & Enemy Preview (same V3 enemy portrait as battle!) -->
       <div class="v4-panel endless-card">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px">
           <strong style="color: var(--gold-bright)">选择挑战层数（1 ~ {{ maxSelectable }}）</strong>
@@ -83,9 +90,12 @@ const previewEnemy = computed(() => {
           <button type="button" class="v4-btn v4-btn-sm" :disabled="floor >= maxSelectable" @click="floor = Math.min(maxSelectable, floor + 1)">+1</button>
           <button type="button" class="v4-btn v4-btn-sm" @click="floor = maxSelectable">最新层</button>
         </div>
-        <div class="enemy-prev v4-num">
-          <span>镇守者：{{ previewEnemy.name }}（{{ previewEnemy.style }}修）</span>
-          <span>生命值：{{ formatCompactNumber(previewEnemy.hp) }}</span>
+        <div class="enemy-prev-card">
+          <img :src="previewEnemy.artSrc" :alt="previewEnemy.name" class="ep-avatar" />
+          <div class="enemy-prev v4-num">
+            <strong>镇守者：{{ previewEnemy.name }}（{{ previewEnemy.style }}修）</strong>
+            <span>生命值：{{ formatCompactNumber(previewEnemy.hp) }}</span>
+          </div>
         </div>
         <button
           type="button"
@@ -102,7 +112,10 @@ const previewEnemy = computed(() => {
         <h3 class="v4-title" style="font-size: 16px; margin-bottom: 8px">五大功法独立问道纪录</h3>
         <div class="manual-rec-list">
           <div v-for="m in manuals" :key="m.id" class="mr-row">
-            <span>{{ m.name }}</span>
+            <span class="mr-left">
+              <img :src="getCardArtUrl(m.id, m.artPath)" :alt="m.name" class="mr-thumb" loading="lazy" />
+              <span>{{ m.name }}</span>
+            </span>
             <strong class="v4-num" style="color: var(--gold-bright)">第 {{ save.endlessManualRecords[m.id] ?? 0 }} 层</strong>
           </div>
         </div>
@@ -125,10 +138,9 @@ const previewEnemy = computed(() => {
 .endless-bg {
   position: absolute;
   inset: 0;
-  background-image: url('/assets/endless-bg.jpg');
   background-size: cover;
   background-position: center;
-  opacity: 0.52;
+  opacity: 0.6;
   pointer-events: none;
 }
 
@@ -184,12 +196,36 @@ const previewEnemy = computed(() => {
   font-weight: 700;
 }
 
-.enemy-prev {
-  margin-top: 8px;
+.enemy-prev-card {
+  margin-top: 10px;
   display: flex;
-  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border-radius: 6px;
+  background: rgba(11, 16, 25, 0.72);
+  border: 1px solid var(--border-soft);
+}
+
+.ep-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 6px;
+  object-fit: cover;
+  border: 1px solid var(--gold);
+  flex-shrink: 0;
+}
+
+.enemy-prev {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
   font-size: 13px;
   color: var(--text-sub);
+}
+
+.enemy-prev strong {
+  color: var(--gold-bright);
 }
 
 .manual-rec-list {
@@ -201,9 +237,24 @@ const previewEnemy = computed(() => {
 .mr-row {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   padding: 6px 8px;
   border-radius: 6px;
   background: rgba(11, 16, 25, 0.7);
   font-size: 13px;
+}
+
+.mr-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mr-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  object-fit: cover;
+  border: 1px solid var(--border);
 }
 </style>

@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { CARD_BY_ID, getCardDisplayName } from '../../data/cards'
-import { getPlayerBaseP } from '../../data/enemies'
+import { ENEMY_BY_ID, getPlayerBaseP } from '../../data/enemies'
+import { getCardArtUrl, getEnemyArtUrl, getPilgrimPortraitUrl, getSceneBgUrl } from '../../data/v3-assets'
 import { getMaxNatalAuxSlots, getUnlockedTreasureSlots } from '../../engine/card-helpers'
-import { assetUrl, formatCompactNumber, formatRealmLabel } from '../../engine/format'
+import { formatCompactNumber, formatRealmLabel } from '../../engine/format'
 import {
   canStartRealmBreakthrough,
   getActivePreset,
@@ -43,6 +44,10 @@ const reqCult = computed(() => getRequiredCultivation(props.save.realm, props.sa
 const treasureSlots = computed(() => getUnlockedTreasureSlots(props.save.realm, preset.value.manualId))
 const natalSlots = computed(() => getMaxNatalAuxSlots(props.save.realm, preset.value.manualId, props.save.ownedCards[preset.value.manualId]))
 const btCheck = computed(() => canStartRealmBreakthrough(props.save))
+const cultBgStyle = {
+  backgroundImage: `linear-gradient(180deg, rgba(10, 15, 25, 0.65), rgba(8, 12, 22, 0.92)), url('${getSceneBgUrl('cultivation')}')`,
+}
+const pilgrimPortraitSrc = getPilgrimPortraitUrl()
 
 const modalKind = ref<null | 'manual' | 'equipment' | 'move' | 'treasure' | 'natal' | 'deck' | 'rename' | 'inheritance'>(null)
 const renameInput = ref('')
@@ -103,7 +108,7 @@ function saveRename() {
 </script>
 
 <template>
-  <div class="v4-page-scroll cult-page">
+  <div class="v4-page-scroll cult-page" :style="cultBgStyle">
     <!-- Top Status Card -->
     <div class="v4-panel cult-top">
       <div>
@@ -123,13 +128,13 @@ function saveRename() {
     <div class="v4-panel altar-panel">
       <div class="altar-grid">
         <button type="button" class="slot-node" @click="modalKind = 'manual'">
-          <img :src="assetUrl(manualDef?.artPath)" :alt="manualDef?.name" class="sn-thumb" />
+          <img :src="getCardArtUrl(preset.manualId, manualDef?.artPath)" :alt="manualDef?.name" class="sn-thumb" />
           <span class="sn-lbl">主功法</span>
           <strong class="sn-val">{{ manualDef?.name }}</strong>
         </button>
 
         <button type="button" class="slot-node" @click="modalKind = 'move'">
-          <img :src="assetUrl(CARD_BY_ID[preset.moveId]?.artPath)" alt="招式" class="sn-thumb" />
+          <img :src="getCardArtUrl(preset.moveId, CARD_BY_ID[preset.moveId]?.artPath)" alt="招式" class="sn-thumb" />
           <span class="sn-lbl">招式</span>
           <strong class="sn-val">{{ getCardDisplayName(preset.moveId, save.ownedCards[preset.moveId]?.grade ?? 0) }}</strong>
         </button>
@@ -137,7 +142,7 @@ function saveRename() {
         <button type="button" class="slot-node" @click="modalKind = 'equipment'">
           <img
             v-if="!preset.useBodyAsWeapon && preset.equipmentId"
-            :src="assetUrl(CARD_BY_ID[preset.equipmentId]?.artPath)"
+            :src="getCardArtUrl(preset.equipmentId, CARD_BY_ID[preset.equipmentId]?.artPath)"
             alt="装备"
             class="sn-thumb"
           />
@@ -147,17 +152,17 @@ function saveRename() {
           </strong>
         </button>
 
-        <!-- Centerpiece artwork (aligned with prototype 08 glowing golden aura) -->
+        <!-- Centerpiece V3 Pilgrim Portrait -->
         <div class="altar-center">
           <div class="meditate-ring">
-            <img :src="assetUrl('/assets/cultivator-meditate.jpg')" alt="打坐修行" class="meditate-img" />
+            <img :src="pilgrimPortraitSrc" alt="问道行者" class="meditate-img" />
           </div>
         </div>
 
         <button type="button" class="slot-node" @click="modalKind = 'treasure'">
           <img
             v-if="preset.treasureIds[0]"
-            :src="assetUrl(CARD_BY_ID[preset.treasureIds[0]]?.artPath)"
+            :src="getCardArtUrl(preset.treasureIds[0], CARD_BY_ID[preset.treasureIds[0]]?.artPath)"
             alt="法宝"
             class="sn-thumb"
           />
@@ -373,14 +378,24 @@ function saveRename() {
           </template>
 
           <template v-else-if="modalKind === 'inheritance'">
-            <div v-for="ch in inheritances" :key="ch.cardId" class="v4-panel pick-item">
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px">
-                <strong>{{ ch.title }}</strong>
-                <span v-if="ch.owned" class="v4-pill v4-pill-safe">已拥有</span>
-                <span v-else-if="ch.unlocked" class="v4-pill v4-pill-gold">可挑战</span>
-                <span v-else class="v4-pill">未解锁</span>
+            <div v-for="ch in inheritances" :key="ch.cardId" class="v4-panel pick-item inh-card">
+              <div class="inh-row">
+                <img
+                  :src="getEnemyArtUrl(ch.enemyTemplateId, ENEMY_BY_ID[ch.enemyTemplateId]?.artPath)"
+                  :alt="ENEMY_BY_ID[ch.enemyTemplateId]?.name"
+                  class="inh-avatar"
+                  loading="lazy"
+                />
+                <div style="flex: 1; min-width: 0">
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; gap: 6px">
+                    <strong>{{ ch.title }}</strong>
+                    <span v-if="ch.owned" class="v4-pill v4-pill-safe">已拥有</span>
+                    <span v-else-if="ch.unlocked" class="v4-pill v4-pill-gold">可挑战</span>
+                    <span v-else class="v4-pill">未解锁</span>
+                  </div>
+                  <div style="font-size: 12px; color: var(--text-sub); margin-bottom: 6px">{{ ch.description }}</div>
+                </div>
               </div>
-              <div style="font-size: 12px; color: var(--text-sub); margin-bottom: 6px">{{ ch.description }}</div>
               <button
                 type="button"
                 class="v4-btn v4-btn-sm v4-btn-primary"
@@ -407,6 +422,23 @@ function saveRename() {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  background-size: cover;
+  background-position: center top;
+}
+
+.inh-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.inh-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 6px;
+  object-fit: cover;
+  border: 1px solid var(--gold);
+  flex-shrink: 0;
 }
 
 .cult-top {

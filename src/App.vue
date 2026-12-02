@@ -14,7 +14,9 @@ import ReincarnationView from './components/v4/ReincarnationView.vue'
 import SettlementOverlay from './components/v4/SettlementOverlay.vue'
 import SvgIcon from './components/v4/SvgIcon.vue'
 import TianjiView from './components/v4/TianjiView.vue'
+import V3FxPlayer from './components/v4/V3FxPlayer.vue'
 import VictoryRewardView from './components/v4/VictoryRewardView.vue'
+import { getNavIconUrl } from './data/v3-assets'
 import { designateWanfaCard, executeStrike, toggleDaoArt, useTreasureActive } from './engine/combat'
 import type { TreasureActiveAction } from './engine/combat'
 import {
@@ -89,9 +91,19 @@ let unsubscribeSlotSync: (() => void) | null = null
 const activeSettlementLog = ref<StrikeSettlementLog | null>(null)
 const strikeBusy = ref(false)
 const toastMessage = ref('')
+const breakthroughFxKey = ref(0)
 let toastTimer: ReturnType<typeof setTimeout> | null = null
 
 const currentSettings = computed<GameSettings>(() => save.value?.settings ?? guestSettings.value)
+const globalFxDisabled = computed(
+  () => !currentSettings.value.particles || currentSettings.value.animationSpeed === 'instant',
+)
+
+function triggerBreakthroughFx() {
+  if (!globalFxDisabled.value) {
+    breakthroughFxKey.value += 1
+  }
+}
 
 function showToast(msg: string, ms = 3200) {
   if (!msg) return
@@ -147,7 +159,7 @@ watch(
       audioManager.setScene('reward')
       return
     }
-    audioManager.setScene('quiet')
+    audioManager.setScene('hub')
   },
   { immediate: true },
 )
@@ -408,9 +420,6 @@ function handleStrike(selectedUids: string[]) {
     } else {
       audioManager.play('strike')
     }
-    if (log.victory) {
-      audioManager.play('kill')
-    }
     activeSettlementLog.value = log
     void persistSave()
   } catch (err) {
@@ -430,9 +439,11 @@ function handleSettlementDone() {
     if (res.kind === 'victory' || res.kind === 'tribulation_next') {
       if (mode === 'tribulation' && save.value.ascended) {
         audioManager.play('ascension')
+        triggerBreakthroughFx()
         void persistSave('渡劫飞升')
       } else if (mode === 'breakthrough') {
         audioManager.play('breakthrough')
+        triggerBreakthroughFx()
         void persistSave('境界突破')
       } else {
         audioManager.play('win')
@@ -440,7 +451,7 @@ function handleSettlementDone() {
       }
       if (res.message) showToast(res.message, 4200)
     } else if (res.kind === 'defeat') {
-      audioManager.play('loss')
+      audioManager.play(save.value.reincarnation ? 'reincarnate' : 'loss')
       void persistSave(save.value.reincarnation ? '开启三世轮回' : undefined)
       if (res.message) showToast(res.message, 4200)
     } else {
@@ -510,6 +521,7 @@ function handleStartReincStage() {
 function handleSkipReincarnation() {
   if (!save.value) return
   const msg = skipReincarnation(save.value)
+  audioManager.play('reincarnate')
   showToast(msg, 4000)
   void persistSave('轮回重修')
 }
@@ -519,9 +531,11 @@ function handleFinishReincarnation() {
   if (save.value.reincarnation.summaryApplied) {
     closeReincarnationSummary(save.value)
     reincAdjustingCultivation.value = false
+    audioManager.play('reincarnate')
     void persistSave('轮回归来')
   } else {
     const msg = finalizeReincarnation(save.value)
+    audioManager.play('reincarnate')
     showToast(msg, 4000)
     void persistSave('轮回归来')
   }
@@ -584,6 +598,7 @@ function handleBreakthroughCard(cardId: string, option?: EvolutionOption) {
   if (!save.value) return
   const res = breakthroughCard(save.value, cardId, option)
   audioManager.play(res.ok ? 'breakthrough' : 'release')
+  if (res.ok) triggerBreakthroughFx()
   showToast(res.message, 3000)
   void persistSave('卡牌突破')
 }
@@ -647,7 +662,7 @@ function handleNavClick(tabId: MainTab) {
     return
   }
   activeTab.value = tabId
-  audioManager.play('select')
+  audioManager.play('tap')
 }
 
 const showBottomNav = computed(() => {
@@ -884,7 +899,7 @@ const navTabs: { id: MainTab; label: string; icon: 'nav-battle' | 'nav-cultivate
         @open-cultivation="eventAdjustingCultivation = true"
       />
 
-      <!-- Fixed 5-Tab Bottom Navigation -->
+      <!-- Fixed 5-Tab Bottom Navigation (V3 dual-state icons) -->
       <nav v-if="showBottomNav" class="v4-bottom-nav" aria-label="主导航">
         <button
           v-for="tab in navTabs"
@@ -894,11 +909,20 @@ const navTabs: { id: MainTab; label: string; icon: 'nav-battle' | 'nav-cultivate
           :class="{ active: (save.activeBattle ? 'battle' : activeTab) === tab.id }"
           @click="handleNavClick(tab.id)"
         >
-          <SvgIcon :name="tab.icon" :size="20" />
+          <img
+            :src="getNavIconUrl(tab.id, (save.activeBattle ? 'battle' : activeTab) === tab.id)"
+            alt=""
+            class="v3-nav-icon"
+          />
           <span>{{ tab.label }}</span>
         </button>
       </nav>
     </template>
+
+    <!-- Non-blocking Global Breakthrough FX Overlay -->
+    <div v-if="breakthroughFxKey > 0" class="v3-global-fx" aria-hidden="true">
+      <V3FxPlayer fx-key="breakthrough" :play-key="breakthroughFxKey" :size="210" :disabled="globalFxDisabled" />
+    </div>
 
     <!-- Non-blocking Floating Toast -->
     <div v-if="toastMessage" class="v4-toast" role="status" aria-live="polite">
@@ -922,6 +946,23 @@ const navTabs: { id: MainTab; label: string; icon: 'nav-battle' | 'nav-cultivate
   display: flex;
   flex-direction: column;
   min-height: 0;
+}
+
+.v3-nav-icon {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  display: block;
+}
+
+.v3-global-fx {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 140;
 }
 
 .v4-toast {
