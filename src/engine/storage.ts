@@ -306,6 +306,36 @@ export function validateV4Save(raw: unknown): ImportPreview {
     }
   }
 
+  // Validate optional mainStage (omitted in older V4 saves -> seamlessly migrated on load)
+  if (payload.mainStage !== undefined && payload.mainStage !== null) {
+    const ms = payload.mainStage
+    if (
+      !isObj(ms) ||
+      !isSafeNonNegInt(ms.stageNumber) || ms.stageNumber < 1 ||
+      !isSafeNonNegInt(ms.normalWinsSinceLethal) ||
+      !isSafeNonNegInt(ms.lethalInterval) || ms.lethalInterval < 1
+    ) {
+      return { valid: false, error: '存档主线关卡进度数据损坏' }
+    }
+    if (ms.lockedEnemy !== null && ms.lockedEnemy !== undefined) {
+      const le = ms.lockedEnemy
+      if (
+        !isObj(le) ||
+        typeof le.candidateId !== 'string' ||
+        typeof le.templateId !== 'string' ||
+        !ENEMY_BY_ID[le.templateId] ||
+        typeof le.name !== 'string' ||
+        !isSafeNonNegInt(le.realm) || le.realm < 1 || le.realm > 9 ||
+        !isSafeNonNegInt(le.layer) || le.layer < 1 || le.layer > 9 ||
+        !isFiniteNonNeg(le.maxHp) || le.maxHp <= 0 ||
+        !Array.isArray(le.traits) ||
+        typeof le.isLethal !== 'boolean'
+      ) {
+        return { valid: false, error: '存档锁定对手数据损坏' }
+      }
+    }
+  }
+
   // Validate opportunity slots & arrays
   if (!Array.isArray(payload.zaoHuaSlots) || payload.zaoHuaSlots.length > 2 || !payload.zaoHuaSlots.every(isValidOppSlot)) {
     return { valid: false, error: '存档天地造化槽位数据非法' }

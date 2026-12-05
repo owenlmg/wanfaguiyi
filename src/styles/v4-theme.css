@@ -46,14 +46,14 @@
   --el-time: #76C9EB;
   --el-none: #AFA89A;
 
-  /* 7 Card Grades */
-  --grade-0: #9CA3AF; /* 凡 */
-  --grade-1: #6BC98D; /* 灵 */
-  --grade-2: #58A6FF; /* 玄 */
-  --grade-3: #B57BFF; /* 地 */
-  --grade-4: #F4A261; /* 天 */
-  --grade-5: #F3C969; /* 圣 */
-  --grade-6: #FFE699; /* 仙 */
+  /* 7 Card Grades: 凡灰银 / 灵绿 / 玄蓝 / 地紫 / 天橙 / 圣金 / 仙虹金 */
+  --grade-0: #909AA8; /* 凡 灰银 */
+  --grade-1: #4CC983; /* 灵 绿 */
+  --grade-2: #4CA8F0; /* 玄 蓝 */
+  --grade-3: #B57BFF; /* 地 紫 */
+  --grade-4: #F59A45; /* 天 橙 */
+  --grade-5: #F5CC62; /* 圣 金 */
+  --grade-6: #FFE89E; /* 仙 虹金 */
 
   /* Typography */
   --font-serif: 'WanfaSerif', 'WanfaSansExtra', 'Noto Serif SC', 'Songti SC', 'WenQuanYi Zen Hei', Georgia, serif;
@@ -224,17 +224,43 @@ html, body {
 .v4-back-btn {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  justify-content: center;
+  gap: 6px;
   min-height: 44px;
   min-width: 44px;
-  padding: 0 10px;
-  border-radius: 6px;
-  border: 1px solid var(--border-soft);
-  background: rgba(20, 28, 41, 0.85);
-  color: var(--gold);
+  padding: 0 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: linear-gradient(180deg, #1E2A40 0%, #111827 100%);
+  color: var(--gold-bright);
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
+}
+
+/* Thumb-friendly bottom docked return/action bar on secondary screens */
+.v4-bottom-bar {
+  position: relative;
+  z-index: 20;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px calc(10px + var(--safe-bottom));
+  background: linear-gradient(180deg, rgba(13, 19, 31, 0.94) 0%, #080C15 100%);
+  border-top: 1px solid rgba(168, 130, 68, 0.55);
+}
+
+.v4-bottom-bar.above-nav {
+  padding-bottom: calc(var(--nav-height) + var(--safe-bottom) + 8px);
+}
+
+.v4-bottom-bar .v4-back-btn {
+  flex: 1 1 auto;
+  min-height: 46px;
+  font-size: 15px;
+  letter-spacing: 0.06em;
+  box-shadow: inset 0 1px 0 rgba(232, 196, 123, 0.2);
 }
 
 /* Bottom 5-tab fixed navigation (问道/修行/纳戒/道录/天机) */
@@ -353,16 +379,17 @@ html, body {
   color: var(--gold-bright);
 }
 
-/* Grade border helpers */
-.grade-border-0 { border-color: var(--grade-0); }
-.grade-border-1 { border-color: var(--grade-1); }
-.grade-border-2 { border-color: var(--grade-2); }
-.grade-border-3 { border-color: var(--grade-3); }
-.grade-border-4 { border-color: var(--grade-4); }
-.grade-border-5 { border-color: var(--grade-5); box-shadow: 0 0 8px rgba(243, 201, 105, 0.35); }
+/* Grade border helpers: refined thin borders — 凡灰银 / 灵绿 / 玄蓝 / 地紫 / 天橙 / 圣金 / 仙虹金 */
+.grade-border-0 { border-color: rgba(146, 158, 176, 0.56); box-shadow: none; }
+.grade-border-1 { border-color: rgba(76, 201, 131, 0.78); box-shadow: 0 0 6px rgba(76, 201, 131, 0.22); }
+.grade-border-2 { border-color: rgba(76, 168, 240, 0.84); box-shadow: 0 0 7px rgba(76, 168, 240, 0.26); }
+.grade-border-3 { border-color: rgba(181, 123, 255, 0.86); box-shadow: 0 0 8px rgba(181, 123, 255, 0.30); }
+.grade-border-4 { border-color: rgba(245, 154, 69, 0.90); box-shadow: 0 0 9px rgba(245, 154, 69, 0.34); }
+.grade-border-5 { border-color: rgba(245, 204, 98, 0.92); box-shadow: 0 0 11px rgba(245, 204, 98, 0.44); }
 .grade-border-6 {
-  border-color: var(--gold-bright);
-  box-shadow: 0 0 12px rgba(255, 226, 161, 0.55), inset 0 0 8px rgba(177, 140, 255, 0.25);
+  border-color: transparent;
+  background-origin: border-box;
+  box-shadow: 0 0 13px rgba(255, 224, 140, 0.52), 0 0 6px rgba(154, 122, 255, 0.42);
 }
 
 /* Screen shake animation (respects prefers-reduced-motion) */

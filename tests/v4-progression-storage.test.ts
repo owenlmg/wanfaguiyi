@@ -48,7 +48,9 @@ test('G01: Starter 15 cards, Lv1-70 XP overflow, catch-up XP, breakthrough, inde
   const save = createNewPlayerSave({ slotId: 1, name: '青云', starterManualId: 'card_01', seed: 'g01-seed' })
   assert.equal(Object.keys(save.ownedCards).length, 15)
   assert.equal(save.presets.length, 5)
-  assert.equal(save.enemyCandidates.length, 3)
+  assert.equal(save.enemyCandidates.length, 1)
+  assert.equal(save.mainStage?.stageNumber, 1)
+  assert.equal(save.mainStage?.lethalInterval, 5)
 
   const swordCard = save.ownedCards['card_19']
   // Overflow XP preserved past grade 0 cap (Lv 10)
@@ -365,4 +367,140 @@ test('a damaged live battle cannot replace a recoverable slot', async () => {
   assert.equal((await importJsonToSlot(3, JSON.stringify(damaged))).ok, false)
   const restored = await loadFromSlot(3)
   assert.deepEqual(restored?.activeBattle?.hand, save.activeBattle?.hand)
+})
+
+test('Controlled reward test: 大道馈赠 grants exact +2 Dao Yuan with source feedback, idempotent across repeat/reload, and 无名古卷 grants card only when picked', async () => {
+  await deleteSlotSave(2)
+  const save = createNewPlayerSave({ slotId: 2, name: '机缘核验', starterManualId: 'card_01', seed: 'opp-audit-seed' })
+  save.daoYuan = 4
+  const beforeCards = Object.keys(save.ownedCards).sort()
+
+  save.pendingReward = {
+    settlementId: 'audit-settle-1',
+    enemyName: '顾长风',
+    enemyQuality: '普通',
+    enemyRealm: 1,
+    enemyLayer: 1,
+    battleMode: 'spar',
+    cultivationGained: 100,
+    daoExpGained: 0,
+    spiritStonesGained: 30,
+    daoYuanGained: 0,
+    cardExpGains: [],
+    realmLeveledUp: false,
+    choices: [
+      { id: 'opp_37', name: '无名古卷', category: '上古传承', quality: '寻常', ruleText: '随机获得一张已开放但未拥有的普通辅助牌' },
+      { id: 'opp_45', name: '大道馈赠', category: '上古传承', quality: '寻常', ruleText: '获得2点道源' },
+      { id: 'opp_01', name: '灵气灌体', category: '天地造化', quality: '寻常', ruleText: '开局获得30点灵力', duration: 3 },
+    ],
+    rerolled: false,
+    claimed: false,
+    hiddenEventsTriggered: [],
+  }
+
+  // 1. Claim 大道馈赠 -> exact +2 Dao Yuan, no new cards, clear source feedback
+  const claim1 = claimOpportunityChoice(save, '大道馈赠')
+  assert.equal(claim1.ok, true)
+  assert.equal(claim1.message, '大道馈赠 · 道源 +2')
+  assert.equal(save.daoYuan, 6)
+  assert.deepEqual(Object.keys(save.ownedCards).sort(), beforeCards)
+  assert.equal(save.pendingReward, null)
+
+  // 2. Repeated claim never double-grants
+  const claim2 = claimOpportunityChoice(save, '大道馈赠')
+  assert.equal(claim2.ok, false)
+  assert.equal(save.daoYuan, 6)
+
+  // 3. Persist & reload preserves exact Dao Yuan without re-offering reward
+  await saveToSlot(save)
+  const reloaded = await loadFromSlot(2)
+  assert.ok(reloaded)
+  assert.equal(reloaded!.daoYuan, 6)
+  assert.equal(reloaded!.pendingReward, null)
+
+  // 4. Separate source reporting when auto-settlement also had bonus Dao Yuan
+  reloaded!.pendingReward = {
+    settlementId: 'audit-settle-2',
+    enemyName: '铸就道基',
+    enemyQuality: '天骄',
+    enemyRealm: 1,
+    enemyLayer: 9,
+    battleMode: 'breakthrough',
+    cultivationGained: 0,
+    daoExpGained: 0,
+    spiritStonesGained: 80,
+    daoYuanGained: 3,
+    cardExpGains: [],
+    realmLeveledUp: true,
+    choices: [
+      { id: 'opp_45', name: '大道馈赠', category: '上古传承', quality: '寻常', ruleText: '获得2点道源' },
+      { id: 'opp_01', name: '灵气灌体', category: '天地造化', quality: '寻常', ruleText: '开局获得30点灵力', duration: 3 },
+      { id: 'opp_04', name: '天心莲', category: '天地造化', quality: '寻常', ruleText: '免疫首次普通负面状态', duration: 5 },
+    ],
+    rerolled: false,
+    claimed: false,
+    hiddenEventsTriggered: [],
+  }
+  const claimMixed = claimOpportunityChoice(reloaded!, '大道馈赠')
+  assert.equal(claimMixed.ok, true)
+  assert.equal(claimMixed.message, '大道馈赠 · 道源 +2｜本场自动结算：战斗结算道源 +3')
+  assert.equal(reloaded!.daoYuan, 8)
+
+  // 5. Control group: picking 无名古卷 grants 1 random unowned aux card and leaves Dao Yuan unchanged
+  const ctrl = createNewPlayerSave({ slotId: 2, name: '对照测试', starterManualId: 'card_01', seed: 'opp-ctrl-seed' })
+  ctrl.daoYuan = 4
+  const ctrlCardsBefore = Object.keys(ctrl.ownedCards).length
+  ctrl.pendingReward = {
+    settlementId: 'audit-settle-ctrl',
+    enemyName: '顾长风',
+    enemyQuality: '普通',
+    enemyRealm: 1,
+    enemyLayer: 1,
+    battleMode: 'spar',
+    cultivationGained: 100,
+    daoExpGained: 0,
+    spiritStonesGained: 30,
+    daoYuanGained: 0,
+    cardExpGains: [],
+    realmLeveledUp: false,
+    choices: [
+      { id: 'opp_37', name: '无名古卷', category: '上古传承', quality: '寻常', ruleText: '随机获得一张已开放但未拥有的普通辅助牌' },
+      { id: 'opp_45', name: '大道馈赠', category: '上古传承', quality: '寻常', ruleText: '获得2点道源' },
+      { id: 'opp_01', name: '灵气灌体', category: '天地造化', quality: '寻常', ruleText: '开局获得30点灵力', duration: 3 },
+    ],
+    rerolled: false,
+    claimed: false,
+    hiddenEventsTriggered: [],
+  }
+  const claimScroll = claimOpportunityChoice(ctrl, '无名古卷')
+  assert.equal(claimScroll.ok, true)
+  assert.ok(claimScroll.message.startsWith('无名古卷 · 获得新辅助牌「'))
+  assert.equal(ctrl.daoYuan, 4, 'Picking 无名古卷 must not alter Dao Yuan')
+  assert.equal(Object.keys(ctrl.ownedCards).length, ctrlCardsBefore + 1)
+})
+
+test('Default new slot starts with only the single standard 5-hand 3-play manual (card_04) and other manuals unlock via rewards', () => {
+  const save = createNewPlayerSave({ slotId: 1, name: '初修', seed: 'single-starter-manual' })
+  const ownedManuals = Object.keys(save.ownedCards).filter(id =>
+    CARDS_48.some(c => c.id === id && c.category === 'manual'),
+  )
+  assert.deepEqual(ownedManuals, ['card_04'])
+  assert.equal(save.presets[0].manualId, 'card_04')
+  const starterDef = CARDS_48.find(c => c.id === 'card_04')!
+  assert.equal(starterDef.manualConfig?.handSize, 5)
+  assert.equal(starterDef.manualConfig?.maxPlay, 3)
+  assert.equal(starterDef.manualConfig?.maxAttacks, 4)
+  for (const lockedId of ['card_01', 'card_02', 'card_03', 'card_05']) {
+    assert.equal(save.ownedCards[lockedId], undefined)
+  }
+
+  // Unlocking card_01 via early inheritance reward (e.g. 仙人指路) and winning the challenge grants the manual
+  save.earlyUnlockedInheritances.push('card_01')
+  const inhBattle = startInheritanceBattle(save, 'card_01')
+  inhBattle.enemy.hp = 0
+  inhBattle.status = 'victory'
+  const settled = settleFinishedBattle(save)
+  assert.equal(settled.kind, 'victory')
+  assert.equal(save.pendingReward?.newCardUnlocked, 'card_01')
+  assert.ok(save.ownedCards['card_01'], 'Other manual must be unlocked through inheritance victory reward')
 })

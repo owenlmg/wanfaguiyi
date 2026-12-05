@@ -30,7 +30,7 @@ const activeSection = ref<SectionId>(null)
 const entries: { id: Exclude<SectionId, null>; title: string; sub: string }[] = [
   { id: 'chronicles', title: '修行历程', sub: '破境与大事记' },
   { id: 'battle', title: '战斗纪录', sub: '胜负与最高伤害' },
-  { id: 'collection', title: '卡牌收集', sub: '48张灵牌图鉴进度' },
+  { id: 'collection', title: '灵牌收录', sub: '已获灵牌与圆满统计' },
   { id: 'enemies', title: '故人宿敌', sub: '交手往事与战绩' },
   { id: 'reincarnation', title: '轮回经历', sub: '三世问道记录' },
   { id: 'titles', title: '成就称号', sub: '纪念称号与隐藏奇缘' },
@@ -78,14 +78,10 @@ const mirrorBackPreviewSrc = getCardBackUrl('仙缘照影')
     </div>
   </div>
 
-  <!-- Level 2: Full-Screen Subpage with Top-Left Back Button (NO sidebar!) -->
+  <!-- Level 2: Full-Screen Subpage with Bottom Thumb-Friendly Back Bar -->
   <div v-else class="dao-sub-page" :style="journalBgStyle">
     <header class="v4-topbar">
-      <button type="button" class="v4-back-btn" @click="activeSection = null">
-        <SvgIcon name="back" :size="16" />道录
-      </button>
       <h2 class="v4-title" style="font-size: 18px">{{ entries.find(e => e.id === activeSection)?.title }}</h2>
-      <span />
     </header>
 
     <div class="v4-page-scroll no-nav dao-sub-body">
@@ -110,16 +106,16 @@ const mirrorBackPreviewSrc = getCardBackUrl('仙缘照影')
         </div>
       </template>
 
-      <!-- 3. 卡牌收集 -->
+      <!-- 3. 灵牌收录 -->
       <template v-else-if="activeSection === 'collection'">
         <div class="v4-panel stat-table v4-num">
-          <div class="st-row"><span>总收集进度</span><strong>{{ ownedCount }} / 48</strong></div>
-          <div class="st-row"><span>仙品Lv.70圆满</span><strong>{{ xian70Count }} / 48</strong></div>
-          <div class="st-row"><span>辅助牌</span><strong>{{ CARDS_48.filter(c => c.category === 'auxiliary' && save.ownedCards[c.id]).length }} / 30</strong></div>
-          <div class="st-row"><span>主功法</span><strong>{{ CARDS_48.filter(c => c.category === 'manual' && save.ownedCards[c.id]).length }} / 5</strong></div>
-          <div class="st-row"><span>装备</span><strong>{{ CARDS_48.filter(c => c.category === 'equipment' && save.ownedCards[c.id]).length }} / 5</strong></div>
-          <div class="st-row"><span>招式</span><strong>{{ CARDS_48.filter(c => c.category === 'move' && save.ownedCards[c.id]).length }} / 3</strong></div>
-          <div class="st-row"><span>法宝</span><strong>{{ CARDS_48.filter(c => c.category === 'treasure' && save.ownedCards[c.id]).length }} / 5</strong></div>
+          <div class="st-row"><span>已获灵牌</span><strong>{{ ownedCount }} 张</strong></div>
+          <div class="st-row"><span>仙品Lv.70圆满</span><strong>{{ xian70Count }} 张</strong></div>
+          <div class="st-row"><span>辅助牌</span><strong>{{ CARDS_48.filter(c => c.category === 'auxiliary' && save.ownedCards[c.id]).length }} 张</strong></div>
+          <div class="st-row"><span>主功法</span><strong>{{ CARDS_48.filter(c => c.category === 'manual' && save.ownedCards[c.id]).length }} 门</strong></div>
+          <div class="st-row"><span>装备</span><strong>{{ CARDS_48.filter(c => c.category === 'equipment' && save.ownedCards[c.id]).length }} 件</strong></div>
+          <div class="st-row"><span>招式</span><strong>{{ CARDS_48.filter(c => c.category === 'move' && save.ownedCards[c.id]).length }} 式</strong></div>
+          <div class="st-row"><span>法宝</span><strong>{{ CARDS_48.filter(c => c.category === 'treasure' && save.ownedCards[c.id]).length }} 件</strong></div>
         </div>
       </template>
 
@@ -231,6 +227,12 @@ const mirrorBackPreviewSrc = getCardBackUrl('仙缘照影')
         </div>
       </template>
     </div>
+
+    <footer class="v4-bottom-bar above-nav">
+      <button type="button" class="v4-back-btn" @click="activeSection = null">
+        <SvgIcon name="back" :size="16" />返回道录
+      </button>
+    </footer>
   </div>
 </template>
 

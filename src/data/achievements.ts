@@ -21,7 +21,7 @@ export const TITLES_CATALOG: readonly TitleDef[] = [
   { id: '一剑惊世', name: '一剑惊世', conditionText: '首次单次出招击败同境界或更高境界天骄', category: 'hidden' },
   { id: '五行证道', name: '五行证道', conditionText: '首次完成五行归一共鸣', category: 'hidden' },
   { id: '一法万年', name: '一法万年', conditionText: '第一张卡牌达到仙品70级', category: 'hidden' },
-  { id: '万法归一', name: '万法归一', conditionText: '全部48张卡牌达到仙品70级', category: 'hidden' },
+  { id: '万法归一', name: '万法归一', conditionText: '所有灵牌均达到仙品70级', category: 'hidden' },
   { id: '万宝朝宗', name: '万宝朝宗', conditionText: '首次在一场战斗中触发三件法宝', category: 'hidden' },
   { id: '逆境登仙', name: '逆境登仙', conditionText: '首次击败高一个大境界的绝世修士', category: 'hidden' },
 
@@ -42,5 +42,5 @@ export const HIDDEN_EVENTS_8: readonly {
   { id: 'he_three_treasures', name: '万宝朝宗', conditionText: '首次在一场战斗中触发三件法宝', rewardText: '解锁称号与特效「万宝朝宗」' },
   { id: 'he_cross_jueshi', name: '逆境登仙', conditionText: '首次击败高一个大境界的绝世修士', rewardText: '解锁称号「逆境登仙」并获赠5点道源' },
   { id: 'he_first_lv70', name: '一法万年', conditionText: '第一张卡牌达到仙品70级', rewardText: '解锁称号「一法万年」' },
-  { id: 'he_all_48_lv70', name: '万法归一', conditionText: '全部48张卡牌达到仙品70级', rewardText: '解锁终极称号与特效「万法归一」' },
+  { id: 'he_all_48_lv70', name: '万法归一', conditionText: '所有灵牌均达到仙品70级', rewardText: '解锁终极称号与特效「万法归一」' },
 ]

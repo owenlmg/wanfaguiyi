@@ -127,23 +127,24 @@ function saveRename() {
     <!-- Centerpiece Meditating Cultivator Surrounded by Clickable Slots (NO sidebar, NO HP/Defense!) -->
     <div class="v4-panel altar-panel">
       <div class="altar-grid">
-        <button type="button" class="slot-node" @click="modalKind = 'manual'">
-          <img :src="getCardArtUrl(preset.manualId, manualDef?.artPath)" :alt="manualDef?.name" class="sn-thumb" />
+        <button type="button" class="slot-node" :data-card-id="preset.manualId" @click="modalKind = 'manual'">
+          <img :src="getCardArtUrl(preset.manualId, manualDef?.artPath)" :alt="manualDef?.name" :data-card-art="preset.manualId" class="sn-thumb" />
           <span class="sn-lbl">主功法</span>
           <strong class="sn-val">{{ manualDef?.name }}</strong>
         </button>
 
-        <button type="button" class="slot-node" @click="modalKind = 'move'">
-          <img :src="getCardArtUrl(preset.moveId, CARD_BY_ID[preset.moveId]?.artPath)" alt="招式" class="sn-thumb" />
+        <button type="button" class="slot-node" :data-card-id="preset.moveId" @click="modalKind = 'move'">
+          <img :src="getCardArtUrl(preset.moveId, CARD_BY_ID[preset.moveId]?.artPath)" :alt="getCardDisplayName(preset.moveId, save.ownedCards[preset.moveId]?.grade ?? 0)" :data-card-art="preset.moveId" class="sn-thumb" />
           <span class="sn-lbl">招式</span>
           <strong class="sn-val">{{ getCardDisplayName(preset.moveId, save.ownedCards[preset.moveId]?.grade ?? 0) }}</strong>
         </button>
 
-        <button type="button" class="slot-node" @click="modalKind = 'equipment'">
+        <button type="button" class="slot-node" :data-card-id="preset.useBodyAsWeapon ? preset.manualId : (preset.equipmentId ?? 'card_06')" @click="modalKind = 'equipment'">
           <img
             v-if="!preset.useBodyAsWeapon && preset.equipmentId"
             :src="getCardArtUrl(preset.equipmentId, CARD_BY_ID[preset.equipmentId]?.artPath)"
-            alt="装备"
+            :alt="getCardDisplayName(preset.equipmentId, save.ownedCards[preset.equipmentId]?.grade ?? 0)"
+            :data-card-art="preset.equipmentId"
             class="sn-thumb"
           />
           <span class="sn-lbl">装备</span>
@@ -159,11 +160,12 @@ function saveRename() {
           </div>
         </div>
 
-        <button type="button" class="slot-node" @click="modalKind = 'treasure'">
+        <button type="button" class="slot-node" :data-card-id="preset.treasureIds[0] ?? ''" @click="modalKind = 'treasure'">
           <img
             v-if="preset.treasureIds[0]"
             :src="getCardArtUrl(preset.treasureIds[0], CARD_BY_ID[preset.treasureIds[0]]?.artPath)"
-            alt="法宝"
+            :alt="getCardDisplayName(preset.treasureIds[0], save.ownedCards[preset.treasureIds[0]]?.grade ?? 0)"
+            :data-card-art="preset.treasureIds[0]"
             class="sn-thumb"
           />
           <span class="sn-lbl">法宝({{ preset.treasureIds.length }}/{{ treasureSlots }})</span>
@@ -181,7 +183,7 @@ function saveRename() {
 
         <button type="button" class="slot-node" @click="modalKind = 'deck'">
           <span class="sn-lbl">修炼牌池</span>
-          <strong class="sn-val v4-num">{{ preset.enabledAuxIds.length }} / 30 张</strong>
+          <strong class="sn-val v4-num">已启用 {{ preset.enabledAuxIds.length }} 张</strong>
         </button>
       </div>
 
@@ -238,7 +240,6 @@ function saveRename() {
     <div v-if="modalKind" class="v4-modal-backdrop" @click.self="modalKind = null">
       <div class="v4-modal">
         <div class="v4-modal-head">
-          <button type="button" class="v4-back-btn" @click="modalKind = null"><SvgIcon name="back" :size="16" />关闭</button>
           <h3 class="v4-title" style="font-size: 17px">
             {{
               modalKind === 'manual' ? '切换主功法'
@@ -246,7 +247,7 @@ function saveRename() {
               : modalKind === 'move' ? '更换招式'
               : modalKind === 'treasure' ? `装备法宝（上限 ${treasureSlots} 件）`
               : modalKind === 'natal' ? `指定本命灵牌（上限 ${natalSlots} 张）`
-              : modalKind === 'deck' ? `修炼牌池（启用 ${preset.enabledAuxIds.length} / 12-30张）`
+              : modalKind === 'deck' ? `修炼牌池（已启用 ${preset.enabledAuxIds.length} 张）`
               : modalKind === 'inheritance' ? '固定传承挑战'
               : '重命名当前预设'
             }}
@@ -265,6 +266,17 @@ function saveRename() {
             >
               <strong>{{ CARD_BY_ID[id]?.name }}</strong>
               <div style="font-size: 12px; color: var(--text-sub)">{{ CARD_BY_ID[id]?.baseSummary }}</div>
+            </button>
+            <div v-if="ownedByCat('manual').length < 5" style="font-size: 12px; color: var(--text-sub); padding: 4px 2px">
+              其余主功法需通过筑基期「传承挑战」或胜利机缘「仙人指路」奖励获得。
+            </div>
+            <button
+              v-if="ownedByCat('manual').length < 5 && (save.realm >= 2 || save.ascended || save.earlyUnlockedInheritances.length > 0)"
+              type="button"
+              class="v4-btn v4-btn-sm"
+              @click="modalKind = 'inheritance'"
+            >
+              前往传承挑战获取其他功法
             </button>
           </template>
 
@@ -411,6 +423,11 @@ function saveRename() {
             <input v-model="renameInput" maxlength="12" class="v4-input" placeholder="输入预设名称" />
             <button type="button" class="v4-btn v4-btn-primary" @click="saveRename">保存名称</button>
           </template>
+        </div>
+        <div class="v4-modal-foot">
+          <button type="button" class="v4-back-btn" style="flex: 1" @click="modalKind = null">
+            <SvgIcon name="back" :size="16" />返回
+          </button>
         </div>
       </div>
     </div>

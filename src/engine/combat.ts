@@ -30,6 +30,7 @@ import type {
   HandCardInstance,
   OwnedCardState,
   RealmIndex,
+  StrikeChoreoEvent,
   StrikeSettlementLog,
 } from './types'
 
@@ -978,6 +979,82 @@ export function designateWanfaCard(
   return { ok: true, message: `万法随心：已将「${def.name}」纳入本轮手牌` }
 }
 
+export const STRIKE_INTENSITY_CONFIG = {
+  /** Baseline multiplier relative to realm base P (initialPlayerP * baselineMult, min 85 at Qi Refining L1) */
+  baselineMult: 5.6,
+  /** Tier 2 (强力一击) threshold ratio relative to realm baseline damage (~123 at 炼气一层) */
+  strongRatio: 1.45,
+  /** Tier 3 (高爆发) threshold ratio relative to realm baseline damage (~200 at 炼气一层) */
+  burstRatio: 2.35,
+} as const
+
+export function getStrikeIntensityTier(cumulativeDamage: number, baselineDamage: number): 1 | 2 | 3 {
+  const base = Math.max(85, baselineDamage)
+  if (cumulativeDamage >= base * STRIKE_INTENSITY_CONFIG.burstRatio) return 3
+  if (cumulativeDamage >= base * STRIKE_INTENSITY_CONFIG.strongRatio) return 2
+  return 1
+}
+
+function getCardChoreoReason(
+  cardId: string,
+  strikeIndex: number,
+  matchedSteps: { label: string; detail: string }[],
+): { reason?: string; isConditional?: boolean } {
+  const joined = matchedSteps.map(s => `${s.label} ${s.detail}`).join(' ')
+  switch (cardId) {
+    case 'card_31':
+      return strikeIndex % 2 === 1
+        ? { reason: '涨潮触发', isConditional: true }
+        : { reason: '退潮触发', isConditional: true }
+    case 'card_24':
+      return { reason: '种下灵种', isConditional: true }
+    case 'card_32':
+      return { reason: '同出增幅', isConditional: true }
+    case 'card_20':
+      return { reason: '穿透减伤', isConditional: true }
+    case 'card_40':
+      return { reason: '压制敌防', isConditional: true }
+    case 'card_29':
+      return { reason: '出招聚灵', isConditional: false }
+    case 'card_23':
+      return { reason: '招式增幅', isConditional: true }
+    case 'card_43':
+      return { reason: '装备增幅', isConditional: true }
+    case 'card_25':
+      return { reason: '愈战愈强', isConditional: true }
+    case 'card_26':
+      return { reason: '缠绕破甲', isConditional: true }
+    case 'card_27':
+      return { reason: '五行聚势', isConditional: true }
+    case 'card_30':
+      return { reason: '映照他牌', isConditional: true }
+    case 'card_33':
+      return { reason: '随水化形', isConditional: true }
+    case 'card_35':
+      return { reason: '火势相助', isConditional: true }
+    case 'card_36':
+      return { reason: joined.includes('灵力') ? '耗灵爆发' : '余焰微燃', isConditional: true }
+    case 'card_37':
+      return { reason: '乘胜追击', isConditional: true }
+    case 'card_38':
+      return { reason: '焚元燃血', isConditional: true }
+    case 'card_41':
+      return { reason: '地脉释放', isConditional: true }
+    case 'card_44':
+      return { reason: '引雷破敌', isConditional: true }
+    case 'card_45':
+      return { reason: '御风免耗', isConditional: true }
+    case 'card_46':
+      return { reason: '太阴换倍率', isConditional: true }
+    case 'card_47':
+      return { reason: '纯阳净世', isConditional: true }
+    case 'card_48':
+      return { reason: '承接上招', isConditional: true }
+    default:
+      return {}
+  }
+}
+
 /**
  * Executes ONE deterministic strike through the strict 10-phase V4 combat pipeline!
  */
@@ -1431,18 +1508,41 @@ export function executeStrike(
     state.enemy.traits.includes('不灭道体') && !state.enemy.sealedTraits['不灭道体']
   const undyingThreshold = Math.round(state.enemy.maxHp * 0.40)
 
-  const applyDamagePacket = (rawAmt: number): { finalDmg: number; shieldAbs: number; hpDmg: number; brokeShield: boolean } => {
+  const applyDamagePacket = (
+    rawAmt: number,
+  ): {
+    finalDmg: number
+    appliedDmg: number
+    shieldAbs: number
+    hpDmg: number
+    overflowDmg: number
+    brokeShield: boolean
+    fixedAbsorbed: number
+    undyingCut: number
+    hpBefore: number
+    hpAfter: number
+    shieldBefore: number
+    shieldAfter: number
+  } => {
+    const hpBefore = state.enemy.hp
+    const shieldBefore = state.enemy.shield
     let amt = Math.max(0, Math.round(rawAmt))
+    let fixedAbsorbed = 0
     if (fixedAbsorbLeft > 0) {
-      const absorbed = Math.min(amt, fixedAbsorbLeft)
-      amt -= absorbed
-      fixedAbsorbLeft -= absorbed
+      fixedAbsorbed = Math.min(amt, fixedAbsorbLeft)
+      amt -= fixedAbsorbed
+      fixedAbsorbLeft -= fixedAbsorbed
     }
+    let undyingCut = 0
     if (hasUndyingCap && amt > undyingThreshold) {
-      amt = undyingThreshold + Math.round((amt - undyingThreshold) * 0.5)
+      const capped = undyingThreshold + Math.round((amt - undyingThreshold) * 0.5)
+      undyingCut = amt - capped
+      amt = capped
     }
     let shieldAbs = 0
     let hpDmg = 0
+    let finalDmg = 0
+    let overflowDmg = 0
     let brokeShield = false
     if (state.enemy.shield > 0 && amt > 0) {
       const shieldMul = 1 + ctx.shieldDamageBonusPct
@@ -1456,20 +1556,59 @@ export function executeStrike(
         if (ctx.shieldBreakOverflowPct > 0) rem = Math.round(rem * (1 + ctx.shieldBreakOverflowPct))
         hpDmg = Math.min(state.enemy.hp, rem)
         state.enemy.hp = Math.max(0, state.enemy.hp - hpDmg)
+        finalDmg = shieldAbs + rem
+        overflowDmg = Math.max(0, rem - hpDmg)
       } else {
         shieldAbs = effShieldDmg
         state.enemy.shield -= effShieldDmg
+        finalDmg = effShieldDmg
       }
     } else if (amt > 0) {
       hpDmg = Math.min(state.enemy.hp, amt)
       state.enemy.hp = Math.max(0, state.enemy.hp - hpDmg)
+      finalDmg = amt
+      overflowDmg = Math.max(0, amt - hpDmg)
     }
-    return { finalDmg: shieldAbs + hpDmg, shieldAbs, hpDmg, brokeShield }
+    return {
+      finalDmg,
+      appliedDmg: shieldAbs + hpDmg,
+      shieldAbs,
+      hpDmg,
+      overflowDmg,
+      brokeShield,
+      fixedAbsorbed,
+      undyingCut,
+      hpBefore,
+      hpAfter: state.enemy.hp,
+      shieldBefore,
+      shieldAfter: state.enemy.shield,
+    }
   }
 
   const mainRes = applyDamagePacket(mainDamage)
   let shieldBrokenThisStrike = mainRes.brokeShield
   let totalStrikeDamage = mainRes.finalDmg
+  let totalOverflowDamage = mainRes.overflowDmg
+
+  const hitSegments: {
+    label: string
+    damage: number
+    hpBefore: number
+    hpAfter: number
+    shieldBefore: number
+    shieldAfter: number
+    killed: boolean
+  }[] = [
+    {
+      label: '主击命中',
+      damage: mainRes.finalDmg,
+      hpBefore: mainRes.hpBefore,
+      hpAfter: mainRes.hpAfter,
+      shieldBefore: mainRes.shieldBefore,
+      shieldAfter: mainRes.shieldAfter,
+      killed: mainRes.hpAfter <= 0,
+    },
+  ]
 
   // Follow-ups (惊鸿式): no attack cost, no qi gain, no recursive triggers, stops immediately if enemy dies!
   const followUps: FollowUpHit[] = []
@@ -1479,6 +1618,7 @@ export function executeStrike(
     const fuRes = applyDamagePacket(fuRaw)
     if (fuRes.brokeShield) shieldBrokenThisStrike = true
     totalStrikeDamage += fuRes.finalDmg
+    totalOverflowDamage += fuRes.overflowDmg
     followUps.push({
       label: fu.label,
       ratio: fu.ratio,
@@ -1486,6 +1626,15 @@ export function executeStrike(
       shieldAbsorbed: fuRes.shieldAbs,
       hpDamage: fuRes.hpDmg,
       killed: state.enemy.hp <= 0,
+    })
+    hitSegments.push({
+      label: fu.label,
+      damage: fuRes.finalDmg,
+      hpBefore: fuRes.hpBefore,
+      hpAfter: fuRes.hpAfter,
+      shieldBefore: fuRes.shieldBefore,
+      shieldAfter: fuRes.shieldAfter,
+      killed: fuRes.hpAfter <= 0,
     })
   }
 
@@ -1745,6 +1894,555 @@ export function executeStrike(
     drawRoundHand(state)
   }
 
+  // Build single-source-of-truth choreography timeline strictly from this settlement's real values
+  // Uses exact unrounded math at every step so P × M × R × F × (1 - effRed) - absorb + followUps reconciles 100%!
+  const choreographyEvents: StrikeChoreoEvent[] = []
+  let runP = initialPlayerP
+  let runM = 1.0
+  let runR = 1.0
+  let runF = 1.0
+  let runRedFactor = 1.0
+  const effMul = () => Number((runM * runR * runF * runRedFactor).toFixed(3))
+  const curTotal = () => Math.max(1, Math.round(runP * runM * runR * runF * runRedFactor))
+  const choreoInitP = Math.round(runP)
+  const choreoInitMul = effMul()
+  const choreoBaselineDamage = Math.max(85, Math.round(initialPlayerP * STRIKE_INTENSITY_CONFIG.baselineMult))
+  let evIdx = 0
+
+  // 1. Individual Fixed Slot Contributions (功法 / 装备 / 招式 / 法宝 light up from their own positions!)
+  const fixedEntries: { cardId: string; sourceType: 'manual' | 'equipment' | 'move' | 'treasure'; slotTag: string }[] = [
+    { cardId: state.manualId, sourceType: 'manual', slotTag: '功法加持' },
+    ...(state.equipmentId && !state.useBodyAsWeapon
+      ? [{ cardId: state.equipmentId, sourceType: 'equipment' as const, slotTag: '装备加持' }]
+      : []),
+    { cardId: state.moveId, sourceType: 'move', slotTag: '招式起手' },
+    ...state.treasureIds.map(tid => ({ cardId: tid, sourceType: 'treasure' as const, slotTag: '法宝催动' })),
+  ]
+
+  for (const fe of fixedEntries) {
+    let dp = 0
+    let dm = 0
+    let dr = 0
+    for (const s of ctx.steps) {
+      if (s.phase !== 'raw_values' || s.sourceCardId !== fe.cardId) continue
+      dp += s.deltaP ?? 0
+      dm += s.deltaM ?? 0
+      dr += s.deltaR ?? 0
+    }
+    if (Math.round(dp) === 0 && Math.abs(dm) < 0.005 && Math.abs(dr) < 0.005) continue
+    const pBefore = Math.round(runP)
+    const mBefore = Number(runM.toFixed(2))
+    const rBefore = Number(runR.toFixed(2))
+    const fCur = Number(runF.toFixed(2))
+    const redCur = Math.round((1 - runRedFactor) * 100)
+    const mulBefore = effMul()
+    const totalBefore = curTotal()
+    runP += dp
+    runM += dm
+    runR += dr
+    const pAfter = Math.round(runP)
+    const mAfter = Number(runM.toFixed(2))
+    const rAfter = Number(runR.toFixed(2))
+    const mulAfter = effMul()
+    const totalAfter = curTotal()
+    const parts: string[] = []
+    if (Math.round(dp) !== 0) parts.push(`威力 ${dp > 0 ? '+' : ''}${Math.round(dp)}`)
+    if (Math.abs(dm) >= 0.005) parts.push(`倍率 ${dm > 0 ? '+' : ''}${dm.toFixed(2)}`)
+    if (Math.abs(dr) >= 0.005) parts.push(`共鸣 ${dr > 0 ? '+' : ''}${dr.toFixed(2)}`)
+    const pChanged = pAfter !== pBefore
+    const mChanged = Math.abs(mAfter - mBefore) >= 0.005
+    const rChanged = Math.abs(rAfter - rBefore) >= 0.005
+    const flyValue = rChanged && !pChanged && !mChanged
+      ? `${dr >= 0 ? '+' : ''}${dr.toFixed(2)}`
+      : mChanged && !pChanged
+        ? `${dm >= 0 ? '+' : ''}${dm.toFixed(2)}`
+        : `${dp >= 0 ? '+' : ''}${Math.round(dp)}`
+    const flyTone = rChanged && !pChanged && !mChanged ? 'res' : mChanged && !pChanged ? 'mul' : 'power'
+    const affected =
+      (pChanged && (mChanged || rChanged)) || (mChanged && rChanged)
+        ? 'both'
+        : rChanged
+          ? 'r'
+          : mChanged
+            ? 'mul'
+            : pChanged
+              ? 'p'
+              : 'none'
+    choreographyEvents.push({
+      id: `ce_${evIdx++}`,
+      kind: 'fixed',
+      sourceType: fe.sourceType,
+      category: 'gear',
+      categoryLabel: '固定装备',
+      sourceLabel: CARD_BY_ID[fe.cardId]?.name ?? fe.slotTag,
+      sourceCardId: fe.cardId,
+      deltaText: parts.join(' · '),
+      reason: fe.slotTag,
+      flyValue,
+      flyTone,
+      affected,
+      pBefore,
+      pAfter,
+      mBefore,
+      mAfter,
+      rBefore,
+      rAfter,
+      fBefore: fCur,
+      fAfter: fCur,
+      redBefore: redCur,
+      redAfter: redCur,
+      mulBefore,
+      mulAfter,
+      totalBefore,
+      totalAfter,
+    })
+  }
+
+  // 2. Played hand cards strictly in actual played order
+  for (const h of played) {
+    const cardName = CARD_BY_ID[h.cardId]?.name ?? h.cardId
+    const matched = ctx.steps.filter(s => s.sourceCardId === h.cardId && s.phase !== 'independent_f' && s.label !== '九霄天罚·暴击')
+    let dp = 0
+    let dm = 0
+    let dr = 0
+    let fallbackDetail = ''
+    for (const s of matched) {
+      if (typeof s.deltaP === 'number') dp += s.deltaP
+      if (typeof s.deltaM === 'number') dm += s.deltaM
+      if (typeof s.deltaR === 'number') dr += s.deltaR
+      if (!fallbackDetail && s.detail) fallbackDetail = s.detail
+    }
+    const pBefore = Math.round(runP)
+    const mBefore = Number(runM.toFixed(2))
+    const rBefore = Number(runR.toFixed(2))
+    const fCur = Number(runF.toFixed(2))
+    const redCur = Math.round((1 - runRedFactor) * 100)
+    const mulBefore = effMul()
+    const totalBefore = curTotal()
+    runP += dp
+    runM += dm
+    runR += dr
+    const pAfter = Math.round(runP)
+    const mAfter = Number(runM.toFixed(2))
+    const rAfter = Number(runR.toFixed(2))
+    const mulAfter = effMul()
+    const totalAfter = curTotal()
+
+    const parts: string[] = []
+    if (Math.round(dp) !== 0) parts.push(`威力 ${dp > 0 ? '+' : ''}${Math.round(dp)}`)
+    if (Math.abs(dm) >= 0.005) parts.push(`倍率 ${dm > 0 ? '+' : ''}${dm.toFixed(2)}`)
+    if (Math.abs(dr) >= 0.005) parts.push(`共鸣 ${dr > 0 ? '+' : ''}${dr.toFixed(2)}`)
+    const deltaText =
+      parts.length > 0
+        ? parts.join(' · ')
+        : fallbackDetail
+          ? fallbackDetail.slice(0, 14)
+          : (CARD_BY_ID[h.cardId]?.roleTag.split('·')[1]?.trim() ?? '效果触发')
+    const pChanged = pAfter !== pBefore
+    const mChanged = Math.abs(mAfter - mBefore) >= 0.005
+    const rChanged = Math.abs(rAfter - rBefore) >= 0.005
+    const { reason, isConditional } = getCardChoreoReason(h.cardId, state.attacksDone, matched)
+    const flyValue = rChanged && !pChanged && !mChanged
+      ? `${dr >= 0 ? '+' : ''}${dr.toFixed(2)}`
+      : mChanged && !pChanged
+        ? `${dm >= 0 ? '+' : ''}${dm.toFixed(2)}`
+        : pChanged
+          ? `${dp >= 0 ? '+' : ''}${Math.round(dp)}`
+          : reason ?? '触发'
+    const flyTone = rChanged && !pChanged && !mChanged ? 'res' : mChanged && !pChanged ? 'mul' : pChanged ? 'power' : 'util'
+    const affected =
+      (pChanged && (mChanged || rChanged)) || (mChanged && rChanged)
+        ? 'both'
+        : rChanged
+          ? 'r'
+          : mChanged
+            ? 'mul'
+            : pChanged
+              ? 'p'
+              : 'none'
+
+    choreographyEvents.push({
+      id: `ce_${evIdx++}`,
+      kind: 'card',
+      sourceType: 'card',
+      category: 'aux',
+      categoryLabel: '辅助手牌',
+      sourceLabel: cardName,
+      sourceCardId: h.cardId,
+      uid: h.uid,
+      deltaText,
+      reason,
+      flyValue,
+      flyTone,
+      affected,
+      pBefore,
+      pAfter,
+      mBefore,
+      mAfter,
+      rBefore,
+      rAfter,
+      fBefore: fCur,
+      fAfter: fCur,
+      redBefore: redCur,
+      redAfter: redCur,
+      mulBefore,
+      mulAfter,
+      totalBefore,
+      totalAfter,
+      isConditional,
+    })
+  }
+
+  // Reconcile any percentage scaling / floor / enemy disrupt adjustments on P & M before resonance
+  const finalPRounded = Math.round(ctx.totalP)
+  const curPRounded = Math.round(runP)
+  if (Math.abs(finalPRounded - curPRounded) >= 1 || Math.abs(ctx.totalM - runM) >= 0.005) {
+    const pBefore = curPRounded
+    const mBefore = Number(runM.toFixed(2))
+    const rBefore = Number(runR.toFixed(2))
+    const fCur = Number(runF.toFixed(2))
+    const redCur = Math.round((1 - runRedFactor) * 100)
+    const mulBefore = effMul()
+    const totalBefore = curTotal()
+    const dpAdj = finalPRounded - pBefore
+    const dmAdj = ctx.totalM - runM
+    runP = ctx.totalP
+    runM = ctx.totalM
+    const pAfter = Math.round(runP)
+    const mAfter = Number(runM.toFixed(2))
+    const rAfter = Number(runR.toFixed(2))
+    const mulAfter = effMul()
+    const totalAfter = curTotal()
+    const parts: string[] = []
+    if (dpAdj !== 0) parts.push(`威力 ${dpAdj > 0 ? '+' : ''}${dpAdj}`)
+    if (Math.abs(dmAdj) >= 0.005) parts.push(`倍率 ${dmAdj > 0 ? '+' : ''}${dmAdj.toFixed(2)}`)
+    if (parts.length > 0) {
+      const pChanged = pAfter !== pBefore
+      const mChanged = Math.abs(mAfter - mBefore) >= 0.005
+      const isNeg = dpAdj < 0 || dmAdj < 0
+      choreographyEvents.push({
+        id: `ce_${evIdx++}`,
+        kind: 'fixed',
+        sourceType: isNeg ? 'other' : 'manual',
+        category: isNeg ? 'ward' : 'gear',
+        categoryLabel: isNeg ? '敌方压制' : '固定装备',
+        sourceCardId: isNeg ? undefined : state.manualId,
+        sourceLabel: isNeg ? '敌方压制/反噬' : (CARD_BY_ID[state.manualId]?.name ?? '功法增益'),
+        deltaText: parts.join(' · '),
+        reason: isNeg ? '数值削弱生效' : '百分比增幅',
+        flyValue: mChanged && !pChanged ? `${dmAdj >= 0 ? '+' : ''}${dmAdj.toFixed(2)}` : `${dpAdj >= 0 ? '+' : ''}${dpAdj}`,
+        flyTone: isNeg ? 'neg' : mChanged && !pChanged ? 'mul' : 'power',
+        affected: pChanged && mChanged ? 'both' : mChanged ? 'mul' : 'p',
+        pBefore,
+        pAfter,
+        mBefore,
+        mAfter,
+        rBefore,
+        rAfter,
+        fBefore: fCur,
+        fAfter: fCur,
+        redBefore: redCur,
+        redAfter: redCur,
+        mulBefore,
+        mulAfter,
+        totalBefore,
+        totalAfter,
+        isMajor: Math.abs(totalAfter - totalBefore) >= 12 || isNeg,
+        isNegative: isNeg,
+      })
+    }
+  } else {
+    runP = ctx.totalP
+    runM = ctx.totalM
+  }
+
+  // 3. Five-Element Resonance (updates independent R column!)
+  if (resResult.totalFinalR > 0.005 || Math.abs(ctx.totalR - runR) >= 0.005) {
+    const pCur = Math.round(runP)
+    const mCur = Number(runM.toFixed(2))
+    const rBefore = Number(runR.toFixed(2))
+    const fCur = Number(runF.toFixed(2))
+    const redCur = Math.round((1 - runRedFactor) * 100)
+    const mulBefore = effMul()
+    const totalBefore = curTotal()
+    runR = ctx.totalR
+    const rAfter = Number(runR.toFixed(2))
+    const mulAfter = effMul()
+    const totalAfter = curTotal()
+    const resName = resResult.groups.map(g => g.name).join('·') || '五行共鸣'
+    choreographyEvents.push({
+      id: `ce_${evIdx++}`,
+      kind: 'resonance',
+      sourceType: 'resonance',
+      category: 'resonance',
+      categoryLabel: '五行共鸣',
+      sourceLabel: resName,
+      deltaText: `共鸣 ×${rAfter.toFixed(2)}`,
+      reason: `${resName}触发`,
+      flyValue: `×${rAfter.toFixed(2)}`,
+      flyTone: 'res',
+      affected: 'r',
+      pBefore: pCur,
+      pAfter: pCur,
+      mBefore: mCur,
+      mAfter: mCur,
+      rBefore,
+      rAfter,
+      fBefore: fCur,
+      fAfter: fCur,
+      redBefore: redCur,
+      redAfter: redCur,
+      mulBefore,
+      mulAfter,
+      totalBefore,
+      totalAfter,
+      isResonance: true,
+      isConditional: true,
+      isMajor: true,
+    })
+  } else {
+    runR = ctx.totalR
+  }
+
+  // 4. Independent F multipliers — split cleanly by real triggered zone so player sees EVERY factor!
+  const pushFZoneEvent = (
+    factor: number,
+    kind: 'f_bonus' | 'crit' | 'dao_art',
+    sourceType: StrikeChoreoEvent['sourceType'],
+    category: StrikeChoreoEvent['category'],
+    categoryLabel: string,
+    sourceLabel: string,
+    deltaPrefix: string,
+    reason: string,
+    sourceCardId?: string,
+  ) => {
+    if (Math.abs(factor - 1) < 0.005) return
+    const pCur = Math.round(runP)
+    const mCur = Number(runM.toFixed(2))
+    const rCur = Number(runR.toFixed(2))
+    const fBefore = Number(runF.toFixed(2))
+    const redCur = Math.round((1 - runRedFactor) * 100)
+    const mulBefore = effMul()
+    const totalBefore = curTotal()
+    runF *= factor
+    const fAfter = Number(runF.toFixed(2))
+    const mulAfter = effMul()
+    const totalAfter = curTotal()
+    choreographyEvents.push({
+      id: `ce_${evIdx++}`,
+      kind,
+      sourceType,
+      category,
+      categoryLabel,
+      sourceCardId,
+      sourceLabel,
+      deltaText: `${deltaPrefix} ×${factor.toFixed(2)}`,
+      reason,
+      flyValue: `×${factor.toFixed(2)}`,
+      flyTone: factor < 1 ? 'neg' : kind === 'f_bonus' ? 'mul' : 'res',
+      affected: 'none',
+      pBefore: pCur,
+      pAfter: pCur,
+      mBefore: mCur,
+      mAfter: mCur,
+      rBefore: rCur,
+      rAfter: rCur,
+      fBefore,
+      fAfter,
+      redBefore: redCur,
+      redAfter: redCur,
+      mulBefore,
+      mulAfter,
+      totalBefore,
+      totalAfter,
+      isConditional: true,
+      isMajor: true,
+      isNegative: factor < 1,
+    })
+  }
+
+  const manualName = CARD_BY_ID[state.manualId]?.name ?? '功法系数'
+  pushFZoneEvent(fManual, 'f_bonus', 'manual', fManual < 1 ? 'ward' : 'gear', fManual < 1 ? '功法修正' : '功法终伤', manualName, '终伤', '功法最终修正', state.manualId)
+  pushFZoneEvent(fCard, 'f_bonus', 'other', fCard < 1 ? 'ward' : 'special', fCard < 1 ? '反噬代价' : '卡牌终伤', fCard < 1 ? '卡牌代价' : '卡牌增伤', '终伤', fCard < 1 ? '透支代价生效' : '独立乘区生效')
+  pushFZoneEvent(fOpp, 'f_bonus', 'other', fOpp < 1 ? 'ward' : 'special', '机缘法则', '机缘/法则修正', '终伤', '机缘法则生效')
+  if (ctx.isCrit) {
+    pushFZoneEvent(fCrit, 'crit', 'crit', 'special', '暴击触发', '会心暴击', '暴击', '会心一击')
+  }
+  if (ctx.isDaoArt) {
+    const daoName = CARD_BY_ID[state.manualId]?.manualConfig?.daoArtName ?? '神通爆发'
+    pushFZoneEvent(fDaoArt, 'dao_art', 'dao_art', 'dao', '本命神通', daoName, '神通', '神通爆发', state.manualId)
+  }
+
+  // 5. Enemy Effective Reduction (clearly shows pre-reduction subtotal -> post-reduction subtotal!)
+  if (effRed > 0.005) {
+    const pCur = Math.round(runP)
+    const mCur = Number(runM.toFixed(2))
+    const rCur = Number(runR.toFixed(2))
+    const fCur = Number(runF.toFixed(2))
+    const redBefore = Math.round((1 - runRedFactor) * 100)
+    const mulBefore = effMul()
+    const totalBefore = curTotal()
+    runRedFactor = 1 - effRed
+    const redAfter = Math.round(effRed * 100)
+    const mulAfter = effMul()
+    const totalAfter = curTotal()
+    choreographyEvents.push({
+      id: `ce_${evIdx++}`,
+      kind: 'reduction',
+      sourceType: 'reduction',
+      category: 'ward',
+      categoryLabel: '敌方护体',
+      sourceLabel: '敌方减伤',
+      deltaText: `敌方减伤 -${redAfter}%`,
+      reason: `护体减伤 ${totalBefore} → ${totalAfter}`,
+      flyValue: `-${redAfter}%`,
+      flyTone: 'neg',
+      affected: 'none',
+      pBefore: pCur,
+      pAfter: pCur,
+      mBefore: mCur,
+      mAfter: mCur,
+      rBefore: rCur,
+      rAfter: rCur,
+      fBefore: fCur,
+      fAfter: fCur,
+      redBefore,
+      redAfter,
+      mulBefore,
+      mulAfter,
+      totalBefore,
+      totalAfter,
+      isMajor: true,
+      isNegative: true,
+    })
+  }
+
+  // 6. Enemy Fixed Absorb (金刚之躯) & Undying Cap (不灭道体) — ONLY when they actually cut damage!
+  let runningFinalDmg = mainDamage
+  if (mainRes.fixedAbsorbed > 0) {
+    const pCur = Math.round(runP)
+    const mCur = Number(runM.toFixed(2))
+    const rCur = Number(runR.toFixed(2))
+    const fCur = Number(runF.toFixed(2))
+    const redCur = Math.round((1 - runRedFactor) * 100)
+    const totalBefore = runningFinalDmg
+    runningFinalDmg = Math.max(0, runningFinalDmg - mainRes.fixedAbsorbed)
+    choreographyEvents.push({
+      id: `ce_${evIdx++}`,
+      kind: 'absorb',
+      sourceType: 'reduction',
+      category: 'ward',
+      categoryLabel: '敌方护体',
+      sourceLabel: '金刚之躯',
+      deltaText: `固定抵消 -${mainRes.fixedAbsorbed}`,
+      reason: `抵消伤害 ${totalBefore} → ${runningFinalDmg}`,
+      flyValue: `-${mainRes.fixedAbsorbed}`,
+      flyTone: 'neg',
+      affected: 'none',
+      pBefore: pCur,
+      pAfter: pCur,
+      mBefore: mCur,
+      mAfter: mCur,
+      rBefore: rCur,
+      rAfter: rCur,
+      fBefore: fCur,
+      fAfter: fCur,
+      redBefore: redCur,
+      redAfter: redCur,
+      mulBefore: effMul(),
+      mulAfter: effMul(),
+      totalBefore,
+      totalAfter: runningFinalDmg,
+      isMajor: true,
+      isNegative: true,
+    })
+  }
+  if (mainRes.undyingCut > 0) {
+    const pCur = Math.round(runP)
+    const mCur = Number(runM.toFixed(2))
+    const rCur = Number(runR.toFixed(2))
+    const fCur = Number(runF.toFixed(2))
+    const redCur = Math.round((1 - runRedFactor) * 100)
+    const totalBefore = runningFinalDmg
+    runningFinalDmg = Math.max(0, runningFinalDmg - mainRes.undyingCut)
+    choreographyEvents.push({
+      id: `ce_${evIdx++}`,
+      kind: 'absorb',
+      sourceType: 'reduction',
+      category: 'ward',
+      categoryLabel: '敌方护体',
+      sourceLabel: '不灭道体',
+      deltaText: `超额减半 -${mainRes.undyingCut}`,
+      reason: `道体压制 ${totalBefore} → ${runningFinalDmg}`,
+      flyValue: `-${mainRes.undyingCut}`,
+      flyTone: 'neg',
+      affected: 'none',
+      pBefore: pCur,
+      pAfter: pCur,
+      mBefore: mCur,
+      mAfter: mCur,
+      rBefore: rCur,
+      rAfter: rCur,
+      fBefore: fCur,
+      fAfter: fCur,
+      redBefore: redCur,
+      redAfter: redCur,
+      mulBefore: effMul(),
+      mulAfter: effMul(),
+      totalBefore,
+      totalAfter: runningFinalDmg,
+      isMajor: true,
+      isNegative: true,
+    })
+  }
+  // If shield bonus/overflow modified mainRes.finalDmg slightly, align cleanly before follow-ups
+  runningFinalDmg = mainRes.finalDmg
+
+  // 7. True Multi-Hit Follow-Ups (惊鸿式追击 etc.)
+  for (const fu of followUps) {
+    const pCur = Math.round(runP)
+    const mCur = Number(runM.toFixed(2))
+    const rCur = Number(runR.toFixed(2))
+    const fCur = Number(runF.toFixed(2))
+    const redCur = Math.round((1 - runRedFactor) * 100)
+    const totalBefore = runningFinalDmg
+    runningFinalDmg += fu.damage
+    choreographyEvents.push({
+      id: `ce_${evIdx++}`,
+      kind: 'followup',
+      sourceType: 'move',
+      category: 'gear',
+      categoryLabel: '追击连段',
+      sourceCardId: state.moveId,
+      sourceLabel: fu.label,
+      deltaText: `追击 +${fu.damage}`,
+      reason: `多段追击 ${totalBefore} → ${runningFinalDmg}`,
+      flyValue: `+${fu.damage}`,
+      flyTone: 'power',
+      affected: 'none',
+      pBefore: pCur,
+      pAfter: pCur,
+      mBefore: mCur,
+      mAfter: mCur,
+      rBefore: rCur,
+      rAfter: rCur,
+      fBefore: fCur,
+      fAfter: fCur,
+      redBefore: redCur,
+      redAfter: redCur,
+      mulBefore: effMul(),
+      mulAfter: effMul(),
+      totalBefore,
+      totalAfter: runningFinalDmg,
+      isMajor: true,
+    })
+  }
+
+  // Final guard: ensure last event lands on exact engine totalStrikeDamage
+  if (choreographyEvents.length > 0) {
+    choreographyEvents[choreographyEvents.length - 1].totalAfter = totalStrikeDamage
+  }
+
   const log: StrikeSettlementLog = {
     strikeIndex: state.attacksDone,
     playedUids: selectedUids.slice(),
@@ -1771,7 +2469,9 @@ export function executeStrike(
     mainDamage: mainRes.finalDmg,
     shieldAbsorbed: mainRes.shieldAbs + followUps.reduce((s, f) => s + f.shieldAbsorbed, 0),
     hpDamage: mainRes.hpDmg + followUps.reduce((s, f) => s + f.hpDamage, 0),
+    overflowDamage: totalOverflowDamage,
     followUps,
+    hitSegments,
     totalDamage: totalStrikeDamage,
     enemyHpBefore,
     enemyHpAfter: state.enemy.hp,
@@ -1780,6 +2480,10 @@ export function executeStrike(
     qiBefore,
     qiAfter: state.qi,
     steps: ctx.steps,
+    choreoInitP,
+    choreoInitMul,
+    choreoBaselineDamage,
+    choreographyEvents,
     victory,
     defeat,
     destinySaved,

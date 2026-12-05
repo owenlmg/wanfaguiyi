@@ -14,9 +14,9 @@ export const CARDS_48: readonly CardStaticDef[] = [
     awakeningName: '孤剑通幽',
     awakeningSummary: '单牌出招时，本次最终伤害基础修正+10%。',
     masteryCondition: '使用单牌出招并击败对手或造成有效伤害',
-    unlockRealm: 1,
+    unlockRealm: 2,
     unlockMethod: 'inheritance',
-    unlockNote: '开局可选，或筑基期挑战顾长风传承获得',
+    unlockNote: '筑基期挑战顾长风传承奖励获得（或借机缘「仙人指路」提前开放）',
     artPath: '/v3/cards/card_01.webp',
     sourceTableLine: 14398,
     manualConfig: {
@@ -41,9 +41,9 @@ export const CARDS_48: readonly CardStaticDef[] = [
     awakeningName: '玄脉贯通',
     awakeningSummary: '每次触发有效五行共鸣时，额外获得R+0.15。',
     masteryCondition: '单次出招触发有效五行共鸣',
-    unlockRealm: 1,
+    unlockRealm: 2,
     unlockMethod: 'inheritance',
-    unlockNote: '开局可选，或筑基期挑战苏清漪传承获得',
+    unlockNote: '筑基期挑战苏清漪传承奖励获得（或借机缘「仙人指路」提前开放）',
     artPath: '/v3/cards/card_02.webp',
     sourceTableLine: 14412,
     manualConfig: {
@@ -68,9 +68,9 @@ export const CARDS_48: readonly CardStaticDef[] = [
     awakeningName: '九转淬体',
     awakeningSummary: '每次出招后，本场后续基础P+10。',
     masteryCondition: '在单场斗法中完成至少3次出招或抵抗削弱',
-    unlockRealm: 1,
+    unlockRealm: 2,
     unlockMethod: 'inheritance',
-    unlockNote: '开局可选，或筑基期挑战石惊山传承获得',
+    unlockNote: '筑基期挑战石惊山传承奖励获得（或借机缘「仙人指路」提前开放）',
     artPath: '/v3/cards/card_03.webp',
     sourceTableLine: 14424,
     manualConfig: {
@@ -96,8 +96,8 @@ export const CARDS_48: readonly CardStaticDef[] = [
     awakeningSummary: '已装备法宝基础战斗数值额外+10%（与功法基础叠加）。',
     masteryCondition: '装备法宝参与斗法或触发器物强化',
     unlockRealm: 1,
-    unlockMethod: 'inheritance',
-    unlockNote: '开局可选，或筑基期挑战陆千机传承获得',
+    unlockMethod: 'starter',
+    unlockNote: '初始默认功法（炼气一层起步自带）',
     artPath: '/v3/cards/card_04.webp',
     sourceTableLine: 14436,
     manualConfig: {
@@ -122,9 +122,9 @@ export const CARDS_48: readonly CardStaticDef[] = [
     awakeningName: '魔心不悔',
     awakeningSummary: '实际承受反噬的回合，本次M额外+0.2。',
     masteryCondition: '承受魔修反噬或释放高额爆发伤害',
-    unlockRealm: 1,
+    unlockRealm: 2,
     unlockMethod: 'inheritance',
-    unlockNote: '开局可选，或筑基期挑战厉无涯传承获得',
+    unlockNote: '筑基期挑战厉无涯传承奖励获得（或借机缘「仙人指路」提前开放）',
     artPath: '/v3/cards/card_05.webp',
     sourceTableLine: 14448,
     manualConfig: {
@@ -958,6 +958,8 @@ export const UNIVERSAL_STARTER_AUX_IDS: readonly string[] = [
   'card_39', // 戊土灵石
   'card_40', // 镇岳真诀
 ]
+
+export const DEFAULT_STARTER_MANUAL_ID = 'card_04'
 
 export const SCHOOL_STARTER_LOADOUTS: Record<
   string,

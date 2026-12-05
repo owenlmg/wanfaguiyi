@@ -9,6 +9,7 @@ const props = defineProps<{
   log: StrikeSettlementLog
   settings: GameSettings
   equippedEffect?: string | null
+  inspectOnly?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -16,11 +17,11 @@ const emit = defineEmits<{
 }>()
 
 // Stages: 0=cards light, 1=P, 2=M, 3=R, 4=F/Crit/DaoArt, 5=Final Impact, 6=Hold/Follow-ups
-const stage = ref(props.settings.animationSpeed === 'instant' ? 6 : 0)
-const showDetails = ref(false)
+const stage = ref(props.inspectOnly || props.settings.animationSpeed === 'instant' ? 6 : 0)
+const showDetails = ref(Boolean(props.inspectOnly))
 const timers: ReturnType<typeof setTimeout>[] = []
 
-const strikeFxPlayKey = ref(1)
+const strikeFxPlayKey = ref(props.inspectOnly ? 0 : 1)
 const resonanceFxPlayKey = ref(0)
 const victoryFxPlayKey = ref(0)
 
@@ -30,14 +31,19 @@ const prefersReduced =
   window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 const effectiveMode = computed(() => (prefersReduced ? 'instant' : props.settings.animationSpeed))
-const fxDisabled = computed(() => !props.settings.particles || effectiveMode.value === 'instant')
+const fxDisabled = computed(() => Boolean(props.inspectOnly) || !props.settings.particles || effectiveMode.value === 'instant')
 const primaryFxKey = computed(() => (props.equippedEffect === '紫霄仙光' ? 'violet' : 'sword'))
 
 const shakeActive = computed(
-  () => stage.value === 5 && props.settings.screenShake && !prefersReduced && (props.log.isCrit || props.log.isDaoArt || props.log.victory),
+  () => !props.inspectOnly && stage.value === 5 && props.settings.screenShake && !prefersReduced && (props.log.isCrit || props.log.isDaoArt || props.log.victory),
+)
+
+const overflowAmount = computed(
+  () => props.log.overflowDamage ?? Math.max(0, props.log.totalDamage - props.log.shieldAbsorbed - props.log.hpDamage),
 )
 
 watch(stage, nextStage => {
+  if (props.inspectOnly) return
   if (nextStage === 3 && props.log.resonances.length > 0) {
     resonanceFxPlayKey.value += 1
     if (effectiveMode.value !== 'instant') {
@@ -54,6 +60,14 @@ watch(stage, nextStage => {
   }
 })
 
+// Pause auto-close when the player opens 结算明细 so it never closes while reading P/M/R/F
+watch(showDetails, open => {
+  if (open) {
+    clearTimers()
+    stage.value = 6
+  }
+})
+
 function clearTimers() {
   for (const t of timers) clearTimeout(t)
   timers.length = 0
@@ -62,6 +76,10 @@ function clearTimers() {
 function skipOrClose() {
   clearTimers()
   audioManager.stopSettlementSounds()
+  if (props.inspectOnly) {
+    emit('done')
+    return
+  }
   if (stage.value < 5) {
     stage.value = 6
   } else {
@@ -70,9 +88,14 @@ function skipOrClose() {
 }
 
 onMounted(() => {
+  if (props.inspectOnly) {
+    stage.value = 6
+    showDetails.value = true
+    return
+  }
   if (effectiveMode.value === 'instant') {
     stage.value = 6
-    timers.push(setTimeout(() => emit('done'), 450))
+    timers.push(setTimeout(() => { if (!showDetails.value) emit('done') }, 450))
     return
   }
   const scale = effectiveMode.value === 'fast' ? 0.30 : 1.0
@@ -87,7 +110,7 @@ onMounted(() => {
   for (const [st, ms] of schedule) {
     timers.push(setTimeout(() => { stage.value = st }, Math.round(ms * scale)))
   }
-  timers.push(setTimeout(() => emit('done'), Math.round(2800 * scale)))
+  timers.push(setTimeout(() => { if (!showDetails.value) emit('done') }, Math.round(2800 * scale)))
 })
 
 onUnmounted(() => {
@@ -160,9 +183,13 @@ onUnmounted(() => {
 
       <!-- Final Big Damage Number -->
       <div class="final-dmg-box" :class="{ impact: stage >= 5 }">
-        <div class="final-label">本次出招总伤害</div>
+        <div class="final-label">本次出招最终伤害</div>
         <div class="final-number v4-num" :title="formatExactNumber(log.totalDamage)">
           {{ stage >= 5 ? formatCompactNumber(log.totalDamage) : '...' }}
+        </div>
+        <div v-if="stage >= 5" class="hp-change-line v4-num">
+          <span>气血 {{ formatCompactNumber(log.enemyHpBefore) }} → {{ formatCompactNumber(log.enemyHpAfter) }}</span>
+          <span v-if="overflowAmount > 0" class="actual-hp-tag">实际扣血 {{ formatCompactNumber(log.hpDamage) }}</span>
         </div>
         <div v-if="stage >= 5" class="dmg-sub v4-num">
           <span>有效减伤 {{ Math.round(log.effectiveReduction * 100) }}%</span>
@@ -195,7 +222,7 @@ onUnmounted(() => {
           {{ showDetails ? '收起明细' : '结算明细' }}
         </button>
         <button type="button" class="v4-btn v4-btn-primary" @click="skipOrClose">
-          {{ stage < 5 ? '跳过' : '继续' }}
+          {{ inspectOnly ? '关闭' : stage < 5 ? '跳过' : '继续' }}
         </button>
       </div>
     </div>
@@ -322,6 +349,27 @@ onUnmounted(() => {
   color: var(--gold-bright);
   text-shadow: 0 2px 16px rgba(232, 196, 123, 0.45);
   margin: 4px 0;
+}
+
+.hp-change-line {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.actual-hp-tag {
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(232, 196, 123, 0.55);
+  background: rgba(121, 97, 58, 0.3);
+  color: var(--gold-bright);
+  font-size: 12px;
 }
 
 .dmg-sub {

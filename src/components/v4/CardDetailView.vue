@@ -15,6 +15,8 @@ import {
 import { EVOLUTION_TIER_GRADES, EVOLUTION_TIER_KEYS, GRADE_NAMES, REALM_NAMES } from '../../engine/types'
 import type { EvolutionOption, EvolutionTierKey, PlayerSaveState } from '../../engine/types'
 import SvgIcon from './SvgIcon.vue'
+import V4SelectSheet from './V4SelectSheet.vue'
+import type { SelectSheetOption } from './V4SelectSheet.vue'
 
 const props = defineProps<{
   save: PlayerSaveState
@@ -35,7 +37,31 @@ const tab = ref<'attr' | 'cultivate' | 'evo' | 'record'>(props.freeRespecScope ?
 const chosenBtOpt = ref<EvolutionOption>('A')
 const respecTier = ref<EvolutionTierKey>('xuan')
 const respecOpt = ref<EvolutionOption>('A')
+const showTierSheet = ref(false)
 const showFullRespec = ref(props.freeRespecScope === 'full_card')
+
+const respecTierOptions = computed<SelectSheetOption[]>(() =>
+  EVOLUTION_TIER_KEYS.map((tk, idx) => {
+    const unlocked = Boolean(owned.value && owned.value.grade >= idx + 2)
+    const blockedByScope = props.freeRespecScope === 'xuan' && tk !== 'xuan'
+    return {
+      value: tk,
+      label: `${EVOLUTION_TIER_GRADES[idx]}进化`,
+      badge: props.freeRespecScope ? '免费' : `${RESPEC_DAO_YUAN_COST[tk]}道源`,
+      desc: unlocked
+        ? `当前已选 ${owned.value?.evolutions[tk] ?? '未选'}`
+        : '尚未突破至该品阶',
+      disabled: !unlocked || blockedByScope,
+    }
+  }),
+)
+
+const currentRespecTierLabel = computed(() => {
+  const idx = EVOLUTION_TIER_KEYS.indexOf(respecTier.value)
+  const name = idx >= 0 ? EVOLUTION_TIER_GRADES[idx] : '玄品'
+  const cost = props.freeRespecScope ? '免费' : `${RESPEC_DAO_YUAN_COST[respecTier.value]}道源`
+  return `${name}（${cost}）`
+})
 const fullMap = ref<Partial<Record<EvolutionTierKey, EvolutionOption>>>({
   xuan: props.save.ownedCards[props.cardId]?.evolutions.xuan ?? 'A',
   di: props.save.ownedCards[props.cardId]?.evolutions.di ?? 'A',
@@ -118,18 +144,14 @@ function showMsg(msg: string) {
 <template>
   <div class="detail-page" :style="detailBgStyle">
     <header class="v4-topbar">
-      <button type="button" class="v4-back-btn" @click="emit('back')">
-        <SvgIcon name="back" :size="16" />返回
-      </button>
       <h2 class="v4-title" style="font-size: 18px">{{ displayName }}</h2>
-      <span />
     </header>
 
     <div class="v4-page-scroll no-nav detail-body">
       <!-- Hero Large Card Art + V3 Rarity Frame + Core Header -->
-      <div class="v4-panel hero-card" :class="`grade-border-${grade}`">
+      <div class="v4-panel hero-card" :class="`grade-border-${grade}`" :data-card-id="cardId">
         <div class="hero-art-box">
-          <img :src="heroArtSrc" :alt="displayName" class="hero-art" />
+          <img :src="heroArtSrc" :alt="displayName" :data-card-art="cardId" class="hero-art" />
           <img :src="heroFrameSrc" alt="" class="hero-frame" aria-hidden="true" />
         </div>
         <div class="hero-info">
@@ -288,30 +310,52 @@ function showMsg(msg: string) {
           <div class="ib-title">
             {{ freeRespecScope ? '免费重修机缘生效中' : `大道重修（当前道源：${save.daoYuan}）` }}
           </div>
-          <div class="respec-row">
-            <select v-model="respecTier" class="v4-select">
-              <option
-                v-for="(tk, idx) in EVOLUTION_TIER_KEYS"
-                :key="tk"
-                :value="tk"
-                :disabled="owned.grade < idx + 2 || (freeRespecScope === 'xuan' && tk !== 'xuan')"
-              >
-                {{ EVOLUTION_TIER_GRADES[idx] }}（{{ freeRespecScope ? '免费' : `${RESPEC_DAO_YUAN_COST[tk]}道源` }}）
-              </option>
-            </select>
-            <select v-model="respecOpt" class="v4-select">
-              <option value="A">改选 A</option>
-              <option value="B">改选 B</option>
-              <option value="C">改选 C</option>
-            </select>
+          <div class="respec-controls">
             <button
               type="button"
-              class="v4-btn v4-btn-primary v4-btn-sm"
-              @click="emit('respec-single', cardId, respecTier, respecOpt, Boolean(freeRespecScope))"
+              class="tier-trigger-btn"
+              data-testid="respec-tier-btn"
+              @click="showTierSheet = true"
             >
-              重修单阶
+              <span class="ttb-lbl">重修品阶</span>
+              <strong class="ttb-val">{{ currentRespecTierLabel }}</strong>
+              <span class="ttb-act">切换</span>
             </button>
+
+            <div class="respec-opt-bar">
+              <div class="seg-group" role="radiogroup" aria-label="改选分支">
+                <button
+                  v-for="opt in (['A', 'B', 'C'] as const)"
+                  :key="opt"
+                  type="button"
+                  role="radio"
+                  :aria-checked="respecOpt === opt"
+                  class="seg-btn"
+                  :class="{ active: respecOpt === opt }"
+                  @click="respecOpt = opt"
+                >
+                  改选 {{ opt }}
+                </button>
+              </div>
+              <button
+                type="button"
+                class="v4-btn v4-btn-primary v4-btn-sm"
+                @click="emit('respec-single', cardId, respecTier, respecOpt, Boolean(freeRespecScope))"
+              >
+                重修单阶
+              </button>
+            </div>
           </div>
+
+          <V4SelectSheet
+            :open="showTierSheet"
+            title="选择重修品阶"
+            subtitle="仅可重修当前已解锁的进化品阶"
+            :options="respecTierOptions"
+            :model-value="respecTier"
+            @update:model-value="val => { respecTier = val as EvolutionTierKey }"
+            @close="showTierSheet = false"
+          />
           <!-- WF-004: Per-tier independent A/B/C full-card respec selector -->
           <div style="border-top: 1px solid var(--border-soft); padding-top: 10px; margin-top: 4px">
             <button
@@ -377,6 +421,12 @@ function showMsg(msg: string) {
         <div class="rec-row"><span>累计参悟进度</span><strong>{{ owned.mastery }}</strong></div>
       </div>
     </div>
+
+    <footer class="v4-bottom-bar">
+      <button type="button" class="v4-back-btn" @click="emit('back')">
+        <SvgIcon name="back" :size="16" />返回
+      </button>
+    </footer>
   </div>
 </template>
 
@@ -600,20 +650,82 @@ function showMsg(msg: string) {
   flex-shrink: 0;
 }
 
-.respec-row {
-  display: grid;
-  grid-template-columns: 1.2fr 0.9fr auto;
-  gap: 6px;
+.respec-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
-.v4-select {
+.tier-trigger-btn {
+  width: 100%;
   min-height: 44px;
-  padding: 4px 8px;
-  border-radius: 6px;
-  border: 1px solid var(--border-soft);
-  background: var(--bg);
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(212, 175, 106, 0.5);
+  background: rgba(11, 16, 26, 0.88);
   color: var(--text);
-  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-family: var(--font-sans);
+}
+
+.ttb-lbl {
+  font-size: 12px;
+  color: var(--text-sub);
+}
+
+.ttb-val {
+  flex: 1;
+  text-align: left;
+  font-size: 13.5px;
+  color: var(--gold-bright);
+}
+
+.ttb-act {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(212, 175, 106, 0.5);
+  background: rgba(121, 97, 58, 0.28);
+  color: var(--gold-bright);
+}
+
+.respec-opt-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.seg-group {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 3px;
+  border-radius: 8px;
+  border: 1px solid rgba(121, 97, 58, 0.4);
+  background: rgba(9, 14, 23, 0.88);
+}
+
+.seg-btn {
+  min-height: 36px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-sub);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.seg-btn.active {
+  border-color: rgba(238, 200, 122, 0.82);
+  background: linear-gradient(180deg, rgba(108, 82, 40, 0.55), rgba(46, 36, 20, 0.82));
+  color: var(--gold-bright);
 }
 
 .rec-row {

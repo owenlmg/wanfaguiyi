@@ -422,6 +422,30 @@ export interface FollowUpHit {
   killed: boolean
 }
 
+export interface StrikeHitSegment {
+  label: string
+  damage: number
+  hpBefore: number
+  hpAfter: number
+  shieldBefore: number
+  shieldAfter: number
+  killed: boolean
+}
+
+export interface StrikeAnimPayload {
+  key: number
+  mode: 'full' | 'fast' | 'instant'
+  log: StrikeSettlementLog
+  preHand: HandCardInstance[]
+  preSelectedUids: string[]
+  preEnemyHp: number
+  preEnemyMaxHp: number
+  preEnemyShield: number
+  preAttacksLeft: number
+  preQi: number
+  previousPeakDamage?: number
+}
+
 export interface StrikeSettlementLog {
   strikeIndex: number
   playedUids: string[]
@@ -448,7 +472,9 @@ export interface StrikeSettlementLog {
   mainDamage: number
   shieldAbsorbed: number
   hpDamage: number
+  overflowDamage?: number
   followUps: FollowUpHit[]
+  hitSegments?: StrikeHitSegment[]
   totalDamage: number
   enemyHpBefore: number
   enemyHpAfter: number
@@ -457,10 +483,48 @@ export interface StrikeSettlementLog {
   qiBefore: number
   qiAfter: number
   steps: StrikeLogStep[]
+  choreoInitP?: number
+  choreoInitMul?: number
+  choreoBaselineDamage?: number
+  choreographyEvents?: StrikeChoreoEvent[]
   victory: boolean
   defeat: boolean
   destinySaved?: string
   isOneShotKill: boolean
+}
+
+export interface StrikeChoreoEvent {
+  id: string
+  kind: 'fixed' | 'card' | 'resonance' | 'crit' | 'dao_art' | 'f_bonus' | 'reduction' | 'absorb' | 'followup'
+  sourceType?: 'manual' | 'equipment' | 'move' | 'treasure' | 'card' | 'resonance' | 'crit' | 'dao_art' | 'reduction' | 'other'
+  category?: 'gear' | 'aux' | 'resonance' | 'ward' | 'special' | 'dao'
+  categoryLabel?: string
+  sourceLabel: string
+  sourceCardId?: string
+  uid?: string
+  deltaText: string
+  reason?: string
+  flyValue?: string
+  flyTone?: 'power' | 'mul' | 'util' | 'res' | 'neg'
+  affected: 'p' | 'mul' | 'r' | 'both' | 'none'
+  pBefore: number
+  pAfter: number
+  mBefore?: number
+  mAfter?: number
+  rBefore?: number
+  rAfter?: number
+  fBefore?: number
+  fAfter?: number
+  redBefore?: number
+  redAfter?: number
+  mulBefore: number
+  mulAfter: number
+  totalBefore?: number
+  totalAfter?: number
+  isResonance?: boolean
+  isConditional?: boolean
+  isMajor?: boolean
+  isNegative?: boolean
 }
 
 export interface BattleState {
@@ -534,6 +598,39 @@ export interface EnemyCandidate {
   baseCultivation: number
   baseSpiritStones: number
   specialEncounter?: string
+}
+
+export interface MainStageProgress {
+  /** Current mainline stage index (starts at 1, advances +1 only on mainline victory) */
+  stageNumber: number
+  /** Consecutive normal mainline wins since last lethal mainline victory (0..lethalInterval) */
+  normalWinsSinceLethal: number
+  /** Configurable number of normal wins before the next periodic lethal fight (default 5) */
+  lethalInterval: number
+  /** Locked next opponent for normal / periodic lethal mainline stage (never rerolled on refresh/back/defeat) */
+  lockedEnemy: EnemyCandidate | null
+}
+
+export interface NextMainStageEncounter {
+  kind: 'normal' | 'periodic_lethal' | 'breakthrough' | 'tribulation'
+  stageNumber: number
+  normalWinsSinceLethal: number
+  lethalInterval: number
+  replacesPeriodicLethal: boolean
+  isLethal: boolean
+  templateId: string
+  name: string
+  subtitle?: string
+  style: EnemyStyle
+  quality: EnemyQuality
+  realm: RealmIndex
+  layer: number
+  maxHp: number
+  traits: string[]
+  baseCultivation: number
+  baseSpiritStones: number
+  tribulationStage?: 1 | 2 | 3
+  candidateId?: string
 }
 
 export interface OpportunityChoice {
@@ -665,6 +762,7 @@ export interface PlayerSaveState {
   completedInheritances: string[]
   // Current enemies & battle & rewards
   enemyCandidates: EnemyCandidate[]
+  mainStage?: MainStageProgress
   activeBattle: BattleState | null
   pendingReward: PendingVictoryReward | null
   reincarnation: ReincarnationSession | null

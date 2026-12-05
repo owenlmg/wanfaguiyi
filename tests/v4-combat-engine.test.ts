@@ -202,3 +202,168 @@ test('B03 & Treasure Actives: Dao Art toggle, 聚灵葫芦 transfer, 乾坤镜 m
   assert.equal(log.isDaoArt, true)
   assert.ok(log.totalDamage > 0)
 })
+
+test('P0-1: Normal non-lethal hit records exact final damage equal to actual HP deduction with zero overflow', () => {
+  const b = makeBattle({
+    cards: makeAllCards(1, 0),
+    manualId: 'card_01',
+    equipmentId: 'card_06',
+    moveId: 'card_11',
+    playerRealm: 1,
+    playerLayer: 1,
+    enemyTemplateId: 'enemy_24', // 孟岩
+    enemyQuality: '平庸',
+    enemyOverrideHp: 500,
+    enemyOverrideTraits: [],
+    seed: 'p0-normal-hit',
+  })
+  b.hand[0].cardId = 'card_19' // 庚金剑气: P=55+25+20+35=135, M=1, R=1, F=2.65 -> round(357.75)=358
+  const { log } = executeStrike(b, [b.hand[0].uid])
+  assert.equal(log.finalP, 135)
+  assert.equal(log.finalM, 1)
+  assert.equal(log.finalR, 1)
+  assert.equal(log.fZones.total, 2.65)
+  assert.equal(log.effectiveReduction, 0)
+  assert.equal(log.totalDamage, 358)
+  assert.equal(log.hpDamage, 358)
+  assert.equal(log.overflowDamage, 0)
+  assert.equal(log.enemyHpBefore, 500)
+  assert.equal(log.enemyHpAfter, 142)
+  assert.equal(log.victory, false)
+})
+
+test('P0-2: Overkill strike against Meng Yan (HP 288) reports final damage 358 separately from actual HP deducted 288', () => {
+  const b = makeBattle({
+    cards: makeAllCards(1, 0),
+    manualId: 'card_01',
+    equipmentId: 'card_06',
+    moveId: 'card_11',
+    playerRealm: 1,
+    playerLayer: 1,
+    enemyTemplateId: 'enemy_24', // 孟岩 平庸 HP 288
+    enemyQuality: '平庸',
+    enemyOverrideHp: 288,
+    enemyOverrideTraits: [],
+    seed: 'p0-overkill-mengyan',
+  })
+  b.hand[0].cardId = 'card_19' // 庚金剑气: P=135, M=1, R=1, F=2.65 -> 358 vs 288 HP
+  const { log } = executeStrike(b, [b.hand[0].uid])
+  assert.equal(log.finalP, 135)
+  assert.equal(log.finalM, 1)
+  assert.equal(log.finalR, 1)
+  assert.equal(log.fZones.total, 2.65)
+  assert.equal(log.effectiveReduction, 0)
+  assert.equal(log.totalDamage, 358)
+  assert.equal(log.hpDamage, 288)
+  assert.equal(log.overflowDamage, 70)
+  assert.equal(log.enemyHpBefore, 288)
+  assert.equal(log.enemyHpAfter, 0)
+  assert.equal(log.victory, true)
+})
+
+test('Single-source choreographyEvents emit exact per-card P/M steps, resonance, and overkill kill math', () => {
+  const b = makeBattle({
+    cards: makeAllCards(3, 0),
+    manualId: 'card_04',
+    equipmentId: 'card_08', // 铁枪 Lv.3 -> P+36
+    moveId: 'card_12',      // 惊鸿式 Lv.3 -> M+0.28
+    playerRealm: 1,
+    playerLayer: 2,
+    enemyTemplateId: 'enemy_12',
+    enemyQuality: '普通',
+    enemyOverrideHp: 78,
+    enemyOverrideTraits: [],
+    seed: 'choreo-events-overkill',
+  })
+  // 戊土灵石 (土 P+46) + 赤炎火种 (火 M+0.33) + 庚金剑气 (金 P+41) -> 火生土 & 土生金 resonance!
+  b.hand[0].cardId = 'card_39'
+  b.hand[1].cardId = 'card_34'
+  b.hand[2].cardId = 'card_19'
+  const { log } = executeStrike(b, [b.hand[0].uid, b.hand[1].uid, b.hand[2].uid])
+
+  assert.ok(Array.isArray(log.choreographyEvents) && log.choreographyEvents.length >= 4)
+  const cardEvents = log.choreographyEvents!.filter(e => e.kind === 'card')
+  assert.equal(cardEvents.length, 3)
+  assert.equal(cardEvents[0].sourceLabel, '戊土灵石')
+  assert.equal(cardEvents[0].affected, 'p')
+  assert.equal(cardEvents[0].deltaText, '威力 +46')
+  assert.equal(cardEvents[1].sourceLabel, '赤炎火种')
+  assert.equal(cardEvents[1].affected, 'mul')
+  assert.ok(cardEvents[1].deltaText.startsWith('倍率 +'))
+  assert.equal(cardEvents[2].sourceLabel, '庚金剑气')
+  assert.equal(cardEvents[2].affected, 'p')
+  assert.equal(cardEvents[2].deltaText, '威力 +41')
+
+  const resEvents = log.choreographyEvents!.filter(e => e.kind === 'resonance')
+  assert.equal(resEvents.length, 1, 'Resonance event must be emitted once when triggered')
+  assert.equal(resEvents[0].isResonance, true)
+
+  // Untriggered events (crit, dao_art, reduction) must NOT be emitted
+  assert.equal(log.choreographyEvents!.some(e => e.kind === 'crit' || e.kind === 'dao_art' || e.kind === 'reduction'), false)
+
+  // Final scoreboard P matches log.finalP and overkill kill preserves real damage separately from 78 HP deducted
+  const lastEv = log.choreographyEvents![log.choreographyEvents!.length - 1]
+  assert.equal(lastEv.pAfter, log.finalP)
+  assert.ok(log.totalDamage > 78)
+  assert.equal(log.hpDamage, 78)
+  assert.equal(log.overflowDamage, log.totalDamage - 78)
+  assert.equal(log.enemyHpBefore, 78)
+  assert.equal(log.enemyHpAfter, 0)
+  assert.equal(log.victory, true)
+  assert.equal(log.hitSegments?.length, 1)
+  assert.equal(log.hitSegments?.[0].hpBefore, 78)
+  assert.equal(log.hitSegments?.[0].hpAfter, 0)
+})
+
+test('C14: choreographyEvents reconcile fManual, enemy reduction, and 金刚之躯 with exact step subtotals & hitSegments', () => {
+  const b = makeBattle({
+    manualId: 'card_04', // 天工御宝经: fManual = 0.84
+    equipmentId: 'card_06', // 铁枪
+    moveId: 'card_12',
+    enemyOverrideTraits: ['剑气护体', '金刚之躯'],
+    enemyOverrideHp: 673,
+    seed: 'c14-reconcile',
+  })
+  b.cards['card_41'] = { cardId: 'card_41', level: 1, exp: 0, grade: 0, mastery: 0, evolutions: {}, timesPlayed: 0, timesWon: 0, bestContribution: 0 }
+  b.cards['card_34'] = { cardId: 'card_34', level: 1, exp: 0, grade: 0, mastery: 0, evolutions: {}, timesPlayed: 0, timesWon: 0, bestContribution: 0 }
+  b.cards['card_19'] = { cardId: 'card_19', level: 1, exp: 0, grade: 0, mastery: 0, evolutions: {}, timesPlayed: 0, timesWon: 0, bestContribution: 0 }
+  b.hand[0].cardId = 'card_41'
+  b.hand[1].cardId = 'card_34'
+  b.hand[2].cardId = 'card_19'
+
+  const { log } = executeStrike(b, [b.hand[0].uid, b.hand[1].uid, b.hand[2].uid])
+  const evs = log.choreographyEvents ?? []
+  assert.ok(evs.length >= 6, 'Should emit explicit steps for cards, fixed, resonance, fManual, reduction, absorb')
+
+  // Must explicitly include fManual (×0.84), 敌方减伤, and 金刚之躯
+  const manualEv = evs.find(e => e.sourceCardId === 'card_04' && e.kind === 'f_bonus' && e.deltaText.includes('0.84'))
+  assert.ok(manualEv, '天工御宝经 ×0.84 final modifier step must be visible')
+  assert.equal(manualEv!.isMajor, true)
+  assert.equal(manualEv!.fAfter, 0.84)
+
+  const redEv = evs.find(e => e.kind === 'reduction')
+  assert.ok(redEv, '敌方减伤 step must be emitted')
+  assert.equal(redEv!.isMajor, true)
+  assert.equal(redEv!.redAfter, 20)
+  assert.ok((redEv!.totalAfter ?? 0) < (redEv!.totalBefore ?? 0), 'Reduction must visibly drop subtotal')
+
+  const absorbEv = evs.find(e => e.kind === 'absorb')
+  assert.ok(absorbEv, '金刚之躯 absorb step must be emitted when enemy has 金刚之躯')
+  assert.equal(absorbEv!.isMajor, true)
+  assert.ok((absorbEv!.totalAfter ?? 0) < (absorbEv!.totalBefore ?? 0), 'Absorb must visibly drop subtotal')
+
+  // Every step subtotal must chain continuously: ev[i].totalBefore === ev[i-1].totalAfter, and last === log.totalDamage
+  for (let i = 1; i < evs.length; i++) {
+    assert.equal(evs[i].totalBefore, evs[i - 1].totalAfter, `Step ${i} (${evs[i].sourceLabel}) totalBefore must chain seamlessly`)
+  }
+  assert.equal(evs[evs.length - 1].totalAfter, log.totalDamage, 'Final choreography step totalAfter must equal log.totalDamage')
+
+  // card_12 (grade 2 awakened) triggers a real follow-up hit -> 2 distinct hitSegments summing to log.hpDamage & log.totalDamage
+  assert.ok(Array.isArray(log.hitSegments) && log.hitSegments.length === 2, 'Awakened follow-up move should emit 2 hitSegments')
+  assert.equal(log.hitSegments![0].hpBefore, 673)
+  assert.equal(log.hitSegments![0].label, '主击命中')
+  assert.notEqual(log.hitSegments![1].label, '主击命中')
+  assert.equal(log.hitSegments![1].hpAfter, 673 - log.hpDamage)
+  assert.equal(log.hitSegments!.reduce((acc, s) => acc + (s.hpBefore - s.hpAfter), 0), log.hpDamage)
+  assert.equal(log.hitSegments!.reduce((acc, s) => acc + s.damage, 0), log.totalDamage)
+})

@@ -146,9 +146,10 @@ async function run() {
     await page.getByRole('button', { name: '踏入仙途' }).click()
     await wait(500)
     await page.locator('.v4-toast').waitFor({ state: 'hidden' })
-    const portraits = await page.locator('.wf-art img').evaluateAll(imgs => imgs.map(img => img.getAttribute('src')))
-    if (portraits.length !== 3 || portraits.some(src => !src?.includes('/art/enemies/'))) {
-      throw new Error('The served build did not use mapped enemy portraits')
+    const forecastCardCount = await page.locator('[data-testid="next-battle-card"]').count()
+    const enemyAvatarImgs = await page.locator('.stage-shell img[src*="/art/enemies/"]').count()
+    if (forecastCardCount !== 1 || enemyAvatarImgs !== 0) {
+      throw new Error(`Expected 1 fixed next-battle card with 0 enemy avatars, got cards=${forecastCardCount}, avatars=${enemyAvatarImgs}`)
     }
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'enemy-select-390x844.png') })
     audits.push(await auditCurrentPage(page, 'enemy-select-390x844'))
@@ -172,12 +173,13 @@ async function run() {
     for (let step = 0; step < 6; step++) {
       const stillInBattle = await page.locator('.hand-zone').isVisible().catch(() => false)
       if (!stillInBattle) break
-      const firstCard = page.locator('.hand-zone .v4-card-tile').first()
-      if (await firstCard.isVisible().catch(() => false)) {
-        await firstCard.click()
-        await wait(150)
+      const handCards = page.locator('.hand-zone .v4-card-tile')
+      const handCount = await handCards.count().catch(() => 0)
+      for (let c = 0; c < Math.min(3, handCount); c++) {
+        await handCards.nth(c).click().catch(() => {})
+        await wait(80)
       }
-      const strikeBtn = page.getByRole('button', { name: /出招/ })
+      const strikeBtn = page.locator('.strike-btn')
       if (await strikeBtn.isEnabled().catch(() => false)) {
         await strikeBtn.click()
         await wait(350)
@@ -185,21 +187,24 @@ async function run() {
           await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'settlement-390x844.png') })
           capturedSettlement = true
         }
-        // Skip/close settlement overlay cleanly
-        for (let k = 0; k < 4; k++) {
-          const backdrop = page.locator('.settle-backdrop')
-          if (!(await backdrop.isVisible().catch(() => false))) break
-          const closeBtn = backdrop.locator('button').last()
-          if (await closeBtn.isVisible().catch(() => false)) {
-            await closeBtn.click().catch(() => {})
-          } else {
-            await backdrop.click().catch(() => {})
+        // Wait for strike choreography either to auto-return (ongoing strike) OR show explicit 「继续」 button (terminal strike)
+        const deadline = Date.now() + 9000
+        while (Date.now() < deadline) {
+          const contBtn = page.locator('[data-testid="settlement-continue-btn"]')
+          if (await contBtn.isVisible().catch(() => false)) {
+            if (await contBtn.isEnabled().catch(() => false)) {
+              await contBtn.click()
+              await wait(250)
+              break
+            }
           }
-          await wait(250)
+          const barVisible = await page.locator('[data-testid="strike-scoreboard"]').isVisible().catch(() => false)
+          if (!barVisible) break
+          await wait(120)
         }
-        await page.locator('.settle-backdrop').waitFor({ state: 'hidden', timeout: 5000 }).catch(() => {})
+        await page.locator('[data-testid="strike-scoreboard"]').waitFor({ state: 'hidden', timeout: 2500 }).catch(() => {})
       }
-      await wait(300)
+      await wait(250)
     }
 
     // Victory screen check + S01 reload idempotency test
@@ -216,13 +221,15 @@ async function run() {
       await wait(450)
       const afterTitles = await page.locator('.opp-choice-card').allInnerTexts()
       s01ReloadIdempotent = JSON.stringify(beforeTitles) === JSON.stringify(afterTitles) && afterTitles.length === 3
-      // Claim a non-event opportunity so we return cleanly to hub (avoid starting an event battle mid-script)
+      // Select a non-event opportunity and confirm via fixed 确认领取 button
       const nonEventChoice = page.locator('.opp-choice-card').filter({ hasNotText: '修行奇遇' }).first()
       if ((await nonEventChoice.count()) > 0) {
         await nonEventChoice.click()
       } else {
         await page.locator('.opp-choice-card').first().click()
       }
+      await wait(150)
+      await page.locator('[data-testid="victory-confirm-btn"]').click()
       await wait(450)
       // Close any picker/event modal cleanly via last (safe/cancel/leave) button
       for (let m = 0; m < 2; m++) {
@@ -240,14 +247,18 @@ async function run() {
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'cultivation-390x844.png') })
     audits.push(await auditCurrentPage(page, 'cultivation-390x844'))
 
-    // 5. LibraryView (纳戒) & CardDetailView + WF-012 本命灵牌 filter
+    // 5. LibraryView (纳戒) & CardDetailView + WF-012 本命灵牌 filter (inside unified V4FilterSheet)
     await page.locator('.v4-bottom-nav button', { hasText: '纳戒' }).click()
     await wait(450)
-    const wf012HasNatalFilter = await page.locator('select.v4-select option[value="natal"]').count() > 0
+    await page.locator('[data-testid="library-filter-btn"]').click()
+    await wait(250)
+    const wf012HasNatalFilter = await page.locator('[data-filter-group="status"][data-filter-value="natal"]').count() > 0
+    await page.locator('[data-testid="v4-filter-sheet"] .sheet-close-btn').click()
+    await wait(250)
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'library-390x844.png') })
     audits.push(await auditCurrentPage(page, 'library-390x844'))
 
-    await page.locator('.lib-grid .v4-card-tile').first().click()
+    await page.locator('.lib-grid .v4-card-tile:not(.unowned)').first().click()
     await wait(450)
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'card-detail-390x844.png') })
     audits.push(await auditCurrentPage(page, 'card-detail-390x844'))
@@ -326,7 +337,7 @@ async function run() {
       c.mastery = 999
       c.evolutions = { xuan: 'A', di: 'A', tian: 'A', sheng: 'A', xian: 'A' }
     }
-    await page.locator('select.v4-select').selectOption('2')
+    await page.locator('[data-testid="import-slot-2"]').click()
     await ta.fill(JSON.stringify(tribSave))
     await page.getByRole('button', { name: '校验并预览' }).click()
     await wait(250)
@@ -336,7 +347,7 @@ async function run() {
     await page.locator('.v4-bottom-nav button', { hasText: '纳戒' }).click()
     await wait(350)
     const wf009CardBackApplied = (await page.locator('[data-card-back="仙缘照影"]').count()) > 0
-    await page.locator('.lib-grid .v4-card-tile').first().click()
+    await page.locator('.lib-grid .v4-card-tile:not(.unowned)').first().click()
     await wait(350)
     await page.getByRole('button', { name: /进化/ }).first().click()
     await wait(250)
@@ -349,9 +360,9 @@ async function run() {
     await wait(300)
     await page.locator('.v4-back-btn').first().click()
     await wait(300)
-    await page.locator('.v4-bottom-nav button', { hasText: '问道' }).click()
+    await page.locator('.v4-bottom-nav button', { hasText: '修行' }).click()
     await wait(350)
-    await page.locator('button', { hasText: /九重天劫|境界突破/ }).first().click()
+    await page.locator('button', { hasText: /九重天劫|境界突破|渡劫/ }).first().click()
     await wait(450)
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'breakthrough-390x844.png') })
     audits.push(await auditCurrentPage(page, 'breakthrough-390x844'))
@@ -371,7 +382,7 @@ async function run() {
     await wait(300)
     await page.locator('.tj-card', { hasText: '存档管理' }).click()
     await wait(300)
-    await page.locator('select.v4-select').selectOption('2')
+    await page.locator('[data-testid="import-slot-2"]').click()
     await page.locator('textarea').fill(JSON.stringify(endSave))
     await page.getByRole('button', { name: '校验并预览' }).click()
     await wait(250)
@@ -409,7 +420,7 @@ async function run() {
     await wait(300)
     await page.locator('.tj-card', { hasText: '存档管理' }).click()
     await wait(300)
-    await page.locator('select.v4-select').selectOption('3')
+    await page.locator('[data-testid="import-slot-3"]').click()
     await page.locator('textarea').fill(JSON.stringify(reincSave))
     await page.getByRole('button', { name: '校验并预览' }).click()
     await wait(250)
@@ -438,14 +449,14 @@ async function run() {
       }
       audits.push(await auditCurrentPage(vpPage, `enemy-select-${vp.name}`))
 
-      // Select a non-default candidate, prove its UI selection changes, then verify its identity in combat.
-      const nextCandidate = vpPage.locator('.wf-card').nth(1)
-      const selectedName = await nextCandidate.locator('.wf-pick').getAttribute('aria-label')
-      await nextCandidate.locator('.wf-pick').click({ position: { x: 20, y: 60 } })
-      if (await nextCandidate.locator('.wf-pick').getAttribute('aria-pressed') !== 'true') throw new Error('Candidate selection did not change')
+      // Verify single fixed next-battle forecast matches the opponent entered in combat.
+      const forecastName = (await vpPage.locator('[data-testid="next-battle-card"] .nbc-name').innerText()).trim()
       await vpPage.getByRole('button', { name: '开始问道' }).first().click()
       await wait(450)
-      if (await vpPage.locator('.enemy-name').innerText() !== selectedName?.slice(2)) throw new Error('Started the wrong candidate')
+      const battleEnemyName = (await vpPage.locator('.enemy-scene-name, .enemy-name').first().innerText()).trim()
+      if (battleEnemyName !== forecastName) {
+        throw new Error(`Started wrong fixed opponent: expected ${forecastName}, got ${battleEnemyName}`)
+      }
       if (vp.name !== '390x844') {
         await vpPage.screenshot({ path: path.join(SCREENSHOT_DIR, `battle-${vp.name}.png`) })
       }

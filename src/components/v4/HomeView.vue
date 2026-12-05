@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { CARDS_48 } from '../../data/cards'
+import { CARD_BY_ID, DEFAULT_STARTER_MANUAL_ID } from '../../data/cards'
 import { getCardArtUrl, getRarityFrameUrl, getSceneBgUrl } from '../../data/v3-assets'
 import { formatRealmLabel } from '../../engine/format'
 import type { SlotSummary } from '../../engine/storage'
@@ -19,10 +19,9 @@ const emit = defineEmits<{
   (e: 'open-settings'): void
 }>()
 
-const manuals = CARDS_48.filter(c => c.category === 'manual')
+const starterManual = CARD_BY_ID[DEFAULT_STARTER_MANUAL_ID]
 const showCreator = ref(false)
 const charName = ref('青云')
-const selectedManual = ref('card_01')
 const targetSlot = ref<1 | 2 | 3>(1)
 
 const homeBgStyle = {
@@ -46,7 +45,7 @@ function confirmCreate() {
   emit('create-char', {
     slotId: targetSlot.value,
     name: charName.value.trim() || '问道修士',
-    starterManualId: selectedManual.value,
+    starterManualId: DEFAULT_STARTER_MANUAL_ID,
   })
   showCreator.value = false
 }
@@ -64,7 +63,7 @@ function confirmCreate() {
       <div class="home-emblem">
         <div class="home-subtitle">以牌证道 · 万法归真</div>
         <h1 class="home-title">万法归一</h1>
-        <p class="home-desc">九大境界 · 48张灵牌 · 720项自由进化 · 三世轮回 · 无尽问道</p>
+        <p class="home-desc">九大境界 · 灵牌自由进化 · 三世轮回 · 无尽问道</p>
       </div>
 
       <div v-if="hasLegacyV9" class="home-legacy-note">
@@ -93,7 +92,7 @@ function confirmCreate() {
           <SvgIcon name="nav-cultivate" :size="20" />
           <span class="btn-label">
             <span>开启新旅程</span>
-            <small class="btn-sub">择一道主功法，自炼气一层起步</small>
+            <small class="btn-sub">执「{{ starterManual.name }}」自炼气一层起步，其余功法经奖励获得</small>
           </span>
         </button>
 
@@ -121,9 +120,6 @@ function confirmCreate() {
     <div v-if="showCreator" class="v4-modal-backdrop" @click.self="showCreator = false">
       <div class="v4-modal">
         <div class="v4-modal-head">
-          <button type="button" class="v4-back-btn" @click="showCreator = false">
-            <SvgIcon name="back" :size="16" />返回
-          </button>
           <h2 class="v4-title" style="font-size: 18px">开启新修行</h2>
         </div>
 
@@ -150,29 +146,26 @@ function confirmCreate() {
           </div>
 
           <div class="field-block">
-            <span class="field-label">选择初始主功法（筑基后可习得全部五功法，随时切换）</span>
-            <div class="manual-list">
-              <button
-                v-for="m in manuals"
-                :key="m.id"
-                type="button"
-                class="manual-pick"
-                :class="{ active: selectedManual === m.id }"
-                @click="selectedManual = m.id"
-              >
-                <div class="manual-thumb-wrap">
-                  <img :src="getCardArtUrl(m.id, m.artPath)" :alt="m.name" class="manual-thumb" loading="lazy" />
-                  <img :src="fanFrameUrl" alt="" class="manual-thumb-frame" aria-hidden="true" />
+            <span class="field-label">初始主功法</span>
+            <div class="manual-pick active manual-fixed" :data-card-id="starterManual.id">
+              <div class="manual-thumb-wrap">
+                <img
+                  :src="getCardArtUrl(starterManual.id, starterManual.artPath)"
+                  :alt="starterManual.name"
+                  :data-card-art="starterManual.id"
+                  class="manual-thumb"
+                />
+                <img :src="fanFrameUrl" alt="" class="manual-thumb-frame" aria-hidden="true" />
+              </div>
+              <div class="manual-pick-info">
+                <div class="manual-pick-head">
+                  <span class="manual-name">{{ starterManual.name }}</span>
+                  <span class="v4-pill v4-pill-gold">{{ starterManual.roleTag }}</span>
                 </div>
-                <div class="manual-pick-info">
-                  <div class="manual-pick-head">
-                    <span class="manual-name">{{ m.name }}</span>
-                    <span class="v4-pill v4-pill-gold">{{ m.roleTag }}</span>
-                  </div>
-                  <div class="manual-summary">{{ m.baseSummary }}</div>
-                </div>
-              </button>
+                <div class="manual-summary">{{ starterManual.baseSummary }}</div>
+              </div>
             </div>
+            <div class="manual-unlock-hint">其余主功法需在修行途中通过传承挑战与机缘奖励获得。</div>
           </div>
         </div>
 
@@ -366,6 +359,16 @@ function confirmCreate() {
 .manual-pick.active {
   border-color: var(--gold-bright);
   background: rgba(121, 97, 58, 0.28);
+}
+
+.manual-fixed {
+  cursor: default;
+}
+
+.manual-unlock-hint {
+  font-size: 12px;
+  color: var(--text-sub);
+  line-height: 1.45;
 }
 
 .manual-thumb-wrap {

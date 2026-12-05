@@ -558,6 +558,14 @@ export function applyAuxRawValues(ctx: StrikeContext): void {
       }
       ctx.masteryTriggered.add('card_32')
     }
+    if (runwuAllPct > 0) {
+      ctx.steps.push({
+        phase: 'raw_values',
+        label: '润物无声',
+        detail: `他牌+${Math.round(runwuAllPct * 100)}%`,
+        sourceCardId: 'card_32',
+      })
+    }
   }
 
   // 2. Determine 焚天印 actual backlash ratio BEFORE raw base calc (for 逆焰 B路线)

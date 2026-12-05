@@ -66,6 +66,48 @@ export const V3_CARD_ART_MAP: Readonly<Record<string, string>> = {
   card_48: '/v3/cards/card_48.webp',
 }
 
+/**
+ * 显式卡名与品阶别名 -> 规范业务 ID 映射（涵盖 48 卡原名及装备/招式/法宝各品阶显示别名，如「铁剑」-> card_06「剑」）
+ * 绝不按数组下标推断，只通过显式表查 ID。
+ */
+export const V3_CARD_ALIAS_TO_ID: Readonly<Record<string, string>> = {
+  // 5 功法
+  独剑问天诀: 'card_01',
+  万法通玄经: 'card_02',
+  九转玄功: 'card_03',
+  天工御宝经: 'card_04',
+  天魔逆命诀: 'card_05',
+  // 5 装备（原名 + 7品阶别名）
+  剑: 'card_06', 铁剑: 'card_06', 青锋剑: 'card_06', 玄光剑: 'card_06', 紫霄剑: 'card_06', 斩虚剑: 'card_06', 混元剑: 'card_06', 太初仙剑: 'card_06',
+  刀: 'card_07', 精铁刀: 'card_07', 寒铁刀: 'card_07', 断岳刀: 'card_07', 裂空刀: 'card_07', 镇魔刀: 'card_07', 破界刀: 'card_07', 开天仙刀: 'card_07',
+  枪: 'card_08', 铁枪: 'card_08', 银龙枪: 'card_08', 贯虹枪: 'card_08', 惊雷枪: 'card_08', 破阵枪: 'card_08', 碎星枪: 'card_08', 弑神仙枪: 'card_08',
+  幡: 'card_09', 布幡: 'card_09', 灵纹幡: 'card_09', 五行幡: 'card_09', 万法幡: 'card_09', 周天幡: 'card_09', 太虚幡: 'card_09', 鸿蒙仙幡: 'card_09',
+  印: 'card_10', 石印: 'card_10', 青玉印: 'card_10', 镇岳印: 'card_10', 山河印: 'card_10', 覆天印: 'card_10', 混元印: 'card_10', 乾坤仙印: 'card_10',
+  // 3 招式（原名 + 7品阶别名）
+  破军式: 'card_11', 破山式: 'card_11', 断岳式: 'card_11', 裂地式: 'card_11', 撼天式: 'card_11', 破界式: 'card_11', 一力开天: 'card_11',
+  惊鸿式: 'card_12', 流光式: 'card_12', 逐月式: 'card_12', 追星式: 'card_12', 惊天式: 'card_12', 刹那式: 'card_12', 一念惊鸿: 'card_12',
+  归元式: 'card_13', 聚灵式: 'card_13', 五行式: 'card_13', 四象式: 'card_13', 周天式: 'card_13', 混元式: 'card_13', 万法归一: 'card_13',
+  // 5 法宝（原名 + 7品阶别名）
+  聚灵葫芦: 'card_14', 青玉葫芦: 'card_14', 玄元葫芦: 'card_14', 纳海葫芦: 'card_14', 吞天葫芦: 'card_14', 混元葫芦: 'card_14', 无极仙葫: 'card_14',
+  乾坤镜: 'card_15', 铜镜: 'card_15', 照灵镜: 'card_15', 玄光镜: 'card_15', 两仪镜: 'card_15', 太虚镜: 'card_15', 太初仙镜: 'card_15',
+  镇天塔: 'card_16', 石塔: 'card_16', 镇灵塔: 'card_16', 封灵塔: 'card_16', 镇岳塔: 'card_16', 万法塔: 'card_16', 玲珑仙塔: 'card_16',
+  造化鼎: 'card_17', 青铜鼎: 'card_17', 炼灵鼎: 'card_17', 玄元鼎: 'card_17', 地火鼎: 'card_17', 混元鼎: 'card_17', 鸿蒙仙鼎: 'card_17',
+  光阴轮: 'card_18', 日晷轮: 'card_18', 流光轮: 'card_18', 岁月轮: 'card_18', 四时轮: 'card_18', 宙光轮: 'card_18', 永恒仙轮: 'card_18',
+  // 30 辅助牌
+  庚金剑气: 'card_19', 破法金针: 'card_20', 藏锋诀: 'card_21', 分光剑影: 'card_22', 剑心通明: 'card_23',
+  青木灵种: 'card_24', 枯木逢春: 'card_25', 青藤缠丝: 'card_26', 百草聚灵: 'card_27', 长生真意: 'card_28',
+  玄水灵泉: 'card_29', 水镜映月: 'card_30', 沧海潮生: 'card_31', 润物无声: 'card_32', 上善若水: 'card_33',
+  赤炎火种: 'card_34', 星火燎原: 'card_35', 三昧真火: 'card_36', 红莲业火: 'card_37', 焚天印: 'card_38',
+  戊土灵石: 'card_39', 镇岳真诀: 'card_40', 地脉之力: 'card_41', 不动如山: 'card_42', 厚德载物: 'card_43',
+  九霄劫雷: 'card_44', 御风无痕: 'card_45', 太阴真意: 'card_46', 纯阳真意: 'card_47', 岁月回响: 'card_48',
+}
+
+export function resolveCardId(cardIdOrAlias?: string | null): string | null {
+  if (!cardIdOrAlias) return null
+  if (V3_CARD_ART_MAP[cardIdOrAlias]) return cardIdOrAlias
+  return V3_CARD_ALIAS_TO_ID[cardIdOrAlias] ?? null
+}
+
 export const V3_ENEMY_ART_MAP: Readonly<Record<string, string>> = {
   enemy_01: '/art/enemies/enemy_01.webp',
   enemy_02: '/art/enemies/enemy_02.webp',
@@ -343,10 +385,15 @@ export const V3_AUDIO_MAP: Readonly<Record<V3AudioKey, string>> = {
 // ---- Unified Accessor Helpers ----
 
 export function getCardArtUrl(cardId?: string | null, fallbackPath?: string): string {
-  if (cardId && V3_CARD_ART_MAP[cardId]) {
-    return assetUrl(V3_CARD_ART_MAP[cardId])
+  const canonicalId = resolveCardId(cardId)
+  if (canonicalId && V3_CARD_ART_MAP[canonicalId]) {
+    return assetUrl(V3_CARD_ART_MAP[canonicalId])
   }
   return fallbackPath ? assetUrl(fallbackPath) : ''
+}
+
+export const V3_ENEMY_BATTLE_STANDEE_MAP: Readonly<Partial<Record<string, string>>> = {
+  enemy_13: '/art/enemies/battle-enemy_13.webp',
 }
 
 export function getEnemyArtUrl(enemyTemplateId?: string | null, fallbackPath?: string): string {
@@ -354,6 +401,16 @@ export function getEnemyArtUrl(enemyTemplateId?: string | null, fallbackPath?: s
     return assetUrl(V3_ENEMY_ART_MAP[enemyTemplateId])
   }
   return fallbackPath ? assetUrl(fallbackPath) : ''
+}
+
+export function getEnemyBattleArt(
+  enemyTemplateId?: string | null,
+  fallbackPath?: string,
+): { url: string; isStandee: boolean } {
+  if (enemyTemplateId && V3_ENEMY_BATTLE_STANDEE_MAP[enemyTemplateId]) {
+    return { url: assetUrl(V3_ENEMY_BATTLE_STANDEE_MAP[enemyTemplateId]!), isStandee: true }
+  }
+  return { url: getEnemyArtUrl(enemyTemplateId, fallbackPath), isStandee: false }
 }
 
 export function getOpportunityArtUrl(oppName?: string | null): string {

@@ -318,6 +318,14 @@ export function applyFixedRawValues(ctx: StrikeContext): void {
       deltaR: finalEquipR,
       sourceCardId: eid,
     })
+    if (ctx.playedIds.includes('card_43') && equipScale.baseScale > 1) {
+      ctx.steps.push({
+        phase: 'raw_values',
+        label: '厚德载物',
+        detail: `装备+${Math.round((equipScale.baseScale - 1) * 100)}%`,
+        sourceCardId: 'card_43',
+      })
+    }
   }
 
   // ---- 2. Move (招式: card_11 / card_12 / card_13) ----
@@ -356,6 +364,14 @@ export function applyFixedRawValues(ctx: StrikeContext): void {
     ctx.moveRawR = baseR
     ctx.totalR += finalR
     ctx.steps.push({ phase: 'raw_values', label: '归元式', detail: `招式共鸣 R+${finalR.toFixed(2)}`, deltaR: finalR, sourceCardId: 'card_13' })
+  }
+  if (ctx.playedIds.includes('card_23') && moveScale.baseScale > 1) {
+    ctx.steps.push({
+      phase: 'raw_values',
+      label: '剑心通明',
+      detail: `招式+${Math.round((moveScale.baseScale - 1) * 100)}%`,
+      sourceCardId: 'card_23',
+    })
   }
 
   // ---- 3. Manual static/accumulated P/M contributions ----

@@ -303,12 +303,26 @@ class AudioManager {
     this.schedule(tones, this.effects, this.context.currentTime, trackAsSettlement)
   }
 
-  playSettlementTick(kind: 'power' | 'mult' | 'resonance' | 'ward' | 'dao', step: number) {
+  playSettlementTick(kind: 'power' | 'mult' | 'resonance' | 'ward' | 'dao', step: number, intensityTier: 1 | 2 | 3 = 1) {
+    if (this.hidden || !this.settings.effects) return
+    if (!this.context) this.unlock()
     const now = typeof performance !== 'undefined' ? performance.now() : Date.now()
-    if (kind !== 'resonance' && kind !== 'ward' && kind !== 'dao' && now - this.lastTickAt < 65) return
+    if (kind !== 'resonance' && kind !== 'ward' && kind !== 'dao' && now - this.lastTickAt < 55) return
     this.lastTickAt = now
+    // Decouple count vs intensity: Tier 1 stays restrained & crisp; Tier 2/3 climbs pitch & adds harmonic bass!
+    const effectiveLift = intensityTier === 1 ? Math.min(2, Math.max(0, step)) : Math.min(11, Math.max(0, step + (intensityTier - 1) * 2))
     if (kind === 'resonance') {
-      this.play('resonance', true)
+      const root = 523.25 * 2 ** (Math.min(6, Math.floor(effectiveLift / 2)) / 12)
+      const tones: Tone[] = [
+        [0, root, root, 0.24, 0.14, 'triangle'],
+        [0.035, root * 1.25, root * 1.25, 0.26, 0.12, 'triangle'],
+        [0.075, root * 1.5, root * 1.5, 0.34, 0.12, 'sine'],
+        [0.12, root * 2.0, root * 2.0, 0.36, 0.08, 'sine'],
+      ]
+      if (intensityTier >= 3) {
+        tones.push([0, root * 0.5, root * 0.5, 0.38, 0.11, 'sine'])
+      }
+      this.effect(tones, true)
       return
     }
     if (kind === 'ward') {
@@ -320,13 +334,69 @@ class AudioManager {
       return
     }
     if (kind === 'mult') {
-      const base = 523.25 * 2 ** (Math.min(10, step) * 2 / 12)
-      this.effect([[0, base, base * 1.06, .13, .11, 'triangle'], [.02, base * 1.5, base * 1.5, .14, .045]], true)
+      const base = 523.25 * 2 ** (effectiveLift * 1.35 / 12)
+      const tones: Tone[] = [
+        [0, base, base * 1.06, 0.15, 0.13, 'triangle'],
+        [0.024, base * 1.5, base * 1.5, 0.18, 0.075, 'sine'],
+      ]
+      if (intensityTier >= 2) {
+        tones.push([0.045, base * 2.0, base * 2.0, 0.18, 0.055, 'sine'])
+      }
+      if (intensityTier >= 3) {
+        tones.push([0, base * 0.5, base * 0.48, 0.28, 0.11, 'sine'])
+      }
+      this.effect(tones, true)
       return
     }
-    const scale = [392, 440, 493.88, 587.33, 659.25, 783.99]
-    const pitch = scale[step % scale.length]
-    this.effect([[0, pitch, pitch, .085, .095, 'triangle']], true)
+    // Crisp pentatonic chime; Tier 1 stays steady & crisp, Tier 2/3 climbs with warm low body!
+    const scale = [392.0, 440.0, 493.88, 587.33, 659.25, 783.99, 880.0, 987.77, 1174.66]
+    const pitch = scale[Math.min(scale.length - 1, effectiveLift)]
+    const tones: Tone[] = [
+      [0, pitch, pitch * 1.02, 0.11, 0.12, 'triangle'],
+      [0.018, pitch * 2, pitch * 2, 0.10, intensityTier >= 2 ? 0.06 : 0.035, 'sine'],
+    ]
+    if (intensityTier >= 3) {
+      tones.push([0, pitch * 0.5, pitch * 0.49, 0.24, 0.10, 'sine'])
+    }
+    this.effect(tones, true)
+  }
+
+  playLethalBreak() {
+    if (this.hidden || !this.settings.effects) return
+    if (!this.context) this.unlock()
+    // Crystalline jade crack + rising chime for 破敌!
+    this.effect(
+      [
+        [0, 880, 1318.5, 0.12, 0.15, 'triangle'],
+        [0.03, 1174.66, 1760, 0.22, 0.13, 'sine'],
+        [0.06, 220, 146.83, 0.24, 0.13, 'sine'],
+      ],
+      true,
+    )
+  }
+
+  playBurstImpact(tier: 1 | 2 | 3, isKill: boolean, isDaoArt = false) {
+    if (this.hidden || !this.settings.effects) return
+    if (!this.context) this.unlock()
+    if (isDaoArt) {
+      this.play('cataclysm', true)
+    } else if (isKill) {
+      this.play('kill', true)
+    } else if (tier >= 3) {
+      this.play('surge', true)
+    } else {
+      this.play('impact', true)
+    }
+    if (tier >= 3 || isKill) {
+      // Deep resonant Xianxia bass thud saved strictly for high-burst / lethal final impact
+      this.effect(
+        [
+          [0, 130.81, 65.41, 0.34, 0.18, 'sine'],
+          [0.015, 196.0, 98.0, 0.28, 0.12, 'triangle'],
+        ],
+        true,
+      )
+    }
   }
 
   stopSettlementSounds() {

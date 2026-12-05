@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { CARD_BY_ID } from '../../data/cards'
-import { ENEMIES_44 } from '../../data/enemies'
-import { getEnemyArtUrl, getOpportunityArtUrl, getSceneBgUrl } from '../../data/v3-assets'
+import { getOpportunityArtUrl, getSceneBgUrl } from '../../data/v3-assets'
 import { formatCompactNumber } from '../../engine/format'
 import { REROLL_OPP_DAO_YUAN_COST } from '../../engine/progression'
 import type { OpportunityQuality, PendingVictoryReward, PlayerSaveState } from '../../engine/types'
+import { audioManager } from '../../sound'
 import SvgIcon from './SvgIcon.vue'
 import V3FxPlayer from './V3FxPlayer.vue'
 
@@ -20,18 +20,39 @@ const emit = defineEmits<{
 }>()
 
 const fxKeyCounter = ref(1)
+const selectedOppName = ref<string | null>(null)
+const growthExpanded = ref(false)
+const claiming = ref(false)
+
 const fxDisabled = computed(
   () => !props.save.settings.particles || props.save.settings.animationSpeed === 'instant',
 )
 
+// Clear selection if opportunities reroll
+watch(
+  () => props.reward.choices.map(c => c.id).join('|'),
+  () => {
+    if (selectedOppName.value && !props.reward.choices.some(c => c.name === selectedOppName.value)) {
+      selectedOppName.value = null
+    }
+  },
+)
+
+function handlePickChoice(oppName: string) {
+  if (claiming.value || props.reward.claimed) return
+  selectedOppName.value = oppName
+  audioManager.play('select')
+}
+
+function handleConfirmClaim() {
+  if (!selectedOppName.value || claiming.value || props.reward.claimed) return
+  claiming.value = true
+  emit('claim', selectedOppName.value)
+}
+
 const bgStyle = {
   backgroundImage: `url('${getSceneBgUrl('reward')}')`,
 }
-
-const defeatedEnemyArt = computed(() => {
-  const exact = ENEMIES_44.find(e => e.name === props.reward.enemyName)
-  return exact ? getEnemyArtUrl(exact.id, exact.artPath) : ''
-})
 
 const qualityColor: Record<OpportunityQuality, string> = {
   寻常: 'var(--grade-0)',
@@ -49,110 +70,120 @@ const qualityColor: Record<OpportunityQuality, string> = {
 
     <!-- Non-blocking V3 Victory FX burst -->
     <div class="victory-fx-anchor" aria-hidden="true">
-      <V3FxPlayer fx-key="victory" :play-key="fxKeyCounter" :size="200" :disabled="fxDisabled" />
+      <V3FxPlayer fx-key="victory" :play-key="fxKeyCounter" :size="180" :disabled="fxDisabled" />
     </div>
 
-    <div class="v4-page-scroll no-nav victory-page">
-      <div class="vic-banner">
-        <div class="vic-sub">大道得证 · 功行圆满</div>
+    <!-- Scrollable content area (participates in flex layout; never covered by fixed confirm bar!) -->
+    <div class="victory-scroll victory-page">
+      <!-- 1. Compact Victory Banner -->
+      <header class="vic-banner">
         <h1 class="v4-title vic-title">问道得胜</h1>
-        <div class="vic-enemy-row">
-          <img v-if="defeatedEnemyArt" :src="defeatedEnemyArt" :alt="reward.enemyName" class="vic-enemy-avatar" />
-          <p class="vic-enemy">击败 {{ reward.enemyQuality }} · {{ reward.enemyName }}</p>
-        </div>
+        <span class="vic-enemy">击败 {{ reward.enemyQuality }} · {{ reward.enemyName }}</span>
+      </header>
+
+      <!-- 2. Single-line Concise Auto-Rewards Summary -->
+      <div class="v4-panel vic-summary-row v4-num" aria-label="本场自动收益">
+        <span v-if="reward.cultivationGained > 0" class="sum-chip">
+          修为 <strong>+{{ formatCompactNumber(reward.cultivationGained) }}</strong>
+        </span>
+        <span v-if="reward.daoExpGained > 0" class="sum-chip">
+          大道经验 <strong>+{{ formatCompactNumber(reward.daoExpGained) }}</strong>
+        </span>
+        <span class="sum-chip">
+          灵石 <strong>+{{ reward.spiritStonesGained }}</strong>
+        </span>
+        <span v-if="reward.daoYuanGained > 0" class="sum-chip">
+          道源 <strong>+{{ reward.daoYuanGained }}</strong>
+        </span>
+        <span v-if="reward.realmLeveledUp" class="sum-tag">小境晋升</span>
+        <span v-if="reward.newCardUnlocked" class="sum-tag">
+          新牌·{{ CARD_BY_ID[reward.newCardUnlocked]?.name }}
+        </span>
+        <span v-if="reward.hiddenEventsTriggered.length > 0" class="sum-tag">
+          奇缘·{{ reward.hiddenEventsTriggered[0] }}
+        </span>
       </div>
 
-      <!-- Auto-settled growth (separate from 3-choice opportunities per V4 spec!) -->
-      <div class="v4-panel growth-box">
-        <div class="growth-stats v4-num">
-          <div v-if="reward.cultivationGained > 0" class="g-stat">
-            <span class="g-lbl">人物修为</span>
-            <strong class="g-val">+{{ formatCompactNumber(reward.cultivationGained) }}</strong>
-          </div>
-          <div v-if="reward.daoExpGained > 0" class="g-stat">
-            <span class="g-lbl">大道经验</span>
-            <strong class="g-val">+{{ formatCompactNumber(reward.daoExpGained) }}</strong>
-          </div>
-          <div class="g-stat">
-            <span class="g-lbl">灵石</span>
-            <strong class="g-val">+{{ reward.spiritStonesGained }}</strong>
-          </div>
-          <div v-if="reward.daoYuanGained > 0" class="g-stat">
-            <span class="g-lbl">道源</span>
-            <strong class="g-val">+{{ reward.daoYuanGained }}</strong>
-          </div>
-        </div>
-
-        <div v-if="reward.realmLeveledUp" class="levelup-note">
-          修为精进！人物小境界自动晋升！
-        </div>
-        <div v-if="reward.newCardUnlocked" class="levelup-note">
-          传承圆满！获得新灵牌「{{ CARD_BY_ID[reward.newCardUnlocked]?.name }}」
-        </div>
-        <div v-if="reward.hiddenEventsTriggered.length > 0" class="levelup-note">
-          触发隐藏奇缘：{{ reward.hiddenEventsTriggered.join('、') }}
-        </div>
-
-        <div v-if="reward.cardExpGains.length > 0" class="card-xp-list">
-          <div class="cx-title">卡牌自动参悟与经验</div>
-          <div class="cx-chips">
-            <span v-for="g in reward.cardExpGains.slice(0, 8)" :key="g.cardId" class="v4-pill v4-num">
-              {{ CARD_BY_ID[g.cardId]?.name }} +{{ g.exp }}经验
-              <template v-if="g.mastery > 0"> +{{ g.mastery }}参悟</template>
-              <strong v-if="g.levelAfter > g.levelBefore" style="color: var(--success)"> Lv.{{ g.levelAfter }}</strong>
-            </span>
-          </div>
-        </div>
-      </div>
-
-      <!-- 3-Choice Heavenly Opportunities with individual V3 illustrations -->
-      <div class="opp-section">
-        <div class="opp-head">
-          <div>
-            <h2 class="v4-title" style="font-size: 18px">天道赐缘</h2>
-            <div style="font-size: 12px; color: var(--text-sub)">大道三千，择其一而行</div>
-          </div>
-          <button
-            type="button"
-            class="v4-btn v4-btn-sm"
-            :disabled="reward.rerolled || save.daoYuan < REROLL_OPP_DAO_YUAN_COST"
-            @click="emit('reroll')"
-          >
-            <SvgIcon name="daoyuan" :size="14" />
-            <span>{{ reward.rerolled ? '已重抽' : `重抽(${REROLL_OPP_DAO_YUAN_COST}道源)` }}</span>
-          </button>
-        </div>
-
+      <!-- 3. Primary Operation: 3 Compact Horizontal Opportunity Cards (all 3 visible & tappable WITHOUT scrolling!) -->
+      <section class="opp-section" aria-label="天道赐缘三选一">
         <div class="opp-choices">
           <button
             v-for="ch in reward.choices"
             :key="ch.id"
             type="button"
             class="v4-panel opp-choice-card"
-            :class="[`oq-${ch.quality}`]"
-            :style="{ borderColor: qualityColor[ch.quality] }"
-            @click="emit('claim', ch.name)"
+            :class="[`oq-${ch.quality}`, { 'is-selected': selectedOppName === ch.name }]"
+            :style="{ '--q-color': qualityColor[ch.quality] }"
+            :data-opp-id="ch.id"
+            :data-opp-name="ch.name"
+            :aria-pressed="selectedOppName === ch.name"
+            :aria-label="`${ch.name}：${ch.ruleText}`"
+            :disabled="claiming || reward.claimed"
+            @click="handlePickChoice(ch.name)"
           >
-            <div v-if="getOpportunityArtUrl(ch.name)" class="oc-art-wrap" :style="{ borderColor: qualityColor[ch.quality] }">
+            <div v-if="getOpportunityArtUrl(ch.name)" class="oc-art-wrap">
               <img :src="getOpportunityArtUrl(ch.name)" :alt="ch.name" class="oc-art" />
             </div>
             <div class="oc-body">
               <div class="oc-top">
-                <strong class="oc-name" :style="{ color: qualityColor[ch.quality] }">{{ ch.name }}</strong>
+                <strong class="oc-name">{{ ch.name }}</strong>
                 <div class="oc-badges">
-                  <span class="v4-pill" :style="{ color: qualityColor[ch.quality], borderColor: qualityColor[ch.quality] }">
-                    {{ ch.quality }}
-                  </span>
-                  <span class="v4-pill">{{ ch.category }}</span>
-                  <span v-if="ch.duration && ch.duration > 0" class="v4-pill v4-num">{{ ch.duration }}场</span>
+                  <span class="oc-q-pill">{{ ch.quality }}</span>
+                  <span class="oc-cat-pill">{{ ch.category }}</span>
+                  <span v-if="ch.duration && ch.duration > 0" class="oc-cat-pill v4-num">{{ ch.duration }}场</span>
                 </div>
               </div>
               <p class="oc-rule">{{ ch.ruleText }}</p>
             </div>
+            <span v-if="selectedOppName === ch.name" class="oc-sel-check" aria-hidden="true">
+              <SvgIcon name="check" :size="13" />
+            </span>
           </button>
+        </div>
+      </section>
+
+      <!-- 4. Collapsible Card Growth Details (DEFAULT COLLAPSED so 3-choice rewards own the screen!) -->
+      <div v-if="reward.cardExpGains.length > 0" class="v4-panel growth-collapse">
+        <button
+          type="button"
+          class="gc-toggle"
+          :aria-expanded="growthExpanded"
+          @click="growthExpanded = !growthExpanded"
+        >
+          <span>本场成长 · 查看明细（{{ reward.cardExpGains.length }} 张灵牌）</span>
+          <span class="gc-arrow">{{ growthExpanded ? '收起 ▲' : '展开 ▼' }}</span>
+        </button>
+        <div v-if="growthExpanded" class="cx-chips">
+          <span v-for="g in reward.cardExpGains" :key="g.cardId" class="v4-pill v4-num">
+            {{ CARD_BY_ID[g.cardId]?.name }} +{{ g.exp }}经验
+            <template v-if="g.mastery > 0"> +{{ g.mastery }}参悟</template>
+            <strong v-if="g.levelAfter > g.levelBefore" style="color: var(--success)"> Lv.{{ g.levelAfter }}</strong>
+          </span>
         </div>
       </div>
     </div>
+
+    <!-- 5. Fixed Bottom Action Bar (always visible without scrolling!) -->
+    <footer class="victory-action-bar" aria-label="奖励领取操作栏">
+      <button
+        type="button"
+        class="v4-btn vic-reroll-btn"
+        :disabled="claiming || reward.claimed || reward.rerolled || save.daoYuan < REROLL_OPP_DAO_YUAN_COST"
+        @click="emit('reroll')"
+      >
+        <SvgIcon name="daoyuan" :size="14" />
+        <span>{{ reward.rerolled ? '已重抽' : `重抽(${REROLL_OPP_DAO_YUAN_COST})` }}</span>
+      </button>
+      <button
+        type="button"
+        class="v4-btn v4-btn-primary vic-confirm-btn"
+        data-testid="victory-confirm-btn"
+        :disabled="!selectedOppName || claiming || reward.claimed"
+        @click="handleConfirmClaim"
+      >
+        {{ selectedOppName ? `确认领取 · ${selectedOppName}` : '请先选择一项机缘' }}
+      </button>
+    </footer>
   </div>
 </template>
 
@@ -163,6 +194,7 @@ const qualityColor: Record<OpportunityQuality, string> = {
   display: flex;
   flex-direction: column;
   height: 100%;
+  min-height: 0;
   overflow: hidden;
   background: var(--bg);
 }
@@ -172,158 +204,131 @@ const qualityColor: Record<OpportunityQuality, string> = {
   inset: 0;
   background-size: cover;
   background-position: center;
-  opacity: 0.62;
+  opacity: 0.56;
   pointer-events: none;
 }
 
 .victory-veil {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(11, 16, 25, 0.56) 0%, rgba(11, 16, 25, 0.86) 65%, rgba(11, 16, 25, 0.96) 100%);
+  background: linear-gradient(180deg, rgba(10, 15, 24, 0.58) 0%, rgba(10, 15, 24, 0.86) 60%, rgba(9, 13, 22, 0.96) 100%);
   pointer-events: none;
 }
 
 .victory-fx-anchor {
   position: absolute;
-  top: 48px;
+  top: 22px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 6;
   pointer-events: none;
 }
 
-.victory-page {
+.victory-scroll {
   position: relative;
   z-index: 2;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding-top: calc(max(56px, var(--safe-top)));
-}
-
-.vic-banner {
-  text-align: center;
-}
-
-.vic-sub {
-  font-size: 12px;
-  color: var(--gold);
-  letter-spacing: 0.2em;
-}
-
-.vic-title {
-  font-size: 28px;
-  margin-top: 4px;
-}
-
-.vic-enemy-row {
-  margin-top: 6px;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.vic-enemy-avatar {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 1px solid var(--gold);
-}
-
-.vic-enemy {
-  margin: 0;
-  font-size: 13px;
-  color: var(--text);
-}
-
-.growth-box {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   display: flex;
   flex-direction: column;
   gap: 10px;
+  padding: calc(max(14px, var(--safe-top))) 12px 10px;
 }
 
-.growth-stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
-  gap: 8px;
-}
-
-.g-stat {
-  text-align: center;
-  padding: 8px;
-  border-radius: 6px;
-  background: rgba(11, 16, 25, 0.72);
-  border: 1px solid var(--border-soft);
-}
-
-.g-lbl {
-  display: block;
-  font-size: 12px;
-  color: var(--text-sub);
-}
-
-.g-val {
-  font-size: 18px;
-  color: var(--gold-bright);
-}
-
-.levelup-note {
-  padding: 6px 10px;
-  border-radius: 6px;
-  background: rgba(121, 198, 154, 0.16);
-  border: 1px solid var(--success);
-  color: #B4ECCB;
-  font-size: 13px;
-  text-align: center;
-}
-
-.cx-title {
-  font-size: 12px;
-  color: var(--text-sub);
-  margin-bottom: 6px;
-}
-
-.cx-chips {
+/* 1. Compact Victory Banner (clears top-right host safe zone) */
+.vic-banner {
   display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-}
-
-.opp-head {
-  display: flex;
-  justify-content: space-between;
+  flex-direction: column;
   align-items: center;
-  margin-bottom: 10px;
+  gap: 3px;
+  padding: 2px 54px 0;
+  text-align: center;
+}
+
+.vic-title {
+  margin: 0;
+  font-size: 25px;
+  line-height: 1.15;
+  letter-spacing: 3px;
+}
+
+.vic-enemy {
+  font-size: 12px;
+  color: #DFD1B5;
+}
+
+/* 2. Single-line Auto-Rewards Summary */
+.vic-summary-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  padding: 7px 10px;
+  background: rgba(12, 18, 30, 0.88);
+  border-color: rgba(186, 146, 82, 0.52);
+  font-size: 12.5px;
+  color: var(--text-sub);
+}
+
+.sum-chip strong {
+  color: var(--gold-bright);
+  font-size: 14px;
+}
+
+.sum-tag {
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(121, 198, 154, 0.18);
+  border: 1px solid rgba(121, 198, 154, 0.65);
+  color: #B4ECCB;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* 3. Three Compact Horizontal Opportunity Cards */
+.opp-section {
+  display: flex;
+  flex-direction: column;
 }
 
 .opp-choices {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 9px;
 }
 
 .opp-choice-card {
+  position: relative;
   width: 100%;
-  min-height: 88px;
+  min-height: 84px;
+  padding: 9px 11px;
   text-align: left;
   cursor: pointer;
   display: flex;
-  flex-direction: row;
   align-items: center;
   gap: 10px;
-  transition: transform 0.12s ease, filter 0.12s ease, box-shadow 0.15s ease;
+  border: 1.5px solid var(--q-color, var(--border-soft));
+  background: linear-gradient(180deg, rgba(20, 28, 44, 0.92), rgba(11, 16, 26, 0.95));
+  transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+}
+
+.opp-choice-card.is-selected {
+  border-color: #FFE49E !important;
+  background: linear-gradient(180deg, rgba(64, 48, 22, 0.96), rgba(32, 24, 12, 0.96));
+  box-shadow: 0 0 0 2px rgba(255, 226, 161, 0.9), 0 6px 20px rgba(232, 180, 76, 0.36);
 }
 
 .oc-art-wrap {
-  width: 68px;
-  height: 68px;
-  border-radius: 6px;
+  width: 58px;
+  height: 58px;
+  border-radius: 7px;
   overflow: hidden;
-  border: 1.5px solid var(--border);
-  background: #090E17;
+  border: 1.5px solid var(--q-color, var(--gold));
+  background: #0A101B;
   flex-shrink: 0;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
 }
 
 .oc-art {
@@ -338,31 +343,26 @@ const qualityColor: Record<OpportunityQuality, string> = {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 4px;
 }
 
-.opp-choice-card.oq-珍稀 {
-  box-shadow: inset 0 1px 0 rgba(88, 166, 255, 0.25), 0 4px 16px rgba(88, 166, 255, 0.18);
-}
-
-.opp-choice-card.oq-旷世 {
-  box-shadow: inset 0 1px 0 rgba(181, 123, 255, 0.3), 0 4px 18px rgba(181, 123, 255, 0.25);
-  background: linear-gradient(180deg, rgba(35, 24, 56, 0.94) 0%, rgba(16, 18, 32, 0.96) 100%);
-}
-
-.opp-choice-card.oq-天命 {
-  box-shadow: inset 0 1px 0 rgba(255, 226, 161, 0.45), 0 0 20px rgba(232, 196, 123, 0.3);
-  background: linear-gradient(180deg, rgba(56, 42, 18, 0.94) 0%, rgba(20, 18, 28, 0.96) 100%);
-}
-
-.opp-choice-card:hover {
-  filter: brightness(1.08);
+.oc-sel-check {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--gold-bright);
+  color: #1A1205;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
 }
 
 .oc-top {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  justify-content: space-between;
   gap: 6px;
   flex-wrap: wrap;
 }
@@ -370,28 +370,169 @@ const qualityColor: Record<OpportunityQuality, string> = {
 .oc-name {
   font-family: var(--font-serif);
   font-size: 16px;
+  line-height: 1.15;
+  color: var(--q-color, var(--gold-bright));
+}
+
+.opp-choice-card.is-selected .oc-name {
+  color: #FFF2C2;
 }
 
 .oc-badges {
   display: flex;
+  align-items: center;
   gap: 4px;
   flex-wrap: wrap;
+}
+
+.oc-q-pill {
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+  border: 1px solid var(--q-color, var(--gold));
+  color: var(--q-color, var(--gold-bright));
+  background: rgba(10, 15, 25, 0.72);
+}
+
+.oc-cat-pill {
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 10.5px;
+  background: rgba(18, 26, 40, 0.84);
+  border: 1px solid rgba(146, 124, 86, 0.4);
+  color: #D8CCB6;
 }
 
 .oc-rule {
   margin: 0;
   font-size: 12.5px;
-  color: var(--text);
-  line-height: 1.4;
+  line-height: 1.38;
+  color: #EFE5D2;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
-@media (max-width: 340px) {
+/* 4. Collapsible Card Growth Row (default collapsed!) */
+.growth-collapse {
+  padding: 0;
+  overflow: hidden;
+  background: rgba(12, 18, 30, 0.84);
+  border-color: rgba(146, 120, 74, 0.42);
+}
+
+.gc-toggle {
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: none;
+  background: transparent;
+  color: #DFD2B8;
+  font-size: 12.5px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.gc-arrow {
+  font-size: 11px;
+  color: var(--gold);
+  white-space: nowrap;
+}
+
+.cx-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 0 10px 10px;
+}
+
+/* 5. Fixed Bottom Action Bar (always visible without scrolling!) */
+.victory-action-bar {
+  position: relative;
+  z-index: 5;
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px;
+  padding: 9px 12px calc(max(10px, var(--safe-bottom)));
+  background: linear-gradient(180deg, rgba(16, 22, 34, 0.96) 0%, #080C15 100%);
+  border-top: 1px solid rgba(186, 146, 82, 0.72);
+  box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.65);
+}
+
+.vic-reroll-btn {
+  min-height: 46px;
+  padding: 0 12px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.vic-confirm-btn {
+  min-height: 46px;
+  font-size: 16px;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Small Screen (320x568): compress banner/summary while keeping 3 cards readable & tappable with ZERO scroll! */
+@media (max-height: 640px) {
+  .victory-scroll {
+    gap: 6px;
+    padding: 6px 10px 6px;
+  }
+  .vic-banner {
+    flex-direction: row;
+    justify-content: center;
+    gap: 8px;
+    padding: 0 48px;
+  }
+  .vic-title {
+    font-size: 19px;
+    letter-spacing: 1px;
+  }
+  .vic-summary-row {
+    padding: 4px 8px;
+    font-size: 12px;
+    gap: 4px 8px;
+  }
+  .sum-chip strong {
+    font-size: 12.5px;
+  }
+  .opp-choices {
+    gap: 6px;
+  }
+  .opp-choice-card {
+    min-height: 74px;
+    padding: 6px 8px;
+    gap: 8px;
+  }
   .oc-art-wrap {
-    width: 56px;
-    height: 56px;
+    width: 48px;
+    height: 48px;
   }
   .oc-name {
-    font-size: 15px;
+    font-size: 14.5px;
+  }
+  .oc-rule {
+    font-size: 12px;
+    line-height: 1.3;
+  }
+  .victory-action-bar {
+    padding: 6px 10px calc(max(6px, var(--safe-bottom)));
+    gap: 8px;
+  }
+  .vic-reroll-btn,
+  .vic-confirm-btn {
+    min-height: 44px;
+    font-size: 14px;
   }
 }
 </style>

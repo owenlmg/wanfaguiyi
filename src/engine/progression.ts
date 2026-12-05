@@ -2,6 +2,7 @@ import { HIDDEN_EVENTS_8 } from '../data/achievements'
 import {
   CARDS_48,
   CARD_BY_ID,
+  DEFAULT_STARTER_MANUAL_ID,
   INHERITANCE_CHALLENGES,
   SCHOOL_STARTER_LOADOUTS,
   UNIVERSAL_STARTER_AUX_IDS,
@@ -39,6 +40,8 @@ import type {
   EvolutionOption,
   EvolutionTierKey,
   GameSettings,
+  MainStageProgress,
+  NextMainStageEncounter,
   OpportunityCategory,
   OpportunityChoice,
   OpportunityQuality,
@@ -48,6 +51,11 @@ import type {
   PresetConfig,
   RealmIndex,
 } from './types'
+
+export const MAIN_STAGE_CONFIG = {
+  /** 第一版每 5 场普通主线胜利后的下一场设为死战（可配置） */
+  normalWinsPerLethal: 5,
+} as const
 
 export const CARD_BREAKTHROUGH_REQS: readonly {
   targetGrade: CardGradeIndex
@@ -183,13 +191,15 @@ function makeOwnedCard(cardId: string, now: number): OwnedCardState {
 export function createNewPlayerSave(params: {
   slotId: 1 | 2 | 3
   name: string
-  starterManualId: string
+  starterManualId?: string
   seed?: string
+  lethalInterval?: number
 }): PlayerSaveState {
   const now = Date.now()
   const seed = params.seed ?? `wfgy-${params.slotId}-${now}`
   const rng = new SeededRNG(seed)
-  const starter = SCHOOL_STARTER_LOADOUTS[params.starterManualId] ?? SCHOOL_STARTER_LOADOUTS['card_01']
+  const manualKey = params.starterManualId ?? DEFAULT_STARTER_MANUAL_ID
+  const starter = SCHOOL_STARTER_LOADOUTS[manualKey] ?? SCHOOL_STARTER_LOADOUTS[DEFAULT_STARTER_MANUAL_ID]
   const auxIds = [...UNIVERSAL_STARTER_AUX_IDS, ...starter.extraAuxIds]
 
   const ownedCards: Record<string, OwnedCardState> = {}
@@ -289,7 +299,20 @@ export function createNewPlayerSave(params: {
     settings: defaultSettings(),
   }
 
-  save.enemyCandidates = generateEnemyCandidates(save)
+  const interval =
+    typeof params.lethalInterval === 'number' && Number.isInteger(params.lethalInterval) && params.lethalInterval >= 1
+      ? params.lethalInterval
+      : MAIN_STAGE_CONFIG.normalWinsPerLethal
+
+  save.mainStage = {
+    stageNumber: 1,
+    normalWinsSinceLethal: 0,
+    lethalInterval: interval,
+    lockedEnemy: null,
+  }
+  const firstEnemy = generateNextMainStageEnemy(save, false)
+  save.mainStage.lockedEnemy = firstEnemy
+  save.enemyCandidates = [firstEnemy]
   return save
 }
 
@@ -511,119 +534,218 @@ export function respecFullCardMap(
   return { ok: true, message: '整张卡牌进化已重修完成！' }
 }
 
+function clampRealmLayer(r: RealmIndex, l: number): { realm: RealmIndex; layer: number } {
+  let total = (r - 1) * 9 + (l - 1)
+  total = Math.max(0, Math.min(80, total))
+  return { realm: (Math.floor(total / 9) + 1) as RealmIndex, layer: (total % 9) + 1 }
+}
+
 /**
- * Generates 3 deterministic enemy candidates (low-risk safe, normal safe, high-risk lethal)
- * with optional low-probability special encounter (故人重逢/天骄问道/高人指点/宿敌再战/灵兽现世/绝世争锋).
+ * Deterministically generates ONE fixed opponent for the next mainline stage.
+ * Once generated and stored in save.mainStage.lockedEnemy, it is NEVER rerolled on refresh, back, or defeat.
  */
-export function generateEnemyCandidates(save: PlayerSaveState): EnemyCandidate[] {
+export function generateNextMainStageEnemy(
+  save: PlayerSaveState,
+  isLethal: boolean,
+  excludeTemplateId?: string,
+): EnemyCandidate {
   const rng = SeededRNG.fromState(save.rngState)
   const regularPool = ENEMIES_44.filter(e => e.type === '核心修士' || e.type === '普通修士')
-  const beastPool = ENEMIES_44.filter(e => e.type === '灵兽')
   const corePool = ENEMIES_44.filter(e => e.type === '核心修士')
+  const beastPool = ENEMIES_44.filter(e => e.type === '灵兽')
+  const stageNum = save.mainStage?.stageNumber ?? Math.max(1, save.stats.totalWins + 1)
 
-  const pickTemplate = (exclude: Set<string>, preferPool = regularPool) => {
-    const cands = preferPool.filter(e => !exclude.has(e.id))
-    const chosen = rng.pick(cands.length > 0 ? cands : regularPool)
-    exclude.add(chosen.id)
-    return chosen
+  const pickFrom = (pool: typeof ENEMIES_44[number][]) => {
+    const filtered = excludeTemplateId ? pool.filter(e => e.id !== excludeTemplateId) : pool
+    return rng.pick(filtered.length > 0 ? filtered : pool)
   }
 
-  const clampRealmLayer = (r: RealmIndex, l: number): { realm: RealmIndex; layer: number } => {
-    let total = (r - 1) * 9 + (l - 1)
-    total = Math.max(0, Math.min(80, total))
-    return { realm: (Math.floor(total / 9) + 1) as RealmIndex, layer: (total % 9) + 1 }
+  let tpl: (typeof ENEMIES_44)[number]
+  let targetRealm: RealmIndex = save.realm
+  let targetLayer: number = save.layer
+  let quality: EnemyQuality
+  let mode: EnemyCandidate['mode']
+  let specialEncounter: string | undefined
+
+  if (isLethal) {
+    // Periodic lethal stage: named core cultivator (or rare spirit beast) slightly above or at peak layer
+    const useBeast = stageNum > 6 && rng.chance(0.12)
+    tpl = pickFrom(useBeast ? beastPool : corePool)
+    const hiPos = clampRealmLayer(save.realm, save.layer + (save.layer < 9 ? 1 : 0))
+    targetRealm = hiPos.realm
+    targetLayer = hiPos.layer
+    quality = save.realm === 1 && save.layer <= 2 ? '精英' : '天骄'
+    mode = targetRealm > save.realm ? 'cross_realm' : 'duel'
+    specialEncounter = '生死劫关'
+  } else {
+    // Normal mainline stage: safe, fixed progression opponent matching current realm/layer
+    const useBeast = stageNum >= 3 && rng.chance(0.1)
+    const preferPool = useBeast ? beastPool : stageNum === 1 ? regularPool : rng.chance(0.45) ? corePool : regularPool
+    tpl = pickFrom(preferPool)
+    targetRealm = save.realm
+    targetLayer = save.layer
+    if (stageNum === 1 && save.realm === 1 && save.layer === 1) {
+      quality = '普通'
+    } else {
+      quality = rng.chance(0.4) ? '精英' : '普通'
+    }
+    mode = 'debate'
   }
 
-  const used = new Set<string>()
-  const makeCand = (
-    idx: number,
-    tplId: string,
-    realm: RealmIndex,
-    layer: number,
-    quality: EnemyQuality,
-    mode: EnemyCandidate['mode'],
-    specialEncounter?: string,
-  ): EnemyCandidate => {
-    const tpl = ENEMY_BY_ID[tplId]
-    const traits = getTraitsForEnemy(tpl, quality, realm)
-    const maxHp = getEnemyMaxHp(realm, layer, quality, tpl.hpFactor)
-    const isLethal = mode === 'duel' || mode === 'cross_realm'
+  const traits = getTraitsForEnemy(tpl, quality, targetRealm)
+  const maxHp = getEnemyMaxHp(targetRealm, targetLayer, quality, tpl.hpFactor)
+  const cand: EnemyCandidate = {
+    candidateId: `stage_${stageNum}_${isLethal ? 'lethal' : 'normal'}_${save.rngState}_${tpl.id}`,
+    templateId: tpl.id,
+    name: tpl.name,
+    type: tpl.type,
+    style: tpl.style,
+    quality,
+    realm: targetRealm,
+    layer: targetLayer,
+    element: tpl.element ?? '无',
+    maxHp,
+    traits,
+    mode,
+    isLethal,
+    baseCultivation: computeCultivationReward(save.realm, save.layer, targetRealm, targetLayer, quality, 1.0),
+    baseSpiritStones: computeSpiritStonesReward(targetRealm, quality),
+    specialEncounter,
+  }
+  save.rngState = rng.state
+  return cand
+}
+
+/**
+ * Ensures save.mainStage exists and holds a valid locked opponent.
+ * Migrates older V4 saves (which had 3-choice enemyCandidates and no mainStage) cleanly in-place.
+ */
+export function ensureMainStage(save: PlayerSaveState): MainStageProgress {
+  if (!save.mainStage) {
+    const existingSafe = Array.isArray(save.enemyCandidates)
+      ? save.enemyCandidates.find(c => !c.isLethal) ?? save.enemyCandidates[0]
+      : undefined
+    let migratedEnemy: EnemyCandidate
+    if (existingSafe && ENEMY_BY_ID[existingSafe.templateId]) {
+      migratedEnemy = {
+        ...existingSafe,
+        mode: existingSafe.isLethal ? 'debate' : existingSafe.mode,
+        isLethal: false,
+      }
+    } else {
+      migratedEnemy = generateNextMainStageEnemy(save, false)
+    }
+    save.mainStage = {
+      stageNumber: Math.max(1, save.stats.totalWins + 1),
+      normalWinsSinceLethal: 0,
+      lethalInterval: MAIN_STAGE_CONFIG.normalWinsPerLethal,
+      lockedEnemy: migratedEnemy,
+    }
+    save.enemyCandidates = [migratedEnemy]
+    return save.mainStage
+  }
+
+  const ms = save.mainStage
+  if (!Number.isInteger(ms.stageNumber) || ms.stageNumber < 1) {
+    ms.stageNumber = Math.max(1, save.stats.totalWins + 1)
+  }
+  if (!Number.isInteger(ms.normalWinsSinceLethal) || ms.normalWinsSinceLethal < 0) {
+    ms.normalWinsSinceLethal = 0
+  }
+  if (!Number.isInteger(ms.lethalInterval) || ms.lethalInterval < 1) {
+    ms.lethalInterval = MAIN_STAGE_CONFIG.normalWinsPerLethal
+  }
+
+  const isPeriodicLethalDue = ms.normalWinsSinceLethal >= ms.lethalInterval
+  if (!ms.lockedEnemy || !ENEMY_BY_ID[ms.lockedEnemy.templateId] || ms.lockedEnemy.isLethal !== isPeriodicLethalDue) {
+    ms.lockedEnemy = generateNextMainStageEnemy(save, isPeriodicLethalDue, ms.lockedEnemy?.templateId)
+  }
+  if (
+    !Array.isArray(save.enemyCandidates) ||
+    save.enemyCandidates.length !== 1 ||
+    save.enemyCandidates[0]?.candidateId !== ms.lockedEnemy.candidateId
+  ) {
+    save.enemyCandidates = [ms.lockedEnemy]
+  }
+  return ms
+}
+
+/**
+ * Single source of truth for the next mainline battle preview & launch.
+ * If a realm breakthrough trial / nine-heaven tribulation is ready, it takes precedence as the next fight
+ * AND replaces any periodic lethal battle due on the same stage (never forcing two lethal fights in a row).
+ */
+export function getNextMainStageEncounter(save: PlayerSaveState): NextMainStageEncounter {
+  const ms = ensureMainStage(save)
+  const bt = canStartRealmBreakthrough(save)
+  const isPeriodicLethalDue = ms.normalWinsSinceLethal >= ms.lethalInterval
+
+  if (bt.can) {
+    const tribStage = bt.isTribulation ? (save.tribulation?.stage ?? 1) : undefined
+    const spec = getBreakthroughTrialConfig(save.realm, tribStage ?? 1)
+    const tpl = ENEMY_BY_ID[spec.templateId]
     return {
-      candidateId: `cand_${save.rngState}_${idx}_${tpl.id}`,
-      templateId: tpl.id,
-      name: tpl.name,
-      type: tpl.type,
-      style: tpl.style,
-      quality,
-      realm,
-      layer,
-      element: tpl.element ?? '无',
-      maxHp,
-      traits,
-      mode,
-      isLethal,
-      baseCultivation: computeCultivationReward(save.realm, save.layer, realm, layer, quality, 1.0),
-      baseSpiritStones: computeSpiritStonesReward(realm, quality),
-      specialEncounter,
+      kind: bt.isTribulation ? 'tribulation' : 'breakthrough',
+      stageNumber: ms.stageNumber,
+      normalWinsSinceLethal: ms.normalWinsSinceLethal,
+      lethalInterval: ms.lethalInterval,
+      replacesPeriodicLethal: isPeriodicLethalDue,
+      isLethal: true,
+      templateId: spec.templateId,
+      name: spec.name,
+      subtitle: tpl?.title,
+      style: tpl?.style ?? '剑',
+      quality: spec.quality,
+      realm: spec.realm,
+      layer: spec.layer,
+      maxHp: spec.hp,
+      traits: spec.traits.slice(),
+      baseCultivation: 0,
+      baseSpiritStones: computeSpiritStonesReward(spec.realm, spec.quality),
+      tribulationStage: tribStage,
     }
   }
 
-  // Slot 1: Low-risk safe (日常切磋) — same or -1 layer, 平庸 or 普通
-  const lowPos = clampRealmLayer(save.realm, save.layer - (save.layer > 1 ? 1 : 0))
-  const lowTpl = pickTemplate(used)
-  const c1 = makeCand(1, lowTpl.id, lowPos.realm, lowPos.layer, rng.chance(0.4) ? '平庸' : '普通', 'spar')
-
-  // Slot 2: Normal safe (修士论道) — same layer, 普通 or 精英
-  const midTpl = pickTemplate(used, rng.chance(0.5) ? corePool : regularPool)
-  const c2 = makeCand(2, midTpl.id, save.realm, save.layer, rng.chance(0.55) ? '精英' : '普通', 'debate')
-
-  // Slot 3: High-risk lethal (生死斗法 / 越境挑战) OR special encounter (23% total chance)
-  const roll = rng.next()
-  let c3: EnemyCandidate
-  if (roll < 0.08 && Object.keys(save.enemyRecords).length > 0) {
-    // 故人重逢 (8%)
-    const metIds = Object.keys(save.enemyRecords).filter(id => ENEMY_BY_ID[id] && ENEMY_BY_ID[id].type !== '试炼')
-    const tpl = metIds.length > 0 ? ENEMY_BY_ID[rng.pick(metIds)] : pickTemplate(used, corePool)
-    c3 = makeCand(3, tpl.id, save.realm, save.layer, '精英', 'debate', '故人重逢')
-  } else if (roll < 0.13) {
-    // 天骄问道 (5%)
-    const tpl = pickTemplate(used, corePool)
-    c3 = makeCand(3, tpl.id, save.realm, save.layer, '天骄', 'duel', '天骄问道')
-  } else if (roll < 0.16) {
-    // 高人指点 (3%) — higher layer safe debate
-    const hiPos = clampRealmLayer(save.realm, save.layer + 2)
-    const tpl = pickTemplate(used, corePool)
-    c3 = makeCand(3, tpl.id, hiPos.realm, hiPos.layer, '精英', 'debate', '高人指点')
-  } else if (roll < 0.19) {
-    // 宿敌再战 (3%)
-    const nemesisIds = Object.values(save.enemyRecords).filter(r => r.losses > 0).map(r => r.templateId)
-    const tpl = nemesisIds.length > 0 && ENEMY_BY_ID[nemesisIds[0]] ? ENEMY_BY_ID[rng.pick(nemesisIds)] : pickTemplate(used, corePool)
-    c3 = makeCand(3, tpl.id, save.realm, save.layer, '天骄', 'duel', '宿敌再战')
-  } else if (roll < 0.22) {
-    // 灵兽现世 (3%)
-    const tpl = pickTemplate(used, beastPool)
-    c3 = makeCand(3, tpl.id, save.realm, save.layer, '精英', 'duel', '灵兽现世')
-  } else if (roll < 0.23) {
-    // 绝世争锋 (1%)
-    const tpl = pickTemplate(used, corePool)
-    c3 = makeCand(3, tpl.id, save.realm, save.layer, '绝世', 'duel', '绝世争锋')
-  } else {
-    // Standard high-risk lethal duel or cross-realm
-    const hiPos = clampRealmLayer(save.realm, save.layer + rng.int(1, 2))
-    const tpl = pickTemplate(used, corePool)
-    const isCross = hiPos.realm > save.realm
-    c3 = makeCand(
-      3,
-      tpl.id,
-      hiPos.realm,
-      hiPos.layer,
-      rng.chance(0.7) ? '天骄' : '精英',
-      isCross ? 'cross_realm' : 'duel',
-    )
+  const enemy = ms.lockedEnemy!
+  return {
+    kind: isPeriodicLethalDue ? 'periodic_lethal' : 'normal',
+    stageNumber: ms.stageNumber,
+    normalWinsSinceLethal: ms.normalWinsSinceLethal,
+    lethalInterval: ms.lethalInterval,
+    replacesPeriodicLethal: false,
+    isLethal: enemy.isLethal,
+    templateId: enemy.templateId,
+    name: enemy.name,
+    subtitle: ENEMY_BY_ID[enemy.templateId]?.title,
+    style: enemy.style,
+    quality: enemy.quality,
+    realm: enemy.realm,
+    layer: enemy.layer,
+    maxHp: enemy.maxHp,
+    traits: enemy.traits.slice(),
+    baseCultivation: enemy.baseCultivation,
+    baseSpiritStones: enemy.baseSpiritStones,
+    candidateId: enemy.candidateId,
   }
+}
 
-  save.rngState = rng.state
-  return [c1, c2, c3]
+/**
+ * Starts the single fixed next mainline battle (normal, periodic lethal, breakthrough trial, or tribulation).
+ */
+export function startNextMainStageBattle(save: PlayerSaveState): BattleState {
+  const enc = getNextMainStageEncounter(save)
+  if (enc.kind === 'breakthrough' || enc.kind === 'tribulation') {
+    return startBreakthroughBattle(save)
+  }
+  return startCandidateBattle(save, enc.candidateId!)
+}
+
+/**
+ * Legacy helper retained for API/test compatibility: returns the single locked next mainline opponent.
+ */
+export function generateEnemyCandidates(save: PlayerSaveState): EnemyCandidate[] {
+  const ms = ensureMainStage(save)
+  return ms.lockedEnemy ? [ms.lockedEnemy] : [generateNextMainStageEnemy(save, false)]
 }
 
 /**
@@ -1237,8 +1359,27 @@ export function settleFinishedBattle(save: PlayerSaveState): {
   const choices = generateOpportunityChoices(save, battle.enemy.quality, rng)
   save.rngState = rng.state
 
-  // Refresh enemy candidates for next battle
-  save.enemyCandidates = generateEnemyCandidates(save)
+  // Advance fixed mainline stage ONLY on mainline victories (NEVER on endless / inheritance / event!)
+  const isMainlineVictory =
+    battle.mode === 'spar' ||
+    battle.mode === 'debate' ||
+    battle.mode === 'duel' ||
+    battle.mode === 'cross_realm' ||
+    battle.mode === 'breakthrough' ||
+    battle.mode === 'tribulation'
+  if (isMainlineVictory) {
+    const ms = ensureMainStage(save)
+    ms.stageNumber += 1
+    if (battle.isLethal || battle.mode === 'breakthrough' || battle.mode === 'tribulation') {
+      // Winning a periodic lethal fight OR a breakthrough/tribulation trial resets the normal-win cycle
+      ms.normalWinsSinceLethal = 0
+    } else {
+      ms.normalWinsSinceLethal += 1
+    }
+    const nextIsLethal = ms.normalWinsSinceLethal >= ms.lethalInterval
+    ms.lockedEnemy = generateNextMainStageEnemy(save, nextIsLethal, battle.enemy.templateId)
+    save.enemyCandidates = [ms.lockedEnemy]
+  }
 
   const reward: PendingVictoryReward = {
     settlementId: battle.battleId,
@@ -1392,6 +1533,9 @@ function handleLethalDefeat(save: PlayerSaveState, battle: BattleState): { kind:
   const fromTribulation = battle.mode === 'tribulation'
   if (fromTribulation) save.tribulation = null
 
+  // Do NOT prematurely regenerate mainStage.lockedEnemy here before reincarnation settles:
+  // finalizeReincarnation() will update mainStage & lockedEnemy strictly AFTER the player's
+  // final post-reincarnation realm/layer/cultivation is determined.
   save.reincarnation = {
     active: true,
     stage: 1,
@@ -1455,10 +1599,18 @@ export function startReincarnationStage(save: PlayerSaveState): BattleState {
  * - 2 wins: 当前层进度扣25个百分点，最低0，不降层
  * - 1 win:  当前层进度扣50个百分点，最低0，不降层
  * - 0 wins / skip: 降一小层并保留原进度百分比；若为大境第1层则大境保护、进度归零
+ *
+ * Single idempotent settlement funnel shared by 3-stage completion AND active abandonment (skipReincarnation).
+ * Strictly computes final realm/layer/cultivation FIRST, clears any stale battle/reward state,
+ * and THEN regenerates mainStage.lockedEnemy & enemyCandidates for the settled progression!
  */
 export function finalizeReincarnation(save: PlayerSaveState): string {
   const r = save.reincarnation
   if (!r || r.summaryApplied) return r?.resultText ?? ''
+
+  // Clear any stale unfinished battle or pending reward before settling post-reincarnation progression
+  save.activeBattle = null
+  save.pendingReward = null
 
   const origReq = Math.max(1, r.deathCultivationReq)
   const origPct = Math.min(1, r.deathCultivation / origReq)
@@ -1488,11 +1640,20 @@ export function finalizeReincarnation(save: PlayerSaveState): string {
       save.cultivation = Math.round(newReq * origPct)
       summary = `转世重生（0胜）：修为降至${REALM_NAMES[save.realm - 1]}${save.layer}层，保留${Math.round(origPct * 100)}%进度。`
     } else {
-      // 大境保护: stays at layer 1, progress -> 0
+      // 大境保护: stays at layer 1, progress -> 0 (never drops an extra realm!)
       save.cultivation = 0
       summary = `转世重生（0胜）：受大境保护不跌落${REALM_NAMES[save.realm - 1]}境界，当前层进度归零。`
     }
   }
+
+  // Synchronize mainline stage & next locked opponent strictly from the FINAL settled realm/layer!
+  // Reset periodic lethal cycle so downgraded/revived players resume normal stages at their settled layer,
+  // and naturally re-enter periodic lethal / breakthrough once they climb back through the normal schedule.
+  const ms = ensureMainStage(save)
+  const prevTemplateId = ms.lockedEnemy?.templateId
+  ms.normalWinsSinceLethal = 0
+  ms.lockedEnemy = generateNextMainStageEnemy(save, false, prevTemplateId)
+  save.enemyCandidates = [ms.lockedEnemy]
 
   r.summaryApplied = true
   r.resultText = summary
@@ -1508,9 +1669,11 @@ export function finalizeReincarnation(save: PlayerSaveState): string {
 }
 
 export function skipReincarnation(save: PlayerSaveState): string {
-  if (!save.reincarnation) return ''
-  save.reincarnation.wins = 0
-  save.reincarnation.stage = 4
+  const r = save.reincarnation
+  if (!r) return ''
+  if (r.summaryApplied) return r.resultText ?? ''
+  r.wins = 0
+  r.stage = 4
   return finalizeReincarnation(save)
 }
 
@@ -1539,12 +1702,27 @@ export function rerollVictoryOpportunities(save: PlayerSaveState): { ok: boolean
 export function claimOpportunityChoice(save: PlayerSaveState, oppName: string): { ok: boolean; message: string } {
   const rew = save.pendingReward
   if (!rew || rew.claimed) return { ok: false, message: '机缘已领取或不存在' }
-  if (!rew.choices.some(c => c.name === oppName)) return { ok: false, message: '无效机缘选项' }
+  const picked = rew.choices.find(c => c.name === oppName)
+  if (!picked) return { ok: false, message: '无效机缘选项' }
   rew.claimed = true
   save.pendingReward = null
-  const msg = applyOpportunityReward(save, oppName)
+  const oppMsg = applyOpportunityReward(save, picked.name)
+
+  // If the same battle also granted distinct automatic bonuses (breakthrough/inheritance/hidden), list their source separately
+  const autoExtras: string[] = []
+  if (rew.daoYuanGained > 0) {
+    autoExtras.push(`战斗结算道源 +${rew.daoYuanGained}`)
+  }
+  if (rew.newCardUnlocked) {
+    autoExtras.push(`传承解锁「${CARD_BY_ID[rew.newCardUnlocked]?.name ?? rew.newCardUnlocked}」`)
+  }
+  if (rew.hiddenEventsTriggered.length > 0) {
+    autoExtras.push(`隐藏奇缘「${rew.hiddenEventsTriggered.join('、')}」`)
+  }
+
   save.updatedAt = Date.now()
-  return { ok: true, message: msg }
+  const message = autoExtras.length > 0 ? `${oppMsg}｜本场自动结算：${autoExtras.join('，')}` : oppMsg
+  return { ok: true, message }
 }
 
 export function applyOpportunityReward(save: PlayerSaveState, oppName: string): string {
@@ -1688,11 +1866,11 @@ export function applyOpportunityReward(save: PlayerSaveState, oppName: string): 
   // 上古传承 (10 items)
   if (def.name === '大道馈赠') {
     save.daoYuan += 2
-    return '获得 2 点道源'
+    return '大道馈赠 · 道源 +2'
   }
   if (def.name === '天道遗藏') {
     save.daoYuan += 5
-    return '获得 5 点道源'
+    return '天道遗藏 · 道源 +5'
   }
   if (def.name === '无名古卷') {
     const cands = CARDS_48.filter(c => c.category === 'auxiliary' && c.unlockMethod !== 'inheritance' && (save.ascended || save.realm >= c.unlockRealm) && !save.ownedCards[c.id])
@@ -1700,10 +1878,10 @@ export function applyOpportunityReward(save: PlayerSaveState, oppName: string): 
       const picked = rng.pick(cands)
       save.ownedCards[picked.id] = makeOwnedCard(picked.id, Date.now())
       save.rngState = rng.state
-      return `获得新辅助牌「${picked.name}」（凡品Lv.1，默认未启用）`
+      return `无名古卷 · 获得新辅助牌「${picked.name}」（凡品Lv.1，默认未启用）`
     }
     save.daoYuan += 2
-    return '普通辅助牌已集齐，转化为2点道源'
+    return '无名古卷 · 普通辅助牌已集齐，转化为道源 +2'
   }
   if (def.name === '五行秘藏') {
     const cands = rng.shuffle(

@@ -25,6 +25,11 @@ defineProps<{
     | 'mirror'
     | 'sound'
     | 'music'
+    | 'power'
+    | 'mul'
+    | 'util'
+    | 'filter'
+    | 'chevron-down'
     | 'el-金'
     | 'el-木'
     | 'el-水'
@@ -151,6 +156,28 @@ defineProps<{
       <path d="M9 18V5l12-2v13" />
       <circle cx="6" cy="18" r="3" />
       <circle cx="18" cy="16" r="3" />
+    </template>
+
+    <!-- Shared Scoreboard & Card Face Gain Icons -->
+    <template v-else-if="name === 'power'">
+      <!-- Sharp spirit-blade diamond (warm gold) -->
+      <path d="M12 2L16.2 10.5L12 22L7.8 10.5Z" fill="currentColor" stroke="none" />
+      <path d="M4.5 11.2h15" stroke="currentColor" stroke-width="2" />
+    </template>
+    <template v-else-if="name === 'mul'">
+      <!-- Four-point star radiance (ice blue) -->
+      <path d="M12 1.8L14.9 9.1L22.2 12L14.9 14.9L12 22.2L9.1 14.9L1.8 12L9.1 9.1Z" fill="currentColor" stroke="none" />
+    </template>
+    <template v-else-if="name === 'util'">
+      <!-- Jade spirit-spark diamond -->
+      <polygon points="12 3 20 12 12 21 4 12" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="2" />
+      <circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none" />
+    </template>
+    <template v-else-if="name === 'filter'">
+      <path d="M3 5h18l-7 8v5l-4 2v-7L3 5z" />
+    </template>
+    <template v-else-if="name === 'chevron-down'">
+      <polyline points="6 9 12 15 18 9" />
     </template>
 
     <!-- Elements -->

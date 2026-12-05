@@ -16,6 +16,8 @@ import SvgIcon from './components/v4/SvgIcon.vue'
 import TianjiView from './components/v4/TianjiView.vue'
 import V3FxPlayer from './components/v4/V3FxPlayer.vue'
 import VictoryRewardView from './components/v4/VictoryRewardView.vue'
+import { DEFAULT_STARTER_MANUAL_ID } from './data/cards'
+import { ENEMY_BY_ID, getEnemyMaxHp, getTraitsForEnemy } from './data/enemies'
 import { getNavIconUrl } from './data/v3-assets'
 import { designateWanfaCard, executeStrike, toggleDaoArt, useTreasureActive } from './engine/combat'
 import type { TreasureActiveAction } from './engine/combat'
@@ -27,9 +29,10 @@ import {
   createNewPlayerSave,
   cultivateCardWithStones,
   defaultSettings,
+  ensureMainStage,
   finalizeReincarnation,
-  generateEnemyCandidates,
   getActivePreset,
+  getNextMainStageEncounter,
   normalizePreset,
   renamePreset,
   rerollVictoryOpportunities,
@@ -43,6 +46,7 @@ import {
   startCandidateBattle,
   startEndlessBattle,
   startInheritanceBattle,
+  startNextMainStageBattle,
   startReincarnationStage,
   switchPreset,
 } from './engine/progression'
@@ -63,6 +67,7 @@ import type {
   EvolutionTierKey,
   GameSettings,
   PlayerSaveState,
+  StrikeAnimPayload,
   StrikeSettlementLog,
 } from './engine/types'
 import { audioManager } from './sound'
@@ -76,6 +81,7 @@ const backups = ref<SaveBackupEntry[]>([])
 const legacyV9Detected = ref(false)
 
 const save = ref<PlayerSaveState | null>(null)
+const isPreviewMode = ref(false)
 const guestSettings = ref<GameSettings>(defaultSettings())
 const homeMode = ref(true)
 const homeTianjiSection = ref<null | 'audio' | 'saves'>(null)
@@ -89,8 +95,17 @@ const eventAdjustingCultivation = ref(false)
 let unsubscribeSlotSync: (() => void) | null = null
 
 const activeSettlementLog = ref<StrikeSettlementLog | null>(null)
+const lastStrikeLog = ref<StrikeSettlementLog | null>(null)
+const inspectingStrikeLog = ref<StrikeSettlementLog | null>(null)
+const activeStrikeAnim = ref<StrikeAnimPayload | null>(null)
+let strikeAnimCounter = 0
 const strikeBusy = ref(false)
 const toastMessage = ref('')
+
+function clearInlineStrikeState() {
+  activeStrikeAnim.value = null
+  inspectingStrikeLog.value = null
+}
 const breakthroughFxKey = ref(0)
 let toastTimer: ReturnType<typeof setTimeout> | null = null
 
@@ -174,7 +189,7 @@ async function refreshStorageLists() {
 }
 
 async function persistSave(backupLabel?: string, opts?: { forceOverwrite?: boolean }) {
-  if (!save.value) return
+  if (!save.value || isPreviewMode.value) return
   const session = save.value
   const res = await saveToSlot(session, backupLabel, opts)
   if (save.value !== session) return
@@ -193,10 +208,11 @@ function enterLoadedSave(loaded: PlayerSaveState) {
     settleFinishedBattle(loaded)
     needsSave = true
   }
-  if (!Array.isArray(loaded.enemyCandidates) || loaded.enemyCandidates.length === 0) {
-    loaded.enemyCandidates = generateEnemyCandidates(loaded)
+  if (!loaded.mainStage || !loaded.mainStage.lockedEnemy || !Array.isArray(loaded.enemyCandidates) || loaded.enemyCandidates.length === 0) {
+    ensureMainStage(loaded)
     needsSave = true
   }
+  isPreviewMode.value = false
   save.value = loaded
   homeMode.value = false
   homeTianjiSection.value = null
@@ -206,6 +222,8 @@ function enterLoadedSave(loaded: PlayerSaveState) {
   reincAdjustingCultivation.value = false
   eventAdjustingCultivation.value = false
   activeSettlementLog.value = null
+  lastStrikeLog.value = null
+  clearInlineStrikeState()
   strikeBusy.value = false
   activeTab.value = 'battle'
   if (needsSave) {
@@ -215,8 +233,44 @@ function enterLoadedSave(loaded: PlayerSaveState) {
   }
 }
 
+function buildLiWuyaPreviewSave(): PlayerSaveState {
+  const fresh = createNewPlayerSave({
+    slotId: 1,
+    name: '青云',
+    starterManualId: 'card_04',
+    seed: 'liwuya-showcase-v1',
+  })
+  fresh.settings.animationSpeed = 'fast'
+  const tpl = ENEMY_BY_ID['enemy_13']
+  const quality = '普通' as const
+  const maxHp = getEnemyMaxHp(1, 1, quality, tpl.hpFactor)
+  const traits = getTraitsForEnemy(tpl, quality, 1)
+  fresh.enemyCandidates[0] = {
+    ...fresh.enemyCandidates[0],
+    candidateId: 'cand_liwuya_showcase',
+    templateId: 'enemy_13',
+    name: tpl.name,
+    style: tpl.style,
+    quality,
+    mode: 'spar',
+    isLethal: false,
+    realm: 1,
+    layer: 1,
+    maxHp,
+    traits,
+  }
+  const battle = startCandidateBattle(fresh, 'cand_liwuya_showcase')
+  const fixedHand = ['card_23', 'card_43', 'card_32', 'card_24', 'card_19'] as const
+  for (let i = 0; i < fixedHand.length && i < battle.hand.length; i++) {
+    battle.hand[i].cardId = fixedHand[i]
+  }
+  fresh.activeBattle = battle
+  return fresh
+}
+
 onMounted(async () => {
   unsubscribeSlotSync = subscribeSlotSync(async (slotId, revision) => {
+    if (isPreviewMode.value) return
     await refreshStorageLists()
     if (!save.value || save.value.slotId !== slotId) return
     const localRev = save.value.saveRevision ?? 0
@@ -235,6 +289,23 @@ onMounted(async () => {
   try {
     slots.value = await listSlotSummaries()
     legacyV9Detected.value = await hasLegacyV9Save()
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search)
+      if (params.get('preview') === 'liwuya') {
+        isPreviewMode.value = true
+        const previewSave = buildLiWuyaPreviewSave()
+        const sp = params.get('speed')
+        if (sp === 'full' || sp === 'fast' || sp === 'instant') {
+          previewSave.settings.animationSpeed = sp
+        }
+        save.value = previewSave
+        homeMode.value = false
+        homeTianjiSection.value = null
+        subView.value = null
+        cardDetailId.value = null
+        activeTab.value = 'battle'
+      }
+    }
   } finally {
     loading.value = false
   }
@@ -262,10 +333,11 @@ async function handleCreateChar(payload: { slotId: 1 | 2 | 3; name: string; star
   const fresh = createNewPlayerSave({
     slotId: payload.slotId,
     name: payload.name,
-    starterManualId: payload.starterManualId,
+    starterManualId: DEFAULT_STARTER_MANUAL_ID,
     seed: `wfgy-${Date.now().toString(36)}`,
   })
   audioManager.play('start')
+  isPreviewMode.value = false
   save.value = fresh
   homeMode.value = false
   homeTianjiSection.value = null
@@ -318,15 +390,22 @@ function handleUpdateSettings(patch: Partial<GameSettings>) {
 }
 
 // ---- Battle Start & Combat Actions ----
-function handleStartCandidate(candidateId: string) {
+function handleStartNextStage() {
   if (!save.value) return
   try {
-    startCandidateBattle(save.value, candidateId)
-    audioManager.play('draw')
+    const enc = getNextMainStageEncounter(save.value)
+    startNextMainStageBattle(save.value)
+    audioManager.play(enc.isLethal ? 'boss' : 'draw')
     subView.value = null
-    void persistSave()
+    const backupLabel =
+      enc.kind === 'breakthrough' || enc.kind === 'tribulation'
+        ? '突破试炼前'
+        : enc.isLethal
+          ? '周期死战前'
+          : undefined
+    void persistSave(backupLabel)
   } catch (err) {
-    showToast(err instanceof Error ? err.message : '无法开始战斗')
+    showToast(err instanceof Error ? err.message : '无法开始问道')
   }
 }
 
@@ -410,17 +489,42 @@ function handleDesignateWanfa(cardId: string) {
 function handleStrike(selectedUids: string[]) {
   if (!save.value?.activeBattle || strikeBusy.value) return
   const battle = save.value.activeBattle
+  if (battle.status !== 'ongoing') return
   try {
     strikeBusy.value = true
+    inspectingStrikeLog.value = null
+    // Snapshot pre-strike visual state BEFORE engine mutates hand/HP/attacks so choreography can lift played cards and drop HP on the exact impact beat
+    const preHand = battle.hand.map(h => ({ ...h }))
+    const preSelectedUids = selectedUids.slice()
+    const preEnemyHp = battle.enemy.hp
+    const preEnemyMaxHp = battle.enemy.maxHp
+    const preEnemyShield = battle.enemy.shield
+    const preAttacksLeft = battle.attacksLeft
+    const preQi = battle.qi
+    const previousPeakDamage = Math.max(save.value.stats.peakDamage, battle.peakStrikeDamage)
+
     const { log } = executeStrike(battle, selectedUids)
-    if (log.isDaoArt) {
-      audioManager.play('cataclysm')
-    } else if (log.isCrit) {
-      audioManager.play('surge')
-    } else {
-      audioManager.play('strike')
+    lastStrikeLog.value = log
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const effectiveMode = prefersReduced ? 'instant' : save.value.settings.animationSpeed
+
+    strikeAnimCounter += 1
+    activeStrikeAnim.value = {
+      key: strikeAnimCounter,
+      mode: effectiveMode,
+      log,
+      preHand,
+      preSelectedUids,
+      preEnemyHp,
+      preEnemyMaxHp,
+      preEnemyShield,
+      preAttacksLeft,
+      preQi,
+      previousPeakDamage,
     }
-    activeSettlementLog.value = log
     void persistSave()
   } catch (err) {
     strikeBusy.value = false
@@ -430,10 +534,13 @@ function handleStrike(selectedUids: string[]) {
 
 function handleSettlementDone() {
   activeSettlementLog.value = null
+  activeStrikeAnim.value = null
   strikeBusy.value = false
   if (!save.value) return
   const battle = save.value.activeBattle
   if (battle && battle.status !== 'ongoing') {
+    lastStrikeLog.value = null
+    clearInlineStrikeState()
     const mode = battle.mode
     const res = settleFinishedBattle(save.value)
     if (res.kind === 'victory' || res.kind === 'tribulation_next') {
@@ -449,7 +556,7 @@ function handleSettlementDone() {
         audioManager.play('win')
         void persistSave()
       }
-      if (res.message) showToast(res.message, 4200)
+      if (res.message && res.kind !== 'victory') showToast(res.message, 4200)
     } else if (res.kind === 'defeat') {
       audioManager.play(save.value.reincarnation ? 'reincarnate' : 'loss')
       void persistSave(save.value.reincarnation ? '开启三世轮回' : undefined)
@@ -744,10 +851,14 @@ const navTabs: { id: MainTab; label: string; icon: 'nav-battle' | 'nav-cultivate
         :save="save"
         :battle="save.activeBattle"
         :busy="strikeBusy"
+        :last-strike-log="lastStrikeLog"
+        :strike-anim="activeStrikeAnim"
         @strike="handleStrike"
+        @strike-anim-done="handleSettlementDone"
         @toggle-dao-art="handleToggleDaoArt"
         @treasure-action="handleTreasureAction"
         @inspect-card="cardDetailId = $event"
+        @open-strike-detail="lastStrikeLog && (inspectingStrikeLog = lastStrikeLog)"
         @toggle-sanmei-burn="handleToggleSanmeiBurn"
         @toggle-demon-burn="handleToggleDemonBurn"
         @designate-wanfa="handleDesignateWanfa"
@@ -756,11 +867,7 @@ const navTabs: { id: MainTab; label: string; icon: 'nav-battle' | 'nav-cultivate
       <!-- Event Inter-Stage Adjusting Cultivation Mode (WF-005: 天骄盛会战间备战) -->
       <div v-else-if="save.pendingEvent && eventAdjustingCultivation" class="reinc-cult-wrap">
         <header class="v4-topbar">
-          <button type="button" class="v4-back-btn" @click="eventAdjustingCultivation = false">
-            <SvgIcon name="back" :size="16" />返回奇遇迎战
-          </button>
           <h2 class="v4-title" style="font-size: 16px">奇遇战间 · 调整配置</h2>
-          <span />
         </header>
         <div style="flex: 1; min-height: 0; overflow: hidden">
           <CultivationView
@@ -773,16 +880,17 @@ const navTabs: { id: MainTab; label: string; icon: 'nav-battle' | 'nav-cultivate
             @start-inheritance="handleStartInheritance"
           />
         </div>
+        <footer class="v4-bottom-bar">
+          <button type="button" class="v4-back-btn" @click="eventAdjustingCultivation = false">
+            <SvgIcon name="back" :size="16" />返回奇遇迎战
+          </button>
+        </footer>
       </div>
 
       <!-- Reincarnation Adjusting Cultivation Mode -->
       <div v-else-if="save.reincarnation && reincAdjustingCultivation" class="reinc-cult-wrap">
         <header class="v4-topbar">
-          <button type="button" class="v4-back-btn" @click="reincAdjustingCultivation = false">
-            <SvgIcon name="back" :size="16" />返回轮回
-          </button>
           <h2 class="v4-title" style="font-size: 16px">轮回备战 · 调整配装</h2>
-          <span />
         </header>
         <div style="flex: 1; min-height: 0; overflow: hidden">
           <CultivationView
@@ -795,6 +903,11 @@ const navTabs: { id: MainTab; label: string; icon: 'nav-battle' | 'nav-cultivate
             @start-inheritance="handleStartInheritance"
           />
         </div>
+        <footer class="v4-bottom-bar">
+          <button type="button" class="v4-back-btn" @click="reincAdjustingCultivation = false">
+            <SvgIcon name="back" :size="16" />返回轮回
+          </button>
+        </footer>
       </div>
 
       <!-- Reincarnation Three-Stage Screen -->
@@ -837,9 +950,9 @@ const navTabs: { id: MainTab; label: string; icon: 'nav-battle' | 'nav-cultivate
         <EnemySelectView
           v-if="activeTab === 'battle'"
           :save="save"
-          @start-candidate="handleStartCandidate"
+          @start-next-stage="handleStartNextStage"
+          @open-cultivation="activeTab = 'cultivate'"
           @switch-preset="handleSwitchPreset"
-          @open-breakthrough="subView = 'breakthrough'"
           @open-endless="subView = 'endless'"
           @open-inheritance="activeTab = 'cultivate'"
         />
@@ -871,6 +984,7 @@ const navTabs: { id: MainTab; label: string; icon: 'nav-battle' | 'nav-cultivate
           :settings="save.settings"
           :slots="slots"
           :backups="backups"
+          :has-bottom-nav="true"
           @update-settings="handleUpdateSettings"
           @load-slot="handleContinueSlot"
           @delete-slot="handleDeleteSlot"
@@ -880,13 +994,14 @@ const navTabs: { id: MainTab; label: string; icon: 'nav-battle' | 'nav-cultivate
         />
       </template>
 
-      <!-- Strike Settlement Overlay -->
+      <!-- Strike Settlement Overlay (active演出 OR on-demand 结算明细 inspect) -->
       <SettlementOverlay
-        v-if="activeSettlementLog"
-        :log="activeSettlementLog"
+        v-if="activeSettlementLog || inspectingStrikeLog"
+        :log="(activeSettlementLog ?? inspectingStrikeLog)!"
         :settings="save.settings"
         :equipped-effect="save.equippedEffect"
-        @done="handleSettlementDone"
+        :inspect-only="Boolean(!activeSettlementLog && inspectingStrikeLog)"
+        @done="activeSettlementLog ? handleSettlementDone() : (inspectingStrikeLog = null)"
       />
 
       <!-- 12 Event Branches & Pending Pickers Modal -->

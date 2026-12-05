@@ -12,6 +12,7 @@ const props = defineProps<{
   slots: SlotSummary[]
   backups: SaveBackupEntry[]
   initialSection?: null | 'audio' | 'anim' | 'saves' | 'guide'
+  hasBottomNav?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -113,13 +114,9 @@ function onFilePick(ev: Event) {
   <!-- Level 2: Sub-sections -->
   <div v-else class="tj-sub-page">
     <header class="v4-topbar">
-      <button type="button" class="v4-back-btn" @click="section = null">
-        <SvgIcon name="back" :size="16" />天机
-      </button>
       <h2 class="v4-title" style="font-size: 18px">
         {{ section === 'audio' ? '声音设置' : section === 'anim' ? '战斗演出' : section === 'saves' ? '存档管理' : '游戏说明' }}
       </h2>
-      <span />
     </header>
 
     <div class="v4-page-scroll no-nav tj-sub-body">
@@ -229,7 +226,7 @@ function onFilePick(ev: Event) {
             <div>
               <strong style="color: var(--gold-bright)">槽位 {{ s.slotId }} · {{ s.empty ? '空闲' : s.name }}</strong>
               <div v-if="!s.empty" style="font-size: 12px; color: var(--text-sub)" class="v4-num">
-                {{ formatRealmLabel((s.realm ?? 1) as RealmIndex, s.layer ?? 1, s.ascended, s.daoLevel) }} · 卡牌 {{ s.cardCount }}/48 · 胜 {{ s.totalWins }}
+                {{ formatRealmLabel((s.realm ?? 1) as RealmIndex, s.layer ?? 1, s.ascended, s.daoLevel) }} · 卡牌 {{ s.cardCount }}张 · 胜 {{ s.totalWins }}
               </div>
             </div>
             <div style="display: flex; gap: 6px">
@@ -258,12 +255,22 @@ function onFilePick(ev: Event) {
               class="v4-textarea"
               placeholder="或粘贴导出的 JSON 存档内容..."
             />
-            <div style="display: flex; gap: 6px; margin-top: 6px">
-              <select v-model="importTargetSlot" class="v4-select">
-                <option :value="1">导入至槽位 1</option>
-                <option :value="2">导入至槽位 2</option>
-                <option :value="3">导入至槽位 3</option>
-              </select>
+            <div class="slot-seg-wrap">
+              <div class="seg-group" role="radiogroup" aria-label="选择导入槽位">
+                <button
+                  v-for="slotNum in ([1, 2, 3] as const)"
+                  :key="slotNum"
+                  type="button"
+                  role="radio"
+                  :aria-checked="importTargetSlot === slotNum"
+                  class="seg-btn"
+                  :class="{ active: importTargetSlot === slotNum }"
+                  :data-testid="`import-slot-${slotNum}`"
+                  @click="importTargetSlot = slotNum"
+                >
+                  槽位 {{ slotNum }}
+                </button>
+              </div>
               <button type="button" class="v4-btn v4-btn-sm" style="flex: 1" @click="handlePreviewImport">
                 校验并预览
               </button>
@@ -275,7 +282,7 @@ function onFilePick(ev: Event) {
               </div>
               <div v-else style="display: flex; flex-direction: column; gap: 6px; font-size: 13px">
                 <div style="color: var(--success)">校验通过！存档预览：</div>
-                <div>道号：{{ importPreview.summary?.name }} · 卡牌 {{ importPreview.summary?.cardCount }}/48 · 灵石 {{ importPreview.summary?.spiritStones }} · 道源 {{ importPreview.summary?.daoYuan }}</div>
+                <div>道号：{{ importPreview.summary?.name }} · 卡牌 {{ importPreview.summary?.cardCount }}张 · 灵石 {{ importPreview.summary?.spiritStones }} · 道源 {{ importPreview.summary?.daoYuan }}</div>
                 <button type="button" class="v4-btn v4-btn-primary v4-btn-sm" @click="confirmImport">
                   确认覆盖槽位 {{ importTargetSlot }}（自动备份原档）
                 </button>
@@ -318,6 +325,12 @@ function onFilePick(ev: Event) {
         </div>
       </template>
     </div>
+
+    <footer class="v4-bottom-bar" :class="{ 'above-nav': hasBottomNav }">
+      <button type="button" class="v4-back-btn" @click="section = null">
+        <SvgIcon name="back" :size="16" />返回天机
+      </button>
+    </footer>
   </div>
 </template>
 
@@ -397,12 +410,38 @@ function onFilePick(ev: Event) {
   font-family: monospace;
 }
 
-.v4-select {
+.slot-seg-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.seg-group {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 3px;
+  border-radius: 8px;
+  border: 1px solid rgba(121, 97, 58, 0.4);
+  background: rgba(9, 14, 23, 0.88);
+}
+
+.seg-btn {
   min-height: 44px;
-  padding: 4px 8px;
+  border: 1px solid transparent;
   border-radius: 6px;
-  border: 1px solid var(--border);
-  background: var(--bg);
-  color: var(--text);
+  background: transparent;
+  color: var(--text-sub);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.seg-btn.active {
+  border-color: rgba(238, 200, 122, 0.82);
+  background: linear-gradient(180deg, rgba(108, 82, 40, 0.55), rgba(46, 36, 20, 0.82));
+  color: var(--gold-bright);
 }
 </style>

@@ -17,7 +17,7 @@ const emit = defineEmits<{
   (e: 'start-floor', floor: number): void
 }>()
 
-const manuals = CARDS_48.filter(c => c.category === 'manual')
+const manuals = computed(() => CARDS_48.filter(c => c.category === 'manual' && Boolean(props.save.ownedCards[c.id])))
 const maxSelectable = computed(() => props.save.endlessHighestFloor + 1)
 const floor = ref(Math.max(1, Math.min(maxSelectable.value, props.save.endlessSelectedFloor || 1)))
 
@@ -47,11 +47,7 @@ const previewEnemy = computed(() => {
     <div class="endless-veil" />
 
     <header class="v4-topbar" style="position: relative; z-index: 3">
-      <button type="button" class="v4-back-btn" @click="emit('back')">
-        <SvgIcon name="back" :size="16" />返回
-      </button>
       <h2 class="v4-title" style="font-size: 18px">无尽问道</h2>
-      <span />
     </header>
 
     <div class="v4-page-scroll no-nav endless-body">
@@ -109,7 +105,7 @@ const previewEnemy = computed(() => {
 
       <!-- 5 Manuals Independent Records -->
       <div class="v4-panel endless-card">
-        <h3 class="v4-title" style="font-size: 16px; margin-bottom: 8px">五大功法独立问道纪录</h3>
+        <h3 class="v4-title" style="font-size: 16px; margin-bottom: 8px">主功法独立问道纪录</h3>
         <div class="manual-rec-list">
           <div v-for="m in manuals" :key="m.id" class="mr-row">
             <span class="mr-left">
@@ -121,6 +117,12 @@ const previewEnemy = computed(() => {
         </div>
       </div>
     </div>
+
+    <footer class="v4-bottom-bar" style="z-index: 3">
+      <button type="button" class="v4-back-btn" @click="emit('back')">
+        <SvgIcon name="back" :size="16" />返回
+      </button>
+    </footer>
   </div>
 </template>
 

@@ -33,11 +33,7 @@ const btBgStyle = {
 <template>
   <div class="bt-page" :style="btBgStyle">
     <header class="v4-topbar">
-      <button type="button" class="v4-back-btn" @click="emit('back')">
-        <SvgIcon name="back" :size="16" />返回
-      </button>
       <h2 class="v4-title" style="font-size: 18px">{{ save.realm === 9 ? '九重天劫' : '境界突破' }}</h2>
-      <span />
     </header>
 
     <div class="v4-page-scroll no-nav bt-body">
@@ -125,17 +121,22 @@ const btBgStyle = {
           境界突破与九重天劫属于生死考验，战败将触发护命机缘或进入三世轮回；卡牌、灵石与道源永久保留。
         </p>
       </div>
+    </div>
 
+    <footer class="v4-bottom-bar">
+      <button type="button" class="v4-back-btn" style="flex: 0 0 108px" @click="emit('back')">
+        <SvgIcon name="back" :size="16" />返回
+      </button>
       <button
         type="button"
         class="v4-btn v4-btn-primary"
-        style="width: 100%; min-height: 52px; font-size: 16px"
+        style="flex: 1 1 auto; min-height: 46px; font-size: 16px"
         :disabled="!btCheck.can"
         @click="emit('start')"
       >
         {{ save.realm === 9 ? `迎战第 ${save.tribulation?.stage ?? 1} 劫` : '开始突破试炼' }}
       </button>
-    </div>
+    </footer>
   </div>
 </template>
 

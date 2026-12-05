@@ -7,6 +7,7 @@ import { ENEMIES_44, ENEMY_TRAITS_20 } from '../src/data/enemies'
 import { EVENT_BRANCHES_12, OPPORTUNITIES_75 } from '../src/data/opportunities'
 import {
   V3_AUDIO_MAP,
+  V3_CARD_ALIAS_TO_ID,
   V3_CARD_ART_MAP,
   V3_ENEMY_ART_MAP,
   V3_FX_MAP,
@@ -18,6 +19,8 @@ import {
   V3_RARE_ELEMENT_ICON_MAP,
   V3_SCENE_MAP,
   V3_TRAIT_ART_MAP,
+  getCardArtUrl,
+  resolveCardId,
 } from '../src/data/v3-assets'
 
 function readPublic(relPath: string): Buffer {
@@ -103,4 +106,24 @@ test('V3 frames, scenes, portrait, interface, FX spritesheets, and OGG audio exi
   for (const forbidden of ['/v3/masters', '/v3/previous', '/v3/atlases', '/v3/preview.html', '/atlases', '/masters', '/previous']) {
     assert.equal(existsSync(new URL('../public' + forbidden, import.meta.url)), false, `Forbidden asset in public: ${forbidden}`)
   }
+})
+
+test('Explicit card ID and grade-name alias resolution maps all 48 cards consistently without index coupling', () => {
+  for (const card of CARDS_48) {
+    assert.equal(resolveCardId(card.id), card.id)
+    assert.equal(resolveCardId(card.name), card.id, `Canonical name ${card.name} must resolve to ${card.id}`)
+    assert.equal(getCardArtUrl(card.id), `/v3/cards/${card.id}.webp`)
+    assert.equal(getCardArtUrl(card.name), `/v3/cards/${card.id}.webp`)
+    for (const gName of card.gradeNames) {
+      assert.equal(V3_CARD_ALIAS_TO_ID[gName], card.id, `Grade alias ${gName} must explicitly map to ${card.id}`)
+      assert.equal(getCardArtUrl(gName), `/v3/cards/${card.id}.webp`)
+    }
+  }
+  // Explicit spot checks from playtest report
+  assert.equal(getCardArtUrl('铁剑'), '/v3/cards/card_06.webp')
+  assert.equal(getCardArtUrl('剑'), '/v3/cards/card_06.webp')
+  assert.equal(getCardArtUrl('剑心通明'), '/v3/cards/card_23.webp')
+  assert.equal(getCardArtUrl('赤炎火种'), '/v3/cards/card_34.webp')
+  assert.equal(getCardArtUrl('庚金剑气'), '/v3/cards/card_19.webp')
+  assert.equal(getCardArtUrl('戊土灵石'), '/v3/cards/card_39.webp')
 })
